@@ -171,7 +171,7 @@ verifyOrderConfirmation true 1 7 ms
 
 Five requests went out, each judged by its step's `successCriteria`, and the workflow's `outputs` were resolved from what came back. `executeOptions` is keyed by source description name. The workflow calls its API `petstoreAPI`, so that entry's `server` points those steps at your local Petstore instead of the server the OpenAPI document declares (see [Options per API](#source-options) and [Choosing the server](#server)).
 
-Notice that every input is passed in. The runner does not fill in `default` values from the workflow's `inputs` schema, so pass every input a step reads.
+Every input is passed in here. An input you leave out takes the `default` the workflow's `inputs` schema declares for it, if it declares one (see [Input defaults](#input-defaults)).
 
 ## Exports {#exports}
 
@@ -598,11 +598,57 @@ All run state is local to one `execute` call, so concurrent runs on one executor
 
 | Option | Meaning |
 |---|---|
-| `inputs` | The workflow's inputs, read through `$inputs`. |
+| `inputs` | The workflow's inputs, read through `$inputs`. An input left out takes its `default`. See [Input defaults](#input-defaults). |
 | `executeOptions` | Options for the APIs the workflow calls, keyed by source description name. See [Options per API](#source-options). |
 | `dependencyInputs` | Inputs for the workflows run to satisfy `dependsOn`, keyed by the entry as written. See [dependsOn](#depends-on). |
 | `runDependencies` | Run the `dependsOn` workflows first. Defaults to `true`. |
 | `signal` | An `AbortSignal` that cancels the run. See [Cancellation](#cancellation). |
+
+### Input defaults {#input-defaults}
+
+An input that is not given takes the `default` its name has in the workflow's `inputs` schema:
+
+```yaml
+- workflowId: findPets
+  inputs:
+    type: object
+    properties:
+      status: { type: string, default: available }
+      limit: { type: integer, default: 10 }
+```
+
+```js
+const result = await runner.execute('findPets', { inputs: { limit: 25 } });
+// the workflow reads $inputs.status as 'available' and $inputs.limit as 25
+
+result.inputDefaults; // { status: 'available' }
+```
+
+The same holds for every workflow a run enters: a `dependsOn` prerequisite, a step that calls a workflow, a `goto` transfer target and a retry reference.
+
+**When a default applies.** When the input has no value at the moment the workflow starts:
+
+| How the workflow was entered | The input has… | Default applies |
+|---|---|---|
+| `execute()` | not been passed, or been passed as `undefined` | yes |
+| A step or an action | not been mapped | yes |
+| A step or an action | been mapped, and the expression resolves to nothing | yes |
+| `dependsOn` | no `dependencyInputs` entry | yes |
+| Any | a value, including `false`, `0` and `""` | no |
+| Any | `null`, passed or mapped | no |
+
+So a step that passes its own optional input on (`value: $inputs.status`) keeps the called workflow's default when the caller left that input out. To run a called workflow with no value on purpose, map `null`.
+
+**Where a default is found.**
+
+- **Under `properties`,** for the input of that name, through `allOf` and behind references.
+- **Precedence.** The schema's own `default` wins over the ones its `allOf` members declare, and an earlier member wins over a later one.
+- **Objects.** An object that was given gets the defaults of its own missing members. One that was not given is not created to hold them. An object `default` is used as written.
+- **Not applied.** A `default` under `oneOf`, `anyOf`, `if`, `then`, `else` or `not`: which branch holds depends on the value. A `default` on the `inputs` schema itself is not applied either; declare defaults on the individual inputs.
+
+**What a run reports.** `inputDefaults` on a workflow result holds the inputs that came from a default, in the shape of the inputs (`{ paging: { offset: 0 } }` for a default filled into an object that was given). It is present only when a default was filled in, and each nested result carries its own. The inputs a workflow was given are not reported: they are yours, and may hold credentials.
+
+A misspelled expression, such as `$inputs.staus`, resolves to nothing, so the called workflow runs on its default. Nothing in the run flags it.
 
 ### Options per API {#source-options}
 
@@ -658,6 +704,7 @@ A `signal` in an entry is dropped. Cancel a run with the [`signal`](#cancellatio
 | `workflowId` | The workflow that was called. |
 | `status` | `'completed'`, `'ended'`, `'failed'`, or `'transferred'`. |
 | `settledStatus` | `'completed'`, `'ended'`, or `'failed'`: where the run actually landed. See [settledStatus](#settled-status). |
+| `inputDefaults` | The inputs the workflow took from the defaults of its `inputs` schema. Present only when there were any. See [Input defaults](#input-defaults). |
 | `outputs` | The workflow's `outputs`, resolved against the final state. Always `{}` on a transferred run. |
 | `steps` | One `StepRunRecord` per step that ran, in run order. |
 | `durationMs` | How long the run took, including dependencies, sub-workflows, and retry waits. |
@@ -757,7 +804,7 @@ A `retry` action runs the step again up to its `retryLimit` (default `1`), waiti
 
 Per the specification, the retries run out before later failure actions are considered. An exhausted `retry` falls through to the next matching failure action. That may be another `retry` with its own budget, or an `end` or a `goto`. When none is left, the run fails.
 
-A `retry` may also name a `stepId` or a `workflowId` to run before each attempt, for example a step that logs in again. The reference runs once per attempt, after the wait. A failed reference does not stop the retries: the specification speaks of the reference completing, not succeeding. A `workflowId` reference receives the action's `parameters` as its inputs, resolved again before every attempt (see [Action parameters](#action-parameters)); without them it runs with no inputs. Its outputs are recorded under `$workflows.<id>`, as for a sub-workflow step. A `stepId` reference counts against the step budget like any other attempt. The reference's own success and failure actions are not followed.
+A `retry` may also name a `stepId` or a `workflowId` to run before each attempt, for example a step that logs in again. The reference runs once per attempt, after the wait. A failed reference does not stop the retries: the specification speaks of the reference completing, not succeeding. A `workflowId` reference receives the action's `parameters` as its inputs, resolved again before every attempt (see [Action parameters](#action-parameters)); without them it runs on the [defaults](#input-defaults) of its `inputs` schema alone. Its inputs and outputs are recorded under `$workflows.<id>`, as for a sub-workflow step. A `stepId` reference counts against the step budget like any other attempt. The reference's own success and failure actions are not followed.
 
 ### Transfer to another workflow {#transfer}
 
@@ -768,7 +815,7 @@ A `goto` that names a `workflowId` hands control over for good. The specificatio
 - its `steps` hold the trace up to the `goto`;
 - `transferredTo` holds the target's own result. A chain of transfers nests: `transferredTo.transferredTo`.
 
-The target receives the action's `parameters` as its inputs (see [Action parameters](#action-parameters)); without them it runs with no inputs. Entering it does not count against the [step budget](#budgets): a `goto` fires once per step, so it cannot spin the way a retry can.
+The target receives the action's `parameters` as its inputs (see [Action parameters](#action-parameters)); without them it runs on the [defaults](#input-defaults) of its `inputs` schema alone. Entering it does not count against the [step budget](#budgets): a `goto` fires once per step, so it cannot spin the way a retry can.
 
 A transfer stays on the caller's call stack. A workflow that transfers back to one already on the chain throws `workflow-cycle`, even when the loop would have ended on its own. A long chain of distinct workflows throws `workflow-depth` past `maxWorkflowDepth`. So model a state machine of workflows as a bounded sequence. A loop that polls until something changes belongs in a `goto` to a `stepId`, which has no such limit.
 
@@ -791,12 +838,12 @@ onFailure:
 - **Names.** Each parameter becomes the input of the same `name`, as for a step that calls a workflow. If a name repeats, the first entry wins. `parameters: []` passes no inputs.
 - **Values.** They resolve against the step that took the action, in the same context as the action's `criteria`: `$statusCode`, `$response.*`, `$request.*`, `$url`, `$method`, `$inputs`, and, for a step that calls a workflow, `$outputs`. `$steps.<stepId>.outputs` holds the outputs that attempt just produced, even mid-retry, before the step's outputs are recorded. `$components` resolve against the calling document, also when the target lives in another one.
 - **When.** Only the action that fires is resolved, when it fires, so a broken parameter on an action that is never taken does not fail the run. A `retry` reference resolves its parameters again before every attempt, against the attempt that just failed, before the reference counts against the [step budget](#budgets).
-- **Recording.** A `retry` reference with `parameters` records the inputs it ran with under `$workflows.<id>.inputs`. Without `parameters`, inputs an earlier call to the same workflow recorded are kept. A `goto` transfer records nothing in the caller, which ends there.
+- **Recording.** A `retry` reference records the inputs it ran with under `$workflows.<id>.inputs`, defaults included, with or without `parameters`. They replace what an earlier call to the same workflow recorded, so the inputs and outputs under `$workflows.<id>` describe the same run. To give a reference the inputs of an earlier call, map them: `value: $workflows.<id>.inputs.<name>`. A `goto` transfer records nothing in the caller, which ends there.
 - **`in`.** The specification says the `in` field must not be used on these parameters. An `in` written on one throws `ResolverError` with `reason: 'action-parameter-location'`. One that arrives through a `$components.parameters` reference is fine and maps by name: a shared component carries `in` for the operation steps that use it.
 - **Checked up front.** An inline `in`, or a `parameters` that is not a list (`reason: 'malformed-parameters'`), throws before the workflow's first request, on any action of any of its steps or among the workflow's own `successActions` and `failureActions`, as a malformed `successCriteria` does.
 - **No `workflowId`.** Valid `parameters` on an action that names no `workflowId` (an `end`, a `goto` to a `stepId`, a `retry` with no reference or a `stepId` one) are ignored. The validator reports them as a warning.
 
-An action that names a `workflowId` and has no `parameters` runs its target with no inputs. The caller's own `$inputs` are not forwarded. Every 1.x document gets this behavior; the validator flags action `parameters` in a 1.0.x document.
+An action that names a `workflowId` and has no `parameters` passes its target no inputs, so the target runs on the [defaults](#input-defaults) of its `inputs` schema alone. The caller's own `$inputs` are not forwarded. Every 1.x document gets this behavior; the validator flags action `parameters` in a 1.0.x document.
 
 ### settledStatus {#settled-status}
 
@@ -995,7 +1042,7 @@ Step events add `stepId`.
 | `retry:wait` | The run waits out a `retryAfter` (positive delays only). | `attempt`, `delayMs` |
 | `retry:reference:start`, `:settled` | A `retry` action's `stepId` or `workflowId` reference runs. | `attempt`, `kind`, `id`, `location` (start), `successful` (settled) |
 | `step:settled` | The step's retries are done and its terminal action is selected, or it threw. | `successful`, `attempts`, `error` when it threw |
-| `workflow:settled` | The workflow produced its result, or threw. | `status`, `settledStatus`, `outputs`, `error` when it threw |
+| `workflow:settled` | The workflow produced its result, or threw. | `status`, `settledStatus`, `inputDefaults` when a default was filled in, `outputs`, `error` when it threw |
 | `document:load:start`, `:settled` | The registry loads a document it has not cached. | `uri` |
 | `openapi:operation:normalize:start`, `:settled` | An operation is dereferenced and inherits its path-level fields. | `operation`, `step`, `runId`, `location` |
 | `openapi:operation:assembled` | The operation is assembled into the document the request is built from. | the same |
