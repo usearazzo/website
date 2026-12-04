@@ -148,7 +148,7 @@ jobs:
         </div>
         <div class="product-card">
           <h3 class="product-card-title">Set it once</h3>
-          <p class="product-card-description">A <code class="bg-gray-100 px-1 rounded">usearazzo.yaml</code> in the working directory holds your validation settings, so every run and every teammate uses the same ones.</p>
+          <p class="product-card-description">A <code class="bg-gray-100 px-1 rounded">usearazzo.yaml</code> in the working directory holds your validation settings, so every run and every teammate uses the same ones. For what plain data cannot express, they can live in a JavaScript file, <code class="bg-gray-100 px-1 rounded">usearazzo.config.js</code>.</p>
         </div>
       </div>
       <p class="text-gray-700 mt-6">Every option, the configuration file, and the JSON format are in the <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
@@ -274,7 +274,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-6" class="faq-answer mt-3"><p class="text-gray-700">Yes. Add one step that runs <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate</code> on your document. The command exits with <code class="bg-gray-100 px-1 rounded">1</code> when it finds an error, so the step fails and the build stops. Nothing else needs installing beyond Node.js. The <a href="{{ '/docs/cli/#ci' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a> has a complete GitHub Actions workflow.</p></dd>
+          <dd id="faq-answer-6" class="faq-answer mt-3"><p class="text-gray-700">Yes. Add one step that runs <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate</code> on your document. The command exits with <code class="bg-gray-100 px-1 rounded">1</code> when it finds an error, so the step fails and the build stops. Nothing else needs installing beyond Node.js. On pull requests from forks, set <code class="bg-gray-100 px-1 rounded">USEARAZZO_JS_CONFIG=false</code> so a JavaScript configuration in the pull request does not run. The <a href="{{ '/docs/cli/#ci' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a> has a complete GitHub Actions workflow.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -319,7 +319,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-11" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">usearazzo</code> reads <code class="bg-gray-100 px-1 rounded">.usearazzo.yaml</code> from the directory you run it in (<code class="bg-gray-100 px-1 rounded">.yml</code>, <code class="bg-gray-100 px-1 rounded">.json</code>, and the names without the leading dot work too), or the file you name with <code class="bg-gray-100 px-1 rounded">--config</code>. It holds the validation settings, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See <a href="{{ '/docs/cli/#config' | relative_url }}" class="text-primary-light underline hover:no-underline">Configuration file</a> in the CLI reference.</p></dd>
+          <dd id="faq-answer-11" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">usearazzo</code> reads <code class="bg-gray-100 px-1 rounded">.usearazzo.yaml</code> from the directory you run it in (<code class="bg-gray-100 px-1 rounded">.yml</code>, <code class="bg-gray-100 px-1 rounded">.json</code>, and the names without the leading dot work too), or the file you name with <code class="bg-gray-100 px-1 rounded">--config</code>. A JavaScript configuration, <code class="bg-gray-100 px-1 rounded">usearazzo.config.js</code>, <code class="bg-gray-100 px-1 rounded">.mjs</code>, or <code class="bg-gray-100 px-1 rounded">.cjs</code>, is found first and can hold what plain data cannot. It is code that runs when the CLI runs, so for a checkout you do not trust, <code class="bg-gray-100 px-1 rounded">USEARAZZO_JS_CONFIG=false</code> or <code class="bg-gray-100 px-1 rounded">--no-js-config</code> turns it off. The file holds the validation settings, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See <a href="{{ '/docs/cli/#config' | relative_url }}" class="text-primary-light underline hover:no-underline">Configuration file</a> in the CLI reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -376,7 +376,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
           "name": "Can I run UseArazzo CLI in CI?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Add one step that runs npx @usearazzo/cli validate on your document. The command exits with 1 when it finds an error, so the step fails and the build stops. Nothing else needs installing beyond Node.js. The CLI reference has a complete GitHub Actions workflow."
+            "text": "Yes. Add one step that runs npx @usearazzo/cli validate on your document. The command exits with 1 when it finds an error, so the step fails and the build stops. Nothing else needs installing beyond Node.js. On pull requests from forks, set USEARAZZO_JS_CONFIG=false so a JavaScript configuration in the pull request does not run. The CLI reference has a complete GitHub Actions workflow."
           }
         },
         {
@@ -416,7 +416,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
           "name": "Is there a configuration file?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. usearazzo reads .usearazzo.yaml from the directory you run it in (.yml, .json, and the names without the leading dot work too), or the file you name with --config. It holds the validation settings, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See Configuration file in the CLI reference."
+            "text": "Yes. usearazzo reads .usearazzo.yaml from the directory you run it in (.yml, .json, and the names without the leading dot work too), or the file you name with --config. A JavaScript configuration, usearazzo.config.js, .mjs, or .cjs, is found first and can hold what plain data cannot. It is code that runs when the CLI runs, so for a checkout you do not trust, USEARAZZO_JS_CONFIG=false or --no-js-config turns it off. The file holds the validation settings, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See Configuration file in the CLI reference."
           }
         },
         {

@@ -37,6 +37,10 @@ toc:
         title: Where it is found
       - id: config-shape
         title: What it holds
+      - id: config-javascript
+        title: JavaScript configuration
+      - id: config-js-off
+        title: Turning it off
       - id: config-precedence
         title: Precedence
   - id: ci
@@ -144,7 +148,8 @@ The source descriptions the document names are fetched and parsed too, unless th
 | `-f, --format <format>` | `stylish` | Output format: [`stylish`](#stylish) or [`json`](#json). |
 | `--json` | | Shorthand for `--format json`. Wins when both are given. |
 | `-o, --output <file>` | stdout | Write the report to a file instead. The path may not be the input document. |
-| `-c, --config <file>` | see [below](#config-discovery) | The [configuration file](#config) to use, relative to the current working directory. |
+| `-c, --config <file>` | see [below](#config-discovery) | The [configuration file](#config) to use, relative to the current working directory. Its extension decides how it is loaded: `.js`, `.mjs`, and `.cjs` as JavaScript, anything else as YAML or JSON. |
+| `--no-js-config` | | Do not load a [JavaScript configuration file](#config-js-off). `USEARAZZO_JS_CONFIG=false` does the same. |
 | `--json-schema-validation` | off | Also check the document against the Arazzo JSON Schema for its version. |
 | `--max-problems <n>` | all | Report at most `n` problems, a positive integer. The exit code still counts all of them. |
 | `--fail-severity <severity>` | `error` | Lowest severity that fails the run: `error`, `warning`, `info`, or `hint`. See [Choosing what fails](#fail-severity). |
@@ -258,6 +263,12 @@ The same happens when:
 
 - the document cannot be read
 - the configuration file cannot be read, is not valid YAML or JSON, or is not a mapping
+- the configuration has a key the CLI does not know: `Error: invalid configuration file <path>: unknown key '<key>'`
+- a JavaScript configuration throws while it is imported, or its default export is a rejected promise: `Error: failed to load configuration file <path>: <reason>`
+- a JavaScript configuration has no default export: `Error: invalid configuration file <path>: expected a default export`
+- the default export of a JavaScript configuration is not a plain object: `Error: invalid configuration file <path>: expected a plain object`
+- `--config` names a JavaScript file while [JavaScript configuration is off](#config-js-off): `Error: cannot load configuration file <path>: JavaScript configuration is turned off (--no-js-config or USEARAZZO_JS_CONFIG)`
+- `USEARAZZO_JS_CONFIG` is set to anything but `true` or `false`: `Error: invalid USEARAZZO_JS_CONFIG value "<value>": expected true or false`
 - `--output` points at the input document: `Error: --output path must differ from the input file`
 - the report cannot be written to the `--output` file
 
@@ -278,18 +289,29 @@ A configuration file holds the validation settings, so every run, and everyone o
 
 Without `--config`, `usearazzo` looks in the current working directory for these names, in this order, and uses the first one it finds:
 
-1. `.usearazzo.yaml`
-2. `.usearazzo.yml`
-3. `.usearazzo.json`
-4. `usearazzo.yaml`
-5. `usearazzo.yml`
-6. `usearazzo.json`
+1. `usearazzo.config.js`
+2. `usearazzo.config.mjs`
+3. `usearazzo.config.cjs`
+4. `.usearazzo.yaml`
+5. `.usearazzo.yml`
+6. `.usearazzo.json`
+7. `usearazzo.yaml`
+8. `usearazzo.yml`
+9. `usearazzo.json`
 
-Parent directories are not searched. With none of them present, the defaults apply. `--config` points at any other file, and that file must exist.
+The JavaScript names have no variant with a leading dot. Parent directories are not searched. With none of them present, the defaults apply.
+
+When several are present, only the first is used. Nothing is merged, and each file left out is named on stderr:
+
+```text
+Warning: using configuration file usearazzo.config.mjs, ignoring .usearazzo.yaml
+```
+
+`--config` points at any other file, and that file must exist. Its extension decides how it is read: `.js`, `.mjs`, and `.cjs` are loaded as JavaScript, anything else as YAML or JSON.
 
 ### What it holds {#config-shape}
 
-The file is YAML or JSON. Its one key, `languageService`, takes the same options as the Validator's [second argument](/docs/validator/#options), and they are merged over the Validator's defaults:
+A YAML or JSON file holds the configuration as data. Its one key, `languageService`, takes the same options as the Validator's [second argument](/docs/validator/#options), and they are merged over the Validator's defaults:
 
 ```yaml
 languageService:
@@ -316,6 +338,46 @@ languageService:
 
 An empty file means no configuration.
 
+`languageService` is the only key today. Any other top-level key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
+
+```text
+$ usearazzo validate adopt-a-pet.arazzo.yaml
+Error: invalid configuration file /home/you/project/.usearazzo.yaml: unknown key 'languageServices'
+```
+
+A JavaScript configuration holds the same object as the module's default export. It can also hold what plain data cannot, such as class instances and functions. A type comment gives your editor the checks of the `Config` type that `@usearazzo/cli` publishes:
+
+```js
+// usearazzo.config.mjs
+/** @type {import('@usearazzo/cli').Config} */
+export default {
+  languageService: { validationContext: { jsonSchemaValidation: true } },
+};
+```
+
+The default export may also be a promise of the object; the CLI waits for it. In CommonJS, the default export is `module.exports` (or `exports.default` in code compiled from TypeScript or by Babel). A function is not called: the export must be the object itself. Whether `usearazzo.config.js` is an ES module or CommonJS is decided by Node.js, as for any other `.js` file in your project.
+
+### JavaScript configuration {#config-javascript}
+
+A JavaScript configuration may import the toolkit's own packages, `@usearazzo/*`. While it loads, those imports resolve to the copies the CLI runs with, whether or not your project has installed its own. So they work under `npx` with nothing installed, and they give the same module instances the CLI uses. The same holds for imports made by your project's own modules that the configuration loads. Two limits:
+
+- Use `import`: a static `import` in an ES module, `await import()` in CommonJS. `require()` of a toolkit package is not redirected.
+- Imports made from inside `node_modules` are not redirected, so an installed package resolves its own dependencies as usual. A toolkit package the CLI does not have resolves from your project as usual too.
+
+### Turning JavaScript configuration off {#config-js-off}
+
+The code in a JavaScript configuration runs when the CLI runs. In a checkout you do not trust, such as CI on a pull request from a fork, turn it off with the environment variable `USEARAZZO_JS_CONFIG=false` or the `--no-js-config` flag. Either one is enough.
+
+When it is off, a JavaScript configuration in the working directory is skipped with a warning, and a YAML or JSON one is still used:
+
+```text
+Warning: JavaScript configuration is turned off, skipping usearazzo.config.mjs
+```
+
+Naming a JavaScript file with `--config` while it is off is an error, not a skip.
+
+`USEARAZZO_JS_CONFIG` accepts exactly `true` and `false`. Any other value, an empty one included, stops the run with an [error](#errors), even when no JavaScript configuration is present. A typo, or a CI variable that does not exist and expands to an empty string, therefore cannot leave JavaScript configuration on by accident.
+
 ### Precedence {#config-precedence}
 
 Command-line flags win over the configuration file, and the configuration file wins over the Validator's defaults. A flag only overrides when you give it: without `--json-schema-validation`, the file's `jsonSchemaValidation` stands.
@@ -338,6 +400,15 @@ jobs:
           node-version: 22
       - name: Validate Arazzo workflows
         run: npx @usearazzo/cli validate workflows/adopt-a-pet.arazzo.yaml
+```
+
+This workflow also runs on pull requests from forks. If your repository has a JavaScript configuration, its code would run on whatever the pull request changed. Set `USEARAZZO_JS_CONFIG: false` on the job to [turn JavaScript configuration off](#config-js-off); a YAML or JSON configuration still applies:
+
+```yaml
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      USEARAZZO_JS_CONFIG: false
 ```
 
 To keep the report as a build artifact, write it as JSON and upload it. The validate step still fails on errors, so the upload step needs `if: always()` to run after a failure:
