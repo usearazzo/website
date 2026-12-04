@@ -3,7 +3,7 @@ title: "Arazzo Runner API Reference: @usearazzo/runner"
 description: "Run Arazzo workflows against live APIs from JavaScript. Every building block, option, result field, and error of @usearazzo/runner."
 lead: "Run Arazzo workflows step by step against the live APIs behind their OpenAPI source descriptions, from JavaScript. Every building block, option, result field, and error of @usearazzo/runner."
 date: 2026-10-25
-last_modified_at: 2026-11-19
+last_modified_at: 2026-12-04
 package:
   name: "@usearazzo/runner"
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -114,6 +114,8 @@ npm install @usearazzo/runner
 
 The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 20.10 or newer. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
+[Input validation](#input-validation) with the bundled validator needs `@hyperjump/json-schema` and `@hyperjump/json-schema-errors`, optional peer dependencies you install yourself.
+
 ## Run a workflow {#quick-start}
 
 Let's run a real workflow end to end. [`petstore-order.arazzo.yaml`](/assets/reference/runner/petstore-order.arazzo.yaml) logs a user in, finds an available pet, orders it, and checks the order. Its source description is the Swagger Petstore's OpenAPI document.
@@ -189,10 +191,14 @@ These are the main exports:
 | `WorkflowExecutionState` | class | Run state, for calling `StepExecutor` on its own. |
 | `ArazzoWorkflowExtractor`, `ArazzoStepExtractor` | class | Pull a workflow or a step out of a loaded document by id. |
 | `Redactor` | class | Masks credentials in events before they leave the process. See [Redactor](#redactor). |
+| `WorkflowInputsValidator` | class | Checks a workflow's inputs against its `inputs` schema with a `SchemaValidator`. See [Input validation](#input-validation). |
+| `SchemaDialect` | object | The JSON Schema dialects a `SchemaValidator` is asked to validate under. |
 | `ArazzoRunnerError` | class | Base class of every error the runner throws. |
-| `ExecutionError`, `ClientError`, `ResolverError`, `CriterionError`, `RuntimeExpressionError`, `InvalidEntryDocumentError`, `DocumentLoadError` | class | The errors you are most likely to catch. See [Errors](#errors). |
+| `ExecutionError`, `ClientError`, `ResolverError`, `CriterionError`, `RuntimeExpressionError`, `InvalidEntryDocumentError`, `DocumentLoadError`, `InvalidInputsError`, `InvalidSchemaError` | class | The errors you are most likely to catch. See [Errors](#errors). |
 
-Every type on this page is exported too: `ArazzoRunnerLoadOptions`, `ArazzoRunnerOptions`, `ArazzoRunnerReferenceOptions`, `WorkflowExecutionResult`, `StepRunRecord`, `WorkflowExecuteOptions`, `StepExecuteOptions`, `OpenAPIOperationSecurities`, `OpenAPIOperationSecurityCredential`, `HTTPClient`, `RequestInterceptor`, `RequestContext`, `OpenAPIOperationSourceDescription`, `ArazzoRunnerEvent` and every event type, `ArazzoRunnerObserver`, `RedactorOptions`, `DocumentLocation`, and the rest. The package also exports the lower-level pieces the four building blocks are made of (normalizers, resolvers, criterion evaluators, document providers). Among them, `OpenAPIOperationLocatorNormalizer` resolves a step's `operationId` or `operationPath` to an operation, and `ArazzoWorkflowLocatorNormalizer` resolves a `workflowId` to a workflow, both through `$sourceDescriptions` and both extending `SourceDescriptionsLocatorNormalizer`. Those are for replacing one part of the pipeline; the TypeScript declarations document them.
+Every type on this page is exported too: `ArazzoRunnerLoadOptions`, `ArazzoRunnerOptions`, `ArazzoRunnerReferenceOptions`, `WorkflowExecutionResult`, `StepRunRecord`, `WorkflowExecuteOptions`, `StepExecuteOptions`, `OpenAPIOperationSecurities`, `OpenAPIOperationSecurityCredential`, `HTTPClient`, `RequestInterceptor`, `RequestContext`, `OpenAPIOperationSourceDescription`, `ArazzoRunnerEvent` and every event type, `ArazzoRunnerObserver`, `RedactorOptions`, `DocumentLocation`, `SchemaValidator`, `SchemaValidationOptions`, `SchemaViolation`, and the rest. The package also exports the lower-level pieces the four building blocks are made of (normalizers, resolvers, criterion evaluators, document providers). Among them, `OpenAPIOperationLocatorNormalizer` resolves a step's `operationId` or `operationPath` to an operation, and `ArazzoWorkflowLocatorNormalizer` resolves a `workflowId` to a workflow, both through `$sourceDescriptions` and both extending `SourceDescriptionsLocatorNormalizer`. Those are for replacing one part of the pipeline; the TypeScript declarations document them.
+
+`HyperjumpSchemaValidator`, the bundled [input validator](#input-validation), is its own import, `@usearazzo/runner/schema-validation/hyperjump`, like the [observability adapters](#adapters). It exports the `Hyperjump`, `HyperjumpErrors`, and `HyperjumpError` types too.
 
 ## ArazzoRunner {#arazzo-runner}
 
@@ -227,7 +233,7 @@ Every option is a seam of a building block the runner wires:
 | `captureBodies` | `OpenAPIOperationExecutor` | Puts request and response bodies on the request events. See [Requests and bodies](#request-events). |
 | `observer` | Every building block | Receives the run's events. See [Observing a run](#observability). |
 | `sourceMap` | The registry's providers | Gives every `location` its range in the document. See [Document locations](#locations). |
-| `maxSteps`, `maxWorkflowDepth`, `sleep`, `now` | `WorkflowExecutor` | See [Constructor options](#workflow-executor-options). `now` also stamps every event. |
+| `maxSteps`, `maxWorkflowDepth`, `sleep`, `now`, `inputsValidator` | `WorkflowExecutor` | See [Constructor options](#workflow-executor-options). `now` also stamps every event. |
 
 ```js
 const runner = await ArazzoRunner.load(uri, {
@@ -592,6 +598,7 @@ All run state is local to one `execute` call, so concurrent runs on one executor
 | `sleep` | a real timer | `(ms, signal) => Promise<void>`, awaited between retry attempts. Pass a no-op in tests. |
 | `now` | `performance.now` | The clock behind every `durationMs` and event `timestamp`. |
 | `observer` | none | Receives the workflow events. See [Observing a run](#observability). |
+| `inputsValidator` | none | A `SchemaValidator` that checks the inputs of every workflow the run enters against its `inputs` schema. Without one, inputs are not validated. See [Input validation](#input-validation). |
 | `workflowNormalizer` | a new `ArazzoWorkflowNormalizer` | Dereferences a workflow before it runs. Pass one built with `resolve` options when external references need them. See [Document retrieval](#document-retrieval). |
 
 ### Execute options {#execute-options}
@@ -599,6 +606,7 @@ All run state is local to one `execute` call, so concurrent runs on one executor
 | Option | Meaning |
 |---|---|
 | `inputs` | The workflow's inputs, read through `$inputs`. An input left out takes its `default`. See [Input defaults](#input-defaults). |
+| `validateInputs` | Validate the inputs of every workflow the run enters, with the `inputsValidator`. Defaults to `true`; changes nothing without a validator. See [Input validation](#input-validation). |
 | `executeOptions` | Options for the APIs the workflow calls, keyed by source description name. See [Options per API](#source-options). |
 | `dependencyInputs` | Inputs for the workflows run to satisfy `dependsOn`, keyed by the entry as written. See [dependsOn](#depends-on). |
 | `runDependencies` | Run the `dependsOn` workflows first. Defaults to `true`. |
@@ -649,6 +657,122 @@ So a step that passes its own optional input on (`value: $inputs.status`) keeps 
 **What a run reports.** `inputDefaults` on a workflow result holds the inputs that came from a default, in the shape of the inputs (`{ paging: { offset: 0 } }` for a default filled into an object that was given). It is present only when a default was filled in, and each nested result carries its own. The inputs a workflow was given are not reported: they are yours, and may hold credentials.
 
 A misspelled expression, such as `$inputs.staus`, resolves to nothing, so the called workflow runs on its default. Nothing in the run flags it.
+
+### Input validation {#input-validation}
+
+Given an `inputsValidator`, the runner checks the inputs of every workflow it enters against that workflow's `inputs` schema, defaults included. That covers the workflow you run, a step that calls a workflow, a `dependsOn` prerequisite, a `goto` transfer target and a retry reference. The check comes before the entered workflow's prerequisites and steps, so failing inputs send none of its requests. A workflow entered from a step is checked when the run reaches that step, after the requests of the steps before it. A workflow without an `inputs` schema is not checked. With no validator, nothing is.
+
+The runner brings no JSON Schema validator of its own. `@usearazzo/runner/schema-validation/hyperjump` provides one, built on two libraries the application installs itself (both optional peer dependencies of the runner):
+
+```sh
+npm install @hyperjump/json-schema @hyperjump/json-schema-errors
+```
+
+```js
+import * as hyperjump from '@hyperjump/json-schema/draft-2020-12';
+import * as hyperjumpErrors from '@hyperjump/json-schema-errors';
+import { ArazzoRunner } from '@usearazzo/runner';
+import { HyperjumpSchemaValidator } from '@usearazzo/runner/schema-validation/hyperjump';
+
+const runner = await ArazzoRunner.load(uri, {
+  inputsValidator: new HyperjumpSchemaValidator(hyperjump, hyperjumpErrors),
+});
+```
+
+Both libraries are ES modules. A CommonJS module loads them with `await import(...)`.
+
+**Inputs that fail.** The run throws `InvalidInputsError` before the workflow's first request. `workflowId` names the workflow whose inputs failed, which may be one the run entered, and `violations` lists every way they fail:
+
+```yaml
+- workflowId: findPets
+  inputs:
+    type: object
+    properties:
+      limit: { type: integer }
+```
+
+```js
+import { InvalidInputsError } from '@usearazzo/runner';
+
+try {
+  await runner.execute('findPets', { inputs: { limit: 'many' } });
+} catch (error) {
+  if (error instanceof InvalidInputsError) {
+    error.workflowId; // 'findPets'
+    error.violations;
+    // [{ instanceLocation: '/limit', schemaLocations: ['#/properties/limit/type'], message: 'Expected an integer' }]
+    error.message; // 'the inputs of workflow "findPets" fail its "inputs" schema: "/limit": Expected an integer'
+  }
+  throw error;
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `instanceLocation` | Where in the inputs, as a JSON Pointer: `''` for the inputs themselves, `/paging/limit` for a member. |
+| `schemaLocations` | The keywords or schemas the value fails there, relative to the schema that was validated against, such as `#/properties/limit/type`. |
+| `message` | What the schema asks for. |
+| `alternatives` | For a failed `anyOf` or `oneOf`: why each alternative fails, when the validator says. |
+
+Neither a message nor the error's own message includes the input value, which may be a credential.
+
+**A schema the validator cannot use.** An `inputs` schema that is not a valid schema, or holds a reference the validator cannot resolve, throws `ExecutionError` with `reason` `ExecutionError.InvalidInputsSchema` (`invalid-inputs-schema`), the validator's `InvalidSchemaError` on `cause`. Any other failure of the validator is rethrown as it is: that is the validator failing, not the schema.
+
+**Turning it off for one run.** Pass `validateInputs: false` to `execute`. It defaults to `true`. Use it to run a document whose `inputs` schema cannot be used, or to send inputs you know are wrong and test the API's own validation. Defaults are filled in either way.
+
+```js
+await runner.execute('findPets', { inputs: { limit: 'many' }, validateInputs: false });
+```
+
+**What the validator is shown.** A JSON Schema describes JSON, and inputs may hold more than that. The validator is shown the JSON form of the inputs: what `JSON.stringify` writes, so a `Date` is its ISO string and an input that resolves to nothing is left out. There are two exceptions:
+
+- Binary data (a `Blob`, a `File`, an `ArrayBuffer` or a view of one, a `Buffer`) is shown as the string `[binary]`, without being read.
+- A `bigint` is shown as a number.
+
+The workflow itself runs with the inputs as you gave them. For a binary input only `type` is meaningful: a string keyword such as `pattern` or `minLength` is checked against the placeholder.
+
+**`format`.** The bundled validator follows how the application set up the library. By default `format` is not enforced, as JSON Schema 2020-12 has it: `format` is an annotation.
+
+**Your own validator.** Implement `SchemaValidator`. `validate` gets the schema as a plain, dereferenced value (an object, or `true` or `false`), the JSON form of the inputs, and the dialect to read the schema under when it declares no `$schema`. It resolves with the violations, none when the value passes, and throws `InvalidSchemaError` for a schema it cannot use:
+
+```ts
+import {
+  InvalidSchemaError,
+  SchemaDialect,
+  type SchemaValidationOptions,
+  type SchemaValidator,
+  type SchemaViolation,
+} from '@usearazzo/runner';
+
+class MySchemaValidator implements SchemaValidator {
+  async validate(
+    schema: unknown,
+    value: unknown,
+    { dialect }: SchemaValidationOptions,
+  ): Promise<readonly SchemaViolation[]> {
+    // dialect is SchemaDialect.JSONSchema202012 for workflow inputs
+    let check;
+    try {
+      check = compile(schema, dialect); // your JSON Schema library
+    } catch (cause) {
+      throw new InvalidSchemaError('The schema cannot be used to validate', { cause });
+    }
+    return check(value).map((failure) => ({
+      instanceLocation: failure.instanceLocation,
+      schemaLocations: [failure.keywordLocation],
+      message: failure.message,
+    }));
+  }
+}
+```
+
+**Known limits.** The schema the validator sees is the `inputs` schema after the runner dereferences it, which is not always the schema as written ([toolkit#406](https://github.com/usearazzo/arazzo-toolkit/issues/406)):
+
+- An `inputs` schema that references a schema in an OpenAPI 3.1 document which has references of its own cannot be validated today. It throws `invalid-inputs-schema`; run it with `validateInputs: false`.
+- Keywords written beside a reference replace the same keywords of the referenced schema, so validation can be more lenient than the schema reads. A `required` beside a reference drops the `required` of the schema behind it.
+- A schema that refers back into itself is checked down to where it repeats, and not below.
+- A schema referenced from an OpenAPI 3.0 or 2.0 document is read as JSON Schema 2020-12. `nullable` is not understood, so `null` fails a `type: string` that allows it, and a boolean `exclusiveMinimum` or `exclusiveMaximum` makes the schema unusable.
+- With the bundled validator, a reference left in the schema relative to an absolute `$id` in it is retrieved by the hyperjump library itself, outside the runner's [retrieval options](#document-retrieval).
 
 ### Options per API {#source-options}
 
@@ -1783,9 +1907,9 @@ A response with a non-2xx status comes back like any other: a missing pet gives 
 The runner keeps two things apart:
 
 - **A run that fails** resolves normally, with `status: 'failed'`. A step's criteria went unmet, or a `dependsOn` workflow failed. That is an outcome about the API, not a mistake in your code.
-- **A run that cannot go on** throws: the document is wrong, a request could not be built or sent, or you cancelled it.
+- **A run that cannot go on** throws: the document is wrong, the inputs fail a workflow's `inputs` schema (with an [`inputsValidator`](#input-validation)), a request could not be built or sent, or you cancelled it.
 
-Every error the runner throws extends `ArazzoRunnerError`:
+Every error the runner throws extends `ArazzoRunnerError`, except a failure of the `inputsValidator` you gave it, which is rethrown as it is:
 
 | Error | Thrown when | Extra fields |
 |---|---|---|
@@ -1796,6 +1920,8 @@ Every error the runner throws extends `ArazzoRunnerError`:
 | `RuntimeExpressionError` | An expression cannot be evaluated where it is used. | `reason`, `expression` |
 | `InvalidEntryDocumentError` | The entry document is not Arazzo, or a registry passed to `ArazzoRunner` backs a different entry document. | `uri` |
 | `DocumentLoadError` | A document cannot be read or loaded: a missing file, an HTTP error, an unresolvable reference. Applies to the entry document and to a source description loaded during a run, including one a `$sourceDescriptions` expression loads. The underlying error is on `cause`. | `uri` |
+| `InvalidInputsError` | The inputs a workflow is entered with fail its `inputs` schema, on a runner given an `inputsValidator`. See [Input validation](#input-validation). | `workflowId`, `violations` |
+| `InvalidSchemaError` | A `SchemaValidator` cannot use the schema it was given. The runner reports it as `ExecutionError` with reason `invalid-inputs-schema`, so you catch it yourself only when you call a validator directly. The validator's own error is on `cause`. | |
 
 `CriterionEvaluationError` extends `CriterionError`. The criterion evaluators (`RegexCriterionEvaluator`, `JSONPathCriterionEvaluator`, `XPathCriterionEvaluator`, `SimpleCriterionEvaluator`) throw it for a condition they cannot evaluate (the asynchronous `SimpleCriterionEvaluator` rejects with it), and `CriterionEvaluator` turns it into an unmet criterion: `evaluate` resolves to a `CriterionOutcome`, `{ met, error? }`, whose `error` is that `CriterionEvaluationError`. Call an evaluator directly and you catch it yourself; an evaluator you inject through `CriterionEvaluatorOptions` throws it to fail a criterion, and anything else it throws propagates. It carries the same reasons as `CriterionError`, so `CriterionEvaluationError.InvalidRegex` is `CriterionError.InvalidRegex`.
 
@@ -1840,6 +1966,7 @@ try {
 | `step-budget` | `StepBudget` | The run made more than `maxSteps` step attempts. |
 | `aborted` | `Aborted` | The run was cancelled. |
 | `invalid-workflow-reference` | `InvalidWorkflowReference` | A `$`-prefixed workflow reference is not `$sourceDescriptions.<name>.<workflowId>`. |
+| `invalid-inputs-schema` | `InvalidInputsSchema` | A workflow's `inputs` schema cannot be used by the `inputsValidator`. The validator's `InvalidSchemaError` is on `cause`. See [Input validation](#input-validation). |
 | `instrumentation-wrap` | `InstrumentationWrap` | A process-wide [instrumentation wrap](#instrument) settled without running its workflow or step. |
 | `invalid-operation-reference` | `InvalidOperationReference` | A `$`-prefixed `operationId` is not `$sourceDescriptions.<name>.<operationId>`, or an `operationPath` has no source URL or an invalid JSON Pointer. |
 | `source-description-not-found` | `SourceDescriptionNotFound` | The named source description does not exist, whether a workflow reference, an operation reference, or a key of `executeOptions` names it. |
