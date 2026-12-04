@@ -366,7 +366,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-13" class="faq-answer mt-3"><p class="text-gray-700">No. A <code class="bg-gray-100 px-1 rounded">default</code> in the workflow's <code class="bg-gray-100 px-1 rounded">inputs</code> schema is not applied, so pass every input a step reads. An input you leave out resolves to nothing, and a parameter built from it is not sent.</p></dd>
+          <dd id="faq-answer-13" class="faq-answer mt-3"><p class="text-gray-700">Yes. An input you leave out takes the <code class="bg-gray-100 px-1 rounded">default</code> the workflow's <code class="bg-gray-100 px-1 rounded">inputs</code> schema declares for it, found through <code class="bg-gray-100 px-1 rounded">allOf</code> and behind references. A default under <code class="bg-gray-100 px-1 rounded">oneOf</code>, <code class="bg-gray-100 px-1 rounded">anyOf</code> or <code class="bg-gray-100 px-1 rounded">if</code> is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See <a href="{{ '/docs/runner/#input-defaults' | relative_url }}" class="text-primary-light underline hover:no-underline">Input defaults</a> in the API reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -502,7 +502,7 @@ const runner = await ArazzoRunner.load(uri, {
           "name": "Does the Runner fill in default values for workflow inputs?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. A default in the workflow's inputs schema is not applied, so pass every input a step reads. An input you leave out resolves to nothing, and a parameter built from it is not sent."
+            "text": "Yes. An input you leave out takes the default the workflow's inputs schema declares for it, found through allOf and behind references. A default under oneOf, anyOf or if is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See Input defaults in the API reference."
           }
         },
         {
