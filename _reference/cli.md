@@ -60,7 +60,7 @@ npm install --global @usearazzo/cli
 Or run it without installing:
 
 ```sh
-npx @usearazzo/cli validate adopt-a-pet.arazzo.yaml
+npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml
 ```
 
 The package requires Node.js 20.10 or newer. It is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
@@ -89,45 +89,31 @@ Running `usearazzo` with no command prints the help and exits with `1`.
 usearazzo validate [options] <uri>
 ```
 
-Here is a document whose two steps on lines 16 and 19 are both called `find-pet`:
+Here is part of [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml), a workflow that logs in to the Petstore and orders a pet. The step ID on line 126 has a space in it, and the runtime expression on line 132 says `output` where it means `outputs`:
 
 ```yaml
-arazzo: 1.0.1
-info:
-  title: Adopt a pet
-  summary: Find a pet and adopt it.
-  description: Find an available pet in the store and adopt it.
-  version: 1.0.0
-sourceDescriptions:
-  - name: petstore
-    url: ./petstore.openapi.json
-    type: openapi
-workflows:
-  - workflowId: adopt-a-pet
-    summary: Adopt a pet.
-    description: Find an available pet and adopt it.
-    steps:
-      - stepId: find-pet
-        description: Find an available pet.
-        operationId: findPetsByStatus
-      - stepId: find-pet
-        description: Adopt the pet.
-        operationId: updatePet
+      - stepId: verify order
+        description: Retrieve and validate the placed order to ensure successful processing
+        operationId: getOrderById
+        parameters:
+          - name: orderId
+            in: path
+            value: $steps.placeOrder.output.orderId
 ```
-{: .numbered}
+{: .numbered data-start="126"}
 
-And here is what `validate` makes of it. The second range ends at line 22, column 1: the position just after the file's last line break.
+And here is what `validate` makes of it:
 
 ```text
-$ usearazzo validate adopt-a-pet.arazzo.yaml
-adopt-a-pet.arazzo.yaml
-  16:9-18:38  error  9040403  Every step must have a unique 'stepId' within a workflow.
-  19:9-22:1   error  9040403  Every step must have a unique 'stepId' within a workflow.
+$ usearazzo validate https://usearazzo.com/petstore-order-broken.arazzo.yaml
+https://usearazzo.com/petstore-order-broken.arazzo.yaml
+  126:17-126:29  warning  9050102  stepId SHOULD match the pattern [A-Za-z0-9_\-]+
+  132:20-132:52  error    9060301  Parameter value starting with "$" must be a valid Arazzo Runtime Expression.
 
-✖ 2 problems (2 errors)
+✖ 2 problems (1 error, 1 warning)
 ```
 
-The run exits with `1`, because the document has errors.
+The run exits with `1`, because the document has an error. The fixed workflow, [`petstore-order.arazzo.yaml`](/petstore-order.arazzo.yaml), prints `No problems found` and exits with `0`.
 
 ### The document {#validate-input}
 
