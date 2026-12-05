@@ -46,7 +46,14 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
   warning (line 126, `stepId: verify order`) and one error (line 132, `output.orderId`); the `/validator/`
   and `/cli/` terminal demos validate it and then the fixed file (`No problems found`) by their live
   URLs, captured 2026-12-05. Regenerate it with sed from the `_includes` copy if that file changes, and
-  re-capture both demos. It was the toolkit fixture, source URL made
+  re-capture both demos. **These two files are the site's canonical samples** (owner, 2026-12-05):
+  examples that only read a document use their live URL, so they run as pasted; a bare
+  `petstore-order.arazzo.yaml` only where the file is the reader's own (CI, a project, a downloaded
+  copy they edit). The CLI, Validator, and Runner references and the three product pages follow this.
+  The parser and resolver references, the parsing and resolving guides, and the two tutorials keep
+  `adopt-a-pet` / `onboarding` on purpose: their examples need local source descriptions, `$ref`s,
+  and cycles. The getting started guide and the homepage keep `find-a-pet` (a two-step first run).
+  Dated posts are left as written. It was the toolkit fixture, source URL made
   absolute, the `sessionToken` workflow output dropped: the Petstore labels a plain-text login body
   `application/json`, so `$response.body` is undefined). Findings from that run: the Runner does not
   apply `default`s from a workflow's `inputs` schema; a missing entry file threw ApiDOM's
