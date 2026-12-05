@@ -3,7 +3,7 @@ title: "Arazzo Runner API Reference: @usearazzo/runner"
 description: "Run Arazzo workflows against live APIs from JavaScript. Every building block, option, result field, and error of @usearazzo/runner."
 lead: "Run Arazzo workflows step by step against the live APIs behind their OpenAPI source descriptions, from JavaScript. Every building block, option, result field, and error of @usearazzo/runner."
 date: 2026-10-25
-last_modified_at: 2026-12-04
+last_modified_at: 2026-12-05
 package:
   name: "@usearazzo/runner"
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -274,8 +274,8 @@ A registry backs one entry document. Loading the same document into a registry a
 ```js
 const registry = new DocumentRegistry();
 await ArazzoRunner.load('https://usearazzo.com/petstore-order.arazzo.yaml', { registry });
-await ArazzoRunner.load('https://usearazzo.com/assets/guides/arazzo-document-resolving/adopt-a-pet.arazzo.yaml', { registry });
-// InvalidEntryDocumentError: Document at "https://usearazzo.com/assets/guides/arazzo-document-resolving/adopt-a-pet.arazzo.yaml"
+await ArazzoRunner.load('https://usearazzo.com/petstore-order-broken.arazzo.yaml', { registry });
+// InvalidEntryDocumentError: Document at "https://usearazzo.com/petstore-order-broken.arazzo.yaml"
 // is not the entry document of the given registry
 ```
 
