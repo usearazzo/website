@@ -121,7 +121,7 @@ The run exits with `1`, because the document has an error. The fixed workflow, [
 `<uri>` is one of:
 
 - a path, absolute or relative to the current working directory
-- a `file:` URI, such as `file:///home/you/adopt-a-pet.arazzo.yaml`
+- a `file:` URI, such as `file:///home/you/petstore-order.arazzo.yaml`
 - an HTTP or HTTPS URL
 
 A local file must end in `.json`, `.yaml`, or `.yml`. Whether it is JSON or YAML is read from the content.
@@ -287,7 +287,7 @@ The same happens when:
 An invalid option value is caught before anything runs, and also exits with `1`:
 
 ```text
-$ usearazzo validate adopt-a-pet.arazzo.yaml --max-problems 0
+$ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml --max-problems 0
 error: option '--max-problems <n>' argument '0' is invalid. must be a positive integer.
 ```
 
@@ -353,7 +353,7 @@ An empty file means no configuration.
 `languageService` is the only key today. Any other top-level key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
 
 ```text
-$ usearazzo validate adopt-a-pet.arazzo.yaml
+$ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml
 Error: invalid configuration file /home/you/project/.usearazzo.yaml: unknown key 'languageServices'
 ```
 
