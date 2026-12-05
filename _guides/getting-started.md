@@ -33,7 +33,7 @@ You have an OpenAPI description, and somewhere a script that calls a few of its 
 
 An [Arazzo](https://spec.openapis.org/arazzo/latest.html) document describes the same sequence as data: which operations to call, in what order, and what to pass from one to the next. A document can be checked before it runs. UseArazzo is the toolkit that checks it and runs it.
 
-This guide follows one workflow through the whole toolkit. Here is where it ends, the workflow run against a live API with every step accounted for:
+This guide follows one workflow from a broken document to a run against a live API. Here is where it ends, the workflow run against a live API with every step accounted for:
 
 ```text
 Summary
@@ -108,7 +108,7 @@ This time the command exits with `0`.
 
 ## Step 3: Run it against a live API {#run}
 
-A valid document is a good start. Now let's make the calls it describes. The workflow asks for a username and a password, and the Petstore accepts any:
+A valid document is a good start. Now let's make the calls it describes. `-w` names the workflow to run, and `--inputs` gives it a username and a password, which the Petstore accepts whatever they are:
 
 ```bash
 npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
@@ -148,7 +148,7 @@ Summary
             not set: orderShipDate
 ```
 
-What is happening here? Five real API calls went to the Petstore, one per step. Each step was judged by its own `successCriteria`, and the values a step kept were handed to the steps after it: the pet that `findAvailablePets` found is the pet `placeOrder` orders. `-w` names the workflow to run, and `--inputs` gives it its inputs.
+What is happening here? Five real API calls went to the Petstore, one per step. Each step was judged by its own `successCriteria`, and the values a step kept were handed to the steps after it: the pet that `findAvailablePets` found is the pet `placeOrder` orders.
 
 The last line lists the workflow's `outputs`. `orderShipDate` is not set because `shipDate` is an optional input, and we did not give one.
 

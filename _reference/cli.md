@@ -509,7 +509,7 @@ $ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
 
 ### Secrets {#run-secrets}
 
-Every output, stdout, stderr, and report files alike, prints secrets as `REDACTED`:
+Secrets print as `REDACTED` in every output: stdout, stderr, and report files. That covers:
 
 - the credentials under `runner.execute.executeOptions` in the [configuration file](#config-shape);
 - the secrets in the document's URL: its user info, and query parameters whose name looks secret;

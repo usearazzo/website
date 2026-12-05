@@ -121,7 +121,7 @@ permalink: /cli/
     <!-- Run a workflow -->
     <section id="run" class="mb-16">
       <h2 class="text-2xl font-bold text-primary-dark mb-4">Run a Workflow</h2>
-      <p class="text-gray-700 mb-6"><code class="bg-gray-100 px-1 rounded">run-workflow</code> runs one workflow of a document against its APIs. It reports each step as it settles: the request it made, and every success criterion with its result. Then it sums up. Here it logs in to the public Petstore, finds a pet, orders it, and checks the order:</p>
+      <p class="text-gray-700 mb-6"><code class="bg-gray-100 px-1 rounded">run-workflow</code> runs one workflow of a document against its APIs. It reports each step as it settles: the operation it called, and every success criterion with its result. Then it sums up. Here it logs in to the public Petstore, finds a pet, orders it, and checks the order:</p>
 
       <div class="terminal mb-4">
         <div class="terminal-titlebar">
@@ -179,7 +179,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
     <!-- In CI -->
     <section id="ci" class="mb-16">
       <h2 class="text-2xl font-bold text-primary-dark mb-4">In CI</h2>
-      <p class="text-gray-700 mb-6">The exit code is the contract. The first validate run above exits with <code class="bg-gray-100 px-1 rounded">1</code> because the document has an error, and the second with <code class="bg-gray-100 px-1 rounded">0</code>. By default only errors fail it, so a document with warnings alone still passes. A workflow run exits with <code class="bg-gray-100 px-1 rounded">0</code> only when the workflow did not fail. A pipeline needs nothing more than the two commands, and a document that does not validate never reaches the run. Here they are as a complete GitHub Actions workflow, saved as <code class="bg-gray-100 px-1 rounded">.github/workflows/arazzo.yml</code>:</p>
+      <p class="text-gray-700 mb-6">The exit code is the contract. <code class="bg-gray-100 px-1 rounded">validate</code> exits with <code class="bg-gray-100 px-1 rounded">1</code> on an error and <code class="bg-gray-100 px-1 rounded">0</code> otherwise, so warnings alone pass unless you lower <code class="bg-gray-100 px-1 rounded">--fail-severity</code>. <code class="bg-gray-100 px-1 rounded">run-workflow</code> exits with <code class="bg-gray-100 px-1 rounded">0</code> unless the workflow failed. A pipeline needs only the two commands, and a document that does not validate never reaches the run. Here they are as a complete GitHub Actions workflow, saved as <code class="bg-gray-100 px-1 rounded">.github/workflows/arazzo.yml</code>:</p>
       <pre class="code-block mb-6"><code class="language-yaml"># .github/workflows/arazzo.yml
 name: Arazzo
 on: [push, pull_request]

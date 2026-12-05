@@ -31,7 +31,7 @@ toc:
     title: Without a workflow
 ---
 
-Settings for one API sit in its entry of [`executeOptions`](#source-options): its server, its server variables, and its credentials. The two classes that build and send each request follow, with the places to change how they do it.
+Settings for one API sit in its entry of [`executeOptions`](#source-options): its server, its server variables, and its credentials. Then `StepExecutor` and `OpenAPIOperationExecutor`, which build and send each request, with the options that change how.
 
 To point a workflow at a local or staging API, see [Choosing the server](#server). To add credentials, start with [Authentication](#authentication). The [Runner page](/runner/#authentication) walks through the same three options with an example each.
 
