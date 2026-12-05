@@ -75,7 +75,7 @@ workflows:
             value: $inputs.preferredPetStatus
         successCriteria:
           - condition: $statusCode == 200
-          - condition: $response.body && $response.body.length > 0
+          - condition: $response.body#/0/id != null
             context: $response.body
             type: simple
         outputs:
@@ -98,7 +98,7 @@ workflows:
             complete: false
         successCriteria:
           - condition: $statusCode == 200
-          - condition: $response.body.id != null
+          - condition: $response.body#/id != null
             context: $response.body
             type: simple
         outputs:
@@ -132,7 +132,7 @@ workflows:
             value: $steps.placeOrder.outputs.orderId
         successCriteria:
           - condition: $statusCode == 200
-          - condition: "$response.body.status == 'placed'"
+          - condition: "$response.body#/status == 'placed'"
         outputs:
           confirmedOrderId: $response.body#/id
           confirmedOrderStatus: $response.body#/status
