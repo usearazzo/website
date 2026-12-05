@@ -3,7 +3,7 @@ title: "Arazzo Validator API Reference: @usearazzo/validator"
 description: "Validate and lint Arazzo documents in JavaScript, with LSP diagnostics. Every function, option, error, and rule of @usearazzo/validator."
 lead: "Validate and lint Arazzo documents in JavaScript, and get Language Server Protocol diagnostics back. Every function, option, diagnostic, error, and rule of @usearazzo/validator."
 date: 2026-10-03
-last_modified_at: 2026-11-11
+last_modified_at: 2026-12-05
 package:
   name: "@usearazzo/validator"
   npm: https://www.npmjs.com/package/@usearazzo/validator
@@ -139,9 +139,9 @@ Fetches the document at `uri`, validates it, and returns every diagnostic:
 ```js
 import { validateURI, DiagnosticSeverity } from '@usearazzo/validator';
 
-const diagnostics = await validateURI('/path/to/adopt-a-pet.arazzo.yaml');
+const diagnostics = await validateURI('https://usearazzo.com/petstore-order-broken.arazzo.yaml');
 const errors = diagnostics.filter((d) => d.severity === DiagnosticSeverity.Error);
-const isValid = errors.length === 0;
+const isValid = errors.length === 0; // false: 2 diagnostics, 1 of them an error
 ```
 
 An empty array means nothing was found. A document with problems is not an error: it resolves to its diagnostics like any other.
@@ -155,9 +155,9 @@ An empty array means nothing was found. A document with problems is not an error
 - **An HTTP or HTTPS URL.**
 
 ```js
-await validateURI('./adopt-a-pet.arazzo.yaml');
-await validateURI('file:///path/to/adopt-a-pet.arazzo.yaml');
-await validateURI('https://example.com/adopt-a-pet.arazzo.yaml');
+await validateURI('./petstore-order.arazzo.yaml');
+await validateURI('file:///path/to/petstore-order.arazzo.yaml');
+await validateURI('https://usearazzo.com/petstore-order.arazzo.yaml');
 ```
 
 All three forms land on the same absolute location. Relative URLs inside the document, such as `sourceDescriptions[].url: ./petstore.openapi.json`, resolve against it, whichever form you passed.
@@ -174,7 +174,7 @@ The second argument is the [options](#options), shared with `validate`.
 The third argument is merged over them. It is an [ApiDOM reference resolve options](https://github.com/speclynx/apidom/blob/main/packages/apidom-reference/src/options/index.ts) object. `resolverOpts` entries are set on each resolver, so the keys worth setting are the resolver's own: `timeout`, `redirects`, `withCredentials`, and `cache` for HTTP.
 
 ```js
-const diagnostics = await validateURI('https://example.com/adopt-a-pet.arazzo.yaml', {}, {
+const diagnostics = await validateURI('https://usearazzo.com/petstore-order.arazzo.yaml', {}, {
   resolverOpts: { timeout: 10000 },
 });
 ```
@@ -217,7 +217,7 @@ Validates content you already hold. It fetches nothing for the document itself, 
 ```js
 import { validate, createTextDocument } from '@usearazzo/validator';
 
-const textDocument = createTextDocument('file:///path/to/adopt-a-pet.arazzo.yaml', yamlText);
+const textDocument = createTextDocument('file:///path/to/petstore-order.arazzo.yaml', yamlText);
 const diagnostics = await validate(textDocument);
 ```
 
@@ -230,15 +230,15 @@ const diagnostics = await validate(textDocument);
 ```js
 import { createTextDocument, TextDocument } from '@usearazzo/validator';
 
-const a = createTextDocument('file:///path/to/adopt-a-pet.arazzo.yaml', yamlText);
-const b = TextDocument.create('file:///path/to/adopt-a-pet.arazzo.yaml', 'apidom', 1, yamlText);
+const a = createTextDocument('file:///path/to/petstore-order.arazzo.yaml', yamlText);
+const b = TextDocument.create('file:///path/to/petstore-order.arazzo.yaml', 'apidom', 1, yamlText);
 ```
 
 Both are the same document. `createTextDocument` fills in `ARAZZO_LANGUAGE_ID` and `DEFAULT_DOCUMENT_VERSION` for you. JSON and YAML are both accepted; the format is detected from the content.
 
 ### Relative URLs {#relative-urls}
 
-A relative `sourceDescriptions[].url` resolves against the `TextDocument`'s URI. Give the `TextDocument` the document's real, absolute location, such as `file:///path/to/adopt-a-pet.arazzo.yaml` or `https://example.com/adopt-a-pet.arazzo.yaml`. A made-up URI works for everything else, but its source descriptions then resolve against the made-up location.
+A relative `sourceDescriptions[].url` resolves against the `TextDocument`'s URI. Give the `TextDocument` the document's real, absolute location, such as `file:///path/to/petstore-order.arazzo.yaml` or `https://usearazzo.com/petstore-order.arazzo.yaml`. A made-up URI works for everything else, but its source descriptions then resolve against the made-up location.
 
 ### Documents that are not Arazzo {#not-detected}
 
@@ -264,15 +264,15 @@ Both functions return an array of [`Diagnostic`](https://microsoft.github.io/lan
 
 ### Shape {#diagnostic-shape}
 
-A workflow whose two steps share a `stepId` reports each step:
+The error in [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml), a runtime expression with a typo on line 132:
 
 ```json
 {
-  "range": { "start": { "line": 12, "character": 8 }, "end": { "line": 15, "character": 41 } },
+  "range": { "start": { "line": 131, "character": 19 }, "end": { "line": 131, "character": 51 } },
   "severity": 1,
-  "code": 9040403,
+  "code": 9060301,
   "source": "apilint",
-  "message": "Every step must have a unique 'stepId' within a workflow."
+  "message": "Parameter value starting with \"$\" must be a valid Arazzo Runtime Expression."
 }
 ```
 
@@ -292,7 +292,7 @@ Warnings and hints are advice, not violations. A missing `description` on a work
 
 | Source | Code | Reported by |
 |---|---|---|
-| `apilint` | A number, such as `9040403` | A [rule](#rules). The number is stable: match on it. |
+| `apilint` | A number, such as `9060301` | A [rule](#rules). The number is stable: match on it. |
 | `apilint` | `9000001` | The document is [not Arazzo](#not-detected). |
 | `apilint` | A generated string | A `$ref` whose target does not exist (message `local reference not found`). |
 | `syntax` | `0` | A JSON syntax error. |
@@ -333,7 +333,7 @@ JSON Schema validation is off by default because the rules already report most o
 ```
 
 ```js
-const diagnostics = await validateURI('/path/to/adopt-a-pet.arazzo.yaml', {
+const diagnostics = await validateURI('https://usearazzo.com/petstore-order.arazzo.yaml', {
   validationContext: { jsonSchemaValidation: true },
 });
 ```
