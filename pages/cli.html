@@ -45,15 +45,11 @@ permalink: /cli/
     <nav id="page-sidebar-nav" class="page-sidebar-nav lg:sticky lg:top-[82px] p-6 space-y-4 text-sm">
       <div class="font-bold text-primary-dark mb-4">CLI</div>
       <a href="#overview" class="block text-gray-600 hover:text-primary-light">Overview</a>
-      <a href="#validate" class="block text-gray-600 hover:text-primary-light">Validate a Document</a>
-      <a href="#run" class="block text-gray-600 hover:text-primary-light">Run a Workflow</a>
-      <a href="#ci" class="block text-gray-600 hover:text-primary-light">In CI</a>
-      <a href="#commands" class="block text-gray-600 hover:text-primary-light">Commands</a>
-      <div class="pl-3 space-y-2 mt-2">
-        <a href="#validate-command" class="block text-gray-500 hover:text-primary-light text-xs">validate</a>
-        <a href="#run-workflow-command" class="block text-gray-500 hover:text-primary-light text-xs">run-workflow</a>
-      </div>
       <a href="#installation" class="block text-gray-600 hover:text-primary-light">Installation</a>
+      <div class="page-sidebar-group">Commands</div>
+      <a href="#validate" class="block text-gray-600 hover:text-primary-light font-mono">validate</a>
+      <a href="#run-workflow" class="block text-gray-600 hover:text-primary-light font-mono">run-workflow</a>
+      <a href="#ci" class="block text-gray-600 hover:text-primary-light">In CI</a>
       <a href="#built-with" class="block text-gray-600 hover:text-primary-light">Built With</a>
       <a href="#faq" class="block text-gray-600 hover:text-primary-light">FAQ</a>
     </nav>
@@ -87,9 +83,20 @@ permalink: /cli/
       </ul>
     </section>
 
-    <!-- Validate a document -->
+    <!-- Installation -->
+    <section id="installation" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Installation</h2>
+      <pre class="code-block mb-6"><code class="language-bash">npm install --global @usearazzo/cli</code></pre>
+      <p class="text-gray-700 mb-3">Or run it without installing:</p>
+      <pre class="code-block mb-6"><code class="language-bash">npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml</code></pre>
+      <p class="text-gray-700">Every option, the exit codes, and the configuration file are in the <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
+    </section>
+
+    <!-- validate -->
     <section id="validate" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-4">Validate a Document</h2>
+      <h2 class="text-2xl font-bold text-primary-dark mb-4 font-mono">validate</h2>
+      <p class="text-gray-700 mb-4">Check an Arazzo document, given as a path, a <code class="bg-gray-100 px-1 rounded">file:</code> URI, or an HTTP(S) URL, and report every problem with the location that caused it. This is <a href="{{ '/validator/' | relative_url }}" class="text-primary-light underline hover:no-underline">@usearazzo/validator</a> behind a command.</p>
+      <pre class="code-block mb-6"><code class="language-bash">usearazzo validate [options] &lt;document&gt;</code></pre>
       <p class="text-gray-700 mb-6">Two documents, two runs. The first has a step ID with a space in it, which is a warning: advice, not a violation. It also has a runtime expression with a typo, which is an error. The second is the same workflow with both fixed.</p>
 
       <div class="terminal mb-4">
@@ -116,12 +123,15 @@ permalink: /cli/
         <li><strong><code class="bg-gray-100 px-1 rounded">--json</code></strong> prints the problems as Language Server Protocol diagnostics, and <code class="bg-gray-100 px-1 rounded">-o</code> writes them to a file, for another tool to read.</li>
         <li><strong><code class="bg-gray-100 px-1 rounded">--max-problems 10</code></strong> prints the first ten. The exit code still counts all of them, so a cap never hides a failure.</li>
       </ul>
+      <p class="text-gray-700 mt-6">All options, both output formats, and the errors are in the <a href="{{ '/docs/cli/#validate' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
     </section>
 
-    <!-- Run a workflow -->
-    <section id="run" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-4">Run a Workflow</h2>
-      <p class="text-gray-700 mb-6"><code class="bg-gray-100 px-1 rounded">run-workflow</code> runs one workflow of a document against its APIs. It reports each step as it settles: the operation it called, and every success criterion with its result. Then it sums up. Here it logs in to the public Petstore, finds a pet, orders it, and checks the order:</p>
+    <!-- run-workflow -->
+    <section id="run-workflow" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4 font-mono">run-workflow</h2>
+      <p class="text-gray-700 mb-4">Run one workflow of a document against its APIs and report every step, its criteria, and the workflow's outputs and final status. This is <a href="{{ '/runner/' | relative_url }}" class="text-primary-light underline hover:no-underline">@usearazzo/runner</a> behind a command.</p>
+      <pre class="code-block mb-6"><code class="language-bash">usearazzo run-workflow [options] &lt;document&gt; -w &lt;workflowId&gt;</code></pre>
+      <p class="text-gray-700 mb-6">It reports each step as it settles: the operation it called, and every success criterion with its result. Then it sums up. Here it logs in to the public Petstore, finds a pet, orders it, and checks the order:</p>
 
       <div class="terminal mb-4">
         <div class="terminal-titlebar">
@@ -173,7 +183,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
         <li><strong>Secrets stay hidden.</strong> Credentials, passwords, and fields that look secret print as <code class="bg-gray-100 px-1 rounded">REDACTED</code> in every output.</li>
         <li><strong>The exit code</strong> is <code class="bg-gray-100 px-1 rounded">0</code> when the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> when it failed, and <code class="bg-gray-100 px-1 rounded">2</code> when it could not run.</li>
       </ul>
-      <p class="text-gray-700">Every option and both output formats are in the <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
+      <p class="text-gray-700">All options, both output formats, and the exit codes are in the <a href="{{ '/docs/cli/#run-workflow' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
     </section>
 
     <!-- In CI -->
@@ -209,41 +219,10 @@ jobs:
         </div>
       </div>
       <p class="text-gray-700 mt-6">Every option, the configuration file, and the JSON format are in the <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
-    </section>
 
-    <!-- Commands -->
-    <section id="commands" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-4">Commands</h2>
-      <p class="text-gray-700 mb-6">Every command delegates to a toolkit library, so the CLI and the libraries always agree.</p>
-
-      <div class="flex items-center gap-3 mb-3">
-        <h3 id="validate-command" class="text-lg font-semibold text-primary-dark">validate</h3>
-      </div>
-      <pre class="code-block mb-3"><code class="language-bash">usearazzo validate &lt;document&gt;</code></pre>
-      <p class="text-gray-700 mb-8">
-        Check an Arazzo document, given as a path, a <code class="bg-gray-100 px-1 rounded">file:</code> URI, or an HTTP(S) URL, and report every problem with the location that caused it. This is <a href="{{ '/validator/' | relative_url }}" class="text-primary-light underline hover:no-underline">@usearazzo/validator</a> behind a command.
-      </p>
-
-      <div class="flex items-center gap-3 mb-3">
-        <h3 id="run-workflow-command" class="text-lg font-semibold text-primary-dark">run-workflow</h3>
-      </div>
-      <pre class="code-block mb-3"><code class="language-bash">usearazzo run-workflow &lt;document&gt; -w &lt;workflowId&gt; --inputs &lt;json|file&gt;</code></pre>
-      <p class="text-gray-700 mb-8">
-        Run one workflow of a document against its APIs and report every step, its criteria, and the workflow's outputs and final status. This is <a href="{{ '/runner/' | relative_url }}" class="text-primary-light underline hover:no-underline">@usearazzo/runner</a> behind a command. See <a href="#run" class="text-primary-light underline hover:no-underline">Run a Workflow</a> above.
-      </p>
-
-      <div class="bg-gray-50 border-l-4 border-[#94C83D] p-4">
+      <div class="mt-8 bg-gray-50 border-l-4 border-[#94C83D] p-4">
         <p class="text-gray-700">If you run Arazzo documents in CI, or want particular flags, output formats, or commands, say so in <a href="https://github.com/orgs/usearazzo/discussions" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Discussions</a>.</p>
       </div>
-    </section>
-
-    <!-- Installation -->
-    <section id="installation" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-4">Installation</h2>
-      <pre class="code-block mb-6"><code class="language-bash">npm install --global @usearazzo/cli</code></pre>
-      <p class="text-gray-700 mb-3">Or run it without installing:</p>
-      <pre class="code-block mb-6"><code class="language-bash">npx @usearazzo/cli validate petstore-order.arazzo.yaml</code></pre>
-      <p class="text-gray-700">Every option, the exit codes, and the configuration file are in the <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
     </section>
 
     <!-- Built With -->

@@ -140,7 +140,7 @@ The first is **custom rules**. The built-in rules check what the Arazzo specific
 
 The second is **more output formats**. Today there are two: `stylish` for people, and `json` for other tools. The validator's old command line also had a `codeframe` format, which prints the offending lines of the document under each problem, and a `github-actions` format, which turns each problem into an annotation on the pull request diff ([toolkit #7](https://github.com/usearazzo/arazzo-toolkit/issues/7)). They didn't make the first release of the CLI, and I'd like them back.
 
-Beyond validation, the CLI will grow commands for the rest of the toolkit ([toolkit #84](https://github.com/usearazzo/arazzo-toolkit/issues/84)). `run-workflow` and `run-operation` arrive when the [Runner]({{ '/runner/' | relative_url }}) is published, and the [CLI page]({{ '/cli/#commands' | relative_url }}) describes the rest.
+Beyond validation, the CLI will grow commands for the rest of the toolkit ([toolkit #84](https://github.com/usearazzo/arazzo-toolkit/issues/84)). `run-workflow` and `run-operation` arrive when the [Runner]({{ '/runner/' | relative_url }}) is published, and the [CLI page]({{ '/cli/' | relative_url }}) describes the rest.
 
 Which of these would you use first? Nothing here is built yet, so this is the cheapest moment to change it.
 

@@ -17,8 +17,10 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
   run, 130 Ctrl-C; config key `runner.load` / `runner.execute`). Both take `<document>`, never
   `<uri>`. **The site shows only commands that exist** (owner, 2026-12-05): `run-operation` and the
   Discovery commands (toolkit#84, #82) were removed from `/cli/`, `llms.txt`, and the reference.
-  `/cli/` sections: Validate a Document, Run a Workflow, In CI (cards only for what applies to both
-  commands), Commands, Installation, Built With, FAQ. The CLI reference sidebar groups entries under
+  `/cli/` sections (2026-12-06, owner: running sections then bare command list was odd): Overview,
+  Installation, then one section per command under a "Commands" sidebar group (`#validate`,
+  `#run-workflow`: purpose, usage line, demo, key options, link to its reference section), In CI
+  (cards only for what applies to every command), Built With, FAQ. The CLI reference sidebar groups entries under
   "Commands" and "General" (toc items with `group`; `code: true` shows a command in monospace,
   `_layouts/reference.html` and `.page-sidebar-group` in `main.css`). The built-in input check of
   `run-workflow` needs three optional `@hyperjump` packages; an in-place upgrade or a
