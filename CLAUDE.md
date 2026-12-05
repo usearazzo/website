@@ -10,11 +10,19 @@ Initiative's specification for multi-step API workflows. Hosted on GitHub Pages 
 
 Three products (the toolkit is pre-1.0; APIs may change before the stable release):
 - **CLI** — `@usearazzo/cli`, one command-line interface across the toolchain, binary `usearazzo`.
-  **Published as an alpha (2026-10-10) with one command, `validate`** (wraps the Validator's
-  `validateURI`). Planned command names come from toolkit#84, the CLI proposal (owner, 2026-10-10:
-  never `init`, and `run-workflow`/`run-operation` over #84's `execute-*`, no aliases advertised):
-  Execution (`run-workflow`, `run-operation`, wrap the Runner, In development) and Discovery (`list-workflows`, `describe-workflow`, `analyze-workflow`, the last
-  writing the "execution profile" of toolkit#82, Idea). The page says the names may change.
+  **Published as an alpha (2026-10-10) with `validate`** (wraps the Validator's `validateURI`);
+  **`run-workflow` shipped in 1.0.1-alpha.42 (2026-12-05, toolkit#414)** and wraps the Runner
+  (`-w`, `--inputs` JSON or file, `--server [source=]url`, `--verbose`, `--json`, `-r name=file`,
+  `--timeout`, `--max-steps`, secrets masked; exits 0 completed or ended, 1 failed, 2 could not
+  run, 130 Ctrl-C; config key `runner.load` / `runner.execute`). Both take `<document>`, never
+  `<uri>`. **The site shows only commands that exist** (owner, 2026-12-05): `run-operation` and the
+  Discovery commands (toolkit#84, #82) were removed from `/cli/`, `llms.txt`, and the reference.
+  `/cli/` sections: Validate a Document, Run a Workflow, In CI (cards only for what applies to both
+  commands), Commands, Installation, Built With, FAQ. The CLI reference sidebar groups entries under
+  "Commands" and "General" (toc items with `group`; `code: true` shows a command in monospace,
+  `_layouts/reference.html` and `.page-sidebar-group` in `main.css`). The built-in input check of
+  `run-workflow` needs three optional `@hyperjump` packages; an in-place upgrade or a
+  later `npm install` of other packages left them out once, and the run then warns and skips the check.
   Reference at `/docs/cli/`, called the "CLI reference" everywhere (a CLI has no API; its primary CTA
   is "Read the CLI reference"); every output on it and on `/cli/` was captured from the npm copy
   (1.0.1-alpha.6) on 2026-10-10. alpha.7 followed the same day with identical `src/`, so the
@@ -29,8 +37,7 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
   `ArazzoRunner` facade (`load(uri, options)` then `execute(workflowId, options)`), documented in
   `/docs/runner/#arazzo-runner`; `/runner/` shows the facade only. The four building blocks it wires
   (`DocumentRegistry` → `OpenAPIOperationExecutor` → `StepExecutor` → `WorkflowExecutor`) stay public. No "Coming next" anywhere: the owner removed every coming-next section and sentence from the
-  site, the READMEs, and the org profile (2026-10-25); `/cli/` keeps its In development / Idea command
-  sections. No CLI run output anywhere until the command ships. Reference at `/docs/runner/`; its outputs were
+  site, the READMEs, and the org profile (2026-10-25); Reference at `/docs/runner/`; its outputs were
   captured on 2026-10-25 against the `swaggerapi/petstore3:1.0.28` container (the image the toolkit's
   e2e test pins), because the public petstore3.swagger.io answers every `placeOrder` with a 500.
   Sample: `https://usearazzo.com/petstore-order.arazzo.yaml` (moved to the site root 2026-12-05 so
@@ -52,7 +59,9 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
   copy they edit). The CLI, Validator, and Runner references and the three product pages follow this.
   The parser and resolver references, the parsing and resolving guides, and the two tutorials keep
   `adopt-a-pet` / `onboarding` on purpose: their examples need local source descriptions, `$ref`s,
-  and cycles. The getting started guide and the homepage keep `find-a-pet` (a two-step first run).
+  and cycles. The homepage hero, its "What it does" pipeline, and the getting started guide use the
+  order workflow too since 2026-12-05 (`find-a-pet` and its `run.mjs` were deleted; their old URLs under `/assets/guides/getting-started/` and the guide's `#get-the-sample` anchor now 404, accepted because nothing on the site links them). The public
+  Petstore answers `placeOrder` again, so `/runner/` dropped its Docker step.
   Dated posts are left as written. It was the toolkit fixture, source URL made
   absolute, the `sessionToken` workflow output dropped: the Petstore labels a plain-text login body
   `application/json`, so `$response.body` is undefined). Findings from that run: the Runner does not
@@ -73,6 +82,7 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
   The reference's Document retrieval section opens with the two HTTP stacks (API calls: `httpClient`,
   global `fetch`; documents: ApiDOM reference's Axios resolver, 15 s timeout, five redirects, a
   per-process cache of six documents for two minutes) and lists `resolverOpts` (`#retrieval-options`).
+- **The Runner reference is five pages since 2026-12-05** (owner asked; it was 17,900 words and 59 headings, too long for a person and past what agents' fetch tools read whole): `/docs/runner/` (overview: install, quick start, exports, `ArazzoRunner`, document retrieval, the four building blocks, `DocumentRegistry`, versions), `/workflows/` (`WorkflowExecutor`, control flow, composing, inheritance, cancellation), `/servers-and-authentication/` (options per API, `StepExecutor`, `OpenAPIOperationExecutor`: server, HTTP client, authentication, standalone; renamed from `/requests/` the same day so credentials and servers sit on one page), `/observability/`, `/errors/`. Sub-pages are `_reference/runner-<name>.md` with `permalink`, `order`, and `nav_title`; `_layouts/reference.html` turns a package with several pages into a page list in the sidebar (the current page's `toc` under it), a fifth breadcrumb level, the section as H1, and Previous / Next links. `llms.txt` lists the sub-pages under their overview. **Old links keep working**: the overview ends with a script mapping every moved anchor (43 of them) to its new page, because the npm READMEs that link `/docs/runner/#authentication` and the like cannot change; keep the map when moving a section again. Section names below still describe where content lives, now on these pages.
 - **Observability, 2026-11-19 (toolkit#355, #356, #362, released as 1.0.1-alpha.34).** The runner
   reference has an `#observability` section (the toolkit README links to it) with `#observer`,
   `#events`, `#request-events`, `#redactor`, and `#locations`, plus `captureBodies`, `observer`,
@@ -270,7 +280,7 @@ pages/
                                  # after a while, so this file is the only record. Read every
                                  # article in full before listing it; a sample with invalid
                                  # Arazzo (bad runtime expressions) is a reason to reject.
-  cli.html                       # CLI product page, published (validate); Execution In development, Discovery Idea
+  cli.html                       # CLI product page: validate and run-workflow, both published
   runner.html                    # Runner product page, published; run sample, Coming Next callout, inline SVG
                                  # architecture (the same SVG is in _reference/runner.md; keep the two in step)
   validator.html                 # Validator product page, sidebar nav, published; real CLI demo + install
@@ -333,6 +343,8 @@ llms.txt                         # LLM crawler discovery file
 - No LaunchList/newsletter widget — SpecLynx's site had one, UseArazzo's doesn't.
 
 ## Homepage
+
+**Hero since 2026-12-05 (owner):** eyebrow, H1, lead, credibility line, and CTAs in the left column with the Fork mark on the right (from `xl` up, so the headline stays on one line), and below that row a full-width tabbed terminal: `run` types `npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml` one option per line and shows its verbatim output (26rem panel that follows the newest line; `main.js` treats a prompt spanning several lines as the command), `validate` runs the broken file's URL. Tried and rejected that day: the terminal beside the text (lines wrapped), a stacked hero without the logo, and a condensed result card with a copyable command box ("confusing"). Popular tools (Bun, Turborepo, Step CI, Biome, Redocly Respect) keep the hero short and put long demos in a block of their own.
 
 Reworked 2026-11-13 on the shape of speclynx.com's GTM homepage (owner: "similar things where it applies"). Hero: the eyebrow and H1 span the full width above the two columns so each sentence is one line from `md` up (`.hero-title-wide`; beside the terminal it wrapped to four lines), then "Get started" (the getting started guide) and "GitHub" CTAs, and a tabbed terminal (`data-terminal-tabs`, tabs `run` / `validate`) in place of the logo; `run` is the first tab (owner: run is primary) and is a real Node REPL session (owner's idea, 2026-11-13): import, `ArazzoRunner.load`, `execute`, then `result.status` and `result.outputs`, captured against the public Petstore with 1.0.1-alpha.29 and the guide's fixed `find-a-pet.arazzo.yaml` (feed the REPL one line at a time, it does not wait for an `await` on piped stdin). The `undefined` lines the REPL prints after each `const` and the welcome banner are left out ("lot of noise"). Rejected on the way: a bare `node run.mjs` with step ticks ("doesn't demonstrate anything") and `cat run.mjs` plus its output ("a lot of noise"). `validate` is the guide's captured output. Sections are left-aligned, never centred. "What it does" is one inline SVG pipeline (Describe, Validate, Run, Read the trace; `#what-it-does .pl-*` in `main.css`), four cards whose contents mirror the getting started sample and its run, with a stacked variant below `lg`; a first version of four small icons over HTML captions was replaced as too weak. "The tools" is one bordered list of rows, including Parser and Resolver rows that link to their references. "Community" pairs "Built in the open" with "Get help from the maintainers". No testimonials until there are real, attributed quotes. Not ported: SpecLynx's featured-product panel. Compatibility and Roadmap stay; the roadmap is the same compact row list as the tools (eight big cards outweighed the five tools that exist). The `validate` tab shows only the run with the two errors (a second "No problems found" run left the terminal empty). The `run` session ends with `result.steps.map(...)` and `result.outputs`, so the hero's "what happened at each step" is shown. The `<title>` ("The Foundational OS for Arazzo API Workflows") is the owner's, leave it. No "we" in homepage copy (owner). `.border-primary-dark` / `.border-primary-light` were used on several pages but defined nowhere until this pass; they are plain rules in `main.css` now.
 
@@ -549,6 +561,7 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   out: a `jsonpath` criterion, since RFC 9535 quotes member names (`$.pets[?@['a=b'] == 1]`, checked
   with `@swaggerexpert/jsonpath`). The article and both issues were corrected the same day. The guide's sample files stay under `assets/guides/arazzo-document-parsing/`; copy
   what a tutorial needs into its own `assets/tutorials/<slug>/`.
+- **The getting started guide** was rewritten 2026-12-05 (owner: "commands that people can copy and just run"): five steps on the two root files by URL, validate broken (1 warning, 1 error), compare with fixed, `run-workflow`, check before you run (the broken file places a real order, then fails at step 5 with `got 400`; `validate ... && run-workflow ...` stops first), Gate CI. No code step (owner: dropped; Next steps points at `/runner/` and `/validator/#code`). What follows describes the 2026-11-12 version and is history.
 - **The getting started guide** (`_guides/getting-started.md`, `/docs/guides/getting-started/`,
   drafted by AI 2026-11-12 at the owner's request, on the shape of speclynx.com's; prose is the
   owner's). It is the first guide (`order: 1`; the hub and `llms.txt` sort guides by `order`, guides
@@ -904,11 +917,11 @@ This is real, currently-shipping (or currently-not-shipping) software. When upda
 
 The three product pages share a shape. Keep them parallel when editing one.
 
+- **Minimum Node.js is 22.15.0 on the entire site** (owner, 2026-12-05). The packages' `engines` still said `>=20.10.0` that day while `run-workflow`'s input check needs 22 (`Set.prototype.intersection`); the site states 22.15.0 everywhere, with no caveats. CI snippets keep `node-version: 22`.
 - **Status badge ladder**: `Published` / `In development` / `Idea`. Since every package is published
   (2026-10-25), the owner removed the `Published` badges from the homepage cards, the product page H1s,
   the docs hub package cards, and the reference pages (no `status` front matter): one badge everywhere
-  says nothing. The ladder survives on `/cli/`'s command list, where it contrasts. On `/cli/` each command carries its own badge:
-  `validate` Published, Execution commands In development, Discovery commands Idea. `Coming soon` marks a preview of something
+  says nothing. Since 2026-12-05 `/cli/` lists only shipped commands, without badges. `Coming soon` marks a preview of something
   unbuilt on a published page (no current use outside the dated 2026-10-06 validator post).
 - **Status callout** directly under the intro paragraph (`bg-[#F0F5E7] border-l-4 border-primary-light`),
   stating plainly what does not exist.
