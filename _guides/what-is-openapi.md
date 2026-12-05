@@ -353,4 +353,4 @@ So there it is. OpenAPI is the contract of an API, written down so that people a
 - Not every API waits to be asked. [What Is AsyncAPI?]({{ '/docs/guides/what-is-asyncapi/' | relative_url }}) covers the format for APIs that send messages.
 - New to APIs? [What Is an API?]({{ '/docs/guides/what-is-an-api/' | relative_url }}) explains the request, the response, and the contract this guide builds on.
 - [API Workflows Are Still Improvised]({{ '/blog/api-workflows-are-still-improvised/' | relative_url }}) picks up where this guide stops: what happens when the order of the calls is written down nowhere.
-- Ready to describe a sequence of calls as a document, check it, and run it? [Getting Started with UseArazzo]({{ '/docs/guides/getting-started/' | relative_url }}) does that with the two operations named above: `findPetsByStatus`, then `getPetById`.
+- Ready to describe a sequence of calls as a document, check it, and run it? [Getting Started with UseArazzo]({{ '/docs/guides/getting-started/' | relative_url }}) does that with a Petstore workflow that logs in, finds a pet with `findPetsByStatus`, orders it, and checks the order.
