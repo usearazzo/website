@@ -90,7 +90,7 @@ permalink: /cli/
     <!-- From the terminal -->
     <section id="terminal" class="mb-16">
       <h2 class="text-2xl font-bold text-primary-dark mb-4">From the Terminal</h2>
-      <p class="text-gray-700 mb-6">Two documents, two runs. The first has two steps with the same ID, which is an error. The second has a step without a description, which is a warning: advice, not a violation.</p>
+      <p class="text-gray-700 mb-6">Two documents, two runs. The first has a step ID with a space in it, which is a warning: advice, not a violation. It also has a runtime expression with a typo, which is an error. The second is the same workflow with both fixed.</p>
 
       <div class="terminal mb-4">
         <div class="terminal-titlebar">
@@ -101,17 +101,14 @@ permalink: /cli/
         </div>
 <!-- Two runs. JS types each command and reveals its output in a loop; without JS (or with
      reduced motion) the runs render stacked. Output is verbatim from @usearazzo/cli for the two
-     sample documents (the first is the validator release post's adopt-a-pet.arazzo.yaml). -->
-<pre class="terminal-body terminal-panel" role="region" tabindex="0" aria-label="The validate command on two Arazzo documents" data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli validate <span class="t-arg">adopt-a-pet.arazzo.yaml</span></span>
-<span class="t-file">adopt-a-pet.arazzo.yaml</span>
-  <span class="t-loc">16:9-18:38</span>  <span class="t-error">error</span>  <span class="t-code">9040403</span>  <span class="t-msg">Every step must have a unique 'stepId' within a workflow.</span>
-  <span class="t-loc">19:9-22:1 </span>  <span class="t-error">error</span>  <span class="t-code">9040403</span>  <span class="t-msg">Every step must have a unique 'stepId' within a workflow.</span>
+     sample documents at the site root, captured 2026-12-05. -->
+<pre class="terminal-body terminal-panel" role="region" tabindex="0" aria-label="The validate command on a broken and a fixed Arazzo document" data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli validate <span class="t-arg">https://usearazzo.com/petstore-order-broken.arazzo.yaml</span></span>
+<span class="t-file">https://usearazzo.com/petstore-order-broken.arazzo.yaml</span>
+  <span class="t-loc">126:17-126:29</span>  <span class="t-warn">warning</span>  <span class="t-code">9050102</span>  <span class="t-msg">stepId SHOULD match the pattern [A-Za-z0-9_\-]+</span>
+  <span class="t-loc">132:20-132:52</span>  <span class="t-error">error</span>    <span class="t-code">9060301</span>  <span class="t-msg">Parameter value starting with "$" must be a valid Arazzo Runtime Expression.</span>
 
-<span class="t-fail">&#10006; 2 problems (2 errors)</span></span><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli validate <span class="t-arg">onboarding.arazzo.yaml</span></span>
-<span class="t-file">onboarding.arazzo.yaml</span>
-  <span class="t-loc">16:9-18:1</span>  <span class="t-warn">warning</span>  <span class="t-code">9050201</span>  <span class="t-msg">Step 'description' should be present and non-empty string.</span>
-
-<span class="t-warnsum">&#9888; 1 problem (1 warning)</span></span></pre>
+<span class="t-fail">&#10006; 2 problems (1 error, 1 warning)</span></span><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli validate <span class="t-arg">https://usearazzo.com/petstore-order.arazzo.yaml</span></span>
+<span class="t-ok">No problems found</span></span></pre>
       </div>
       <p class="text-gray-600 text-sm">Lines and columns count from 1, so you can jump straight to them in your editor. The number in the third column is the rule's code; the <a href="{{ '/docs/validator/#rules' | relative_url }}" class="text-primary-light underline hover:no-underline">Validator reference lists every rule</a>.</p>
     </section>
@@ -132,11 +129,11 @@ jobs:
         with:
           node-version: 22
       - name: Validate Arazzo workflows
-        run: npx @usearazzo/cli validate workflows/adopt-a-pet.arazzo.yaml</code></pre>
+        run: npx @usearazzo/cli validate workflows/petstore-order.arazzo.yaml</code></pre>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="product-card">
           <h3 class="product-card-title">Choose what fails</h3>
-          <p class="product-card-description"><code class="bg-gray-100 px-1 rounded">--fail-severity warning</code> makes warnings fail the run too. Run the second document with it, and it exits with <code class="bg-gray-100 px-1 rounded">1</code>.</p>
+          <p class="product-card-description"><code class="bg-gray-100 px-1 rounded">--fail-severity warning</code> makes warnings fail the run too, so a document whose only problem is the step ID would exit with <code class="bg-gray-100 px-1 rounded">1</code>.</p>
         </div>
         <div class="product-card">
           <h3 class="product-card-title">Hand it to another tool</h3>
@@ -207,7 +204,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
       <h2 class="text-2xl font-bold text-primary-dark mb-4">Installation</h2>
       <pre class="code-block mb-6"><code class="language-bash">npm install --global @usearazzo/cli</code></pre>
       <p class="text-gray-700 mb-3">Or run it without installing:</p>
-      <pre class="code-block mb-6"><code class="language-bash">npx @usearazzo/cli validate adopt-a-pet.arazzo.yaml</code></pre>
+      <pre class="code-block mb-6"><code class="language-bash">npx @usearazzo/cli validate petstore-order.arazzo.yaml</code></pre>
       <p class="text-gray-700">Every option, the exit codes, and the configuration file are in the <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
     </section>
 
@@ -265,7 +262,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Run <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate adopt-a-pet.arazzo.yaml</code>. It prints every problem with its location, severity, and rule code, and exits with <code class="bg-gray-100 px-1 rounded">1</code> when there is an error. The argument can also be an HTTP(S) URL.</p></dd>
+          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Run <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate petstore-order.arazzo.yaml</code>. It prints every problem with its location, severity, and rule code, and exits with <code class="bg-gray-100 px-1 rounded">1</code> when there is an error. The argument can also be an HTTP(S) URL.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -368,7 +365,7 @@ usearazzo analyze-workflow &lt;uri&gt; &lt;workflowId&gt;</code></pre>
           "name": "How do I validate an Arazzo document from the command line?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run npx @usearazzo/cli validate adopt-a-pet.arazzo.yaml. It prints every problem with its location, severity, and rule code, and exits with 1 when there is an error. The argument can also be an HTTP(S) URL."
+            "text": "Run npx @usearazzo/cli validate petstore-order.arazzo.yaml. It prints every problem with its location, severity, and rule code, and exits with 1 when there is an error. The argument can also be an HTTP(S) URL."
           }
         },
         {
