@@ -136,7 +136,7 @@ Every workflow and step that started settles, a run that throws included (an aut
 
 ## Requests and bodies {#request-events}
 
-`openapi:operation:request:start` carries the request as it is handed to the HTTP client, after every request interceptor ran. `openapi:operation:request:settled` carries the response's `status`, `headers`, and `size` in bytes. Both name the `operation` (where it was looked up) and the `step` it runs for, in the shape a [request interceptor](/docs/runner/connecting-to-apis/#request-context) receives them, and the `runId`:
+`openapi:operation:request:start` carries the request as it is handed to the HTTP client, after every request interceptor ran. `openapi:operation:request:settled` carries the response's `status`, `statusText` (the reason phrase as the HTTP client returned it, empty when the server sent none, as over HTTP/2), `headers`, and `size` in bytes. Both name the `operation` (where it was looked up) and the `step` it runs for, in the shape a [request interceptor](/docs/runner/connecting-to-apis/#request-context) receives them, and the `runId`:
 
 ```js
 {
@@ -177,6 +177,7 @@ const runner = await ArazzoRunner.load(uri, { captureBodies: true, observer });
 // the openapi:operation:request:settled event of findAvailablePets
 response: {
   status: 200,
+  statusText: 'OK',
   headers: { 'content-length': '1148', 'content-type': 'application/json', ... },
   size: 1148,
   body: [

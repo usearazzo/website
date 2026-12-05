@@ -433,7 +433,7 @@ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
   --server petstoreAPI=http://localhost:8080/api/v3
 ```
 
-Include the base path: the URL replaces the whole server, path included. A source description that is an Arazzo document takes no server, because its own source descriptions have them. A value that is neither a URL nor a name of the document stops the run:
+Include the base path: the URL replaces the whole server, path included. A source description that is an Arazzo document takes no server, because its own source descriptions have them, so naming one with `--server` stops the run, and so does naming one without a URL. A value that is neither a URL nor a name of the document stops the run too, with exit code `2`:
 
 ```text
 Error: --server "nope" is neither an HTTP(S) URL nor source=url with a source description of the document (petstoreAPI)
@@ -505,7 +505,7 @@ $ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
   │   ...
 ```
 
-`-r, --reporter <name=file>` writes a report to a file as well, while stdout keeps its own output. `stylish` writes the progress, `json` the result. Give it once per file, for example `-r json=result.json` to keep the result as a build artifact. A report file may not be the document, the inputs file, or a configuration file, and two reporters may not share one.
+`-r, --reporter <name=file>` writes a report to a file as well, while stdout keeps its own output. `stylish` writes the progress, `json` the result. Give it once per file, for example `-r json=result.json` to keep the result as a build artifact. A report file may not be the document, the inputs file, or a configuration file, and two reporters may not share one. A report that cannot be written gets one warning on stderr, `Warning: failed to write <path>: ...`, and is skipped: the run, the other reports, and the exit code are unaffected. A run that does not finish, stopped by Ctrl-C, `--timeout`, or an error, leaves no JSON report.
 
 ### Secrets {#run-secrets}
 
