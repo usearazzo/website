@@ -21,7 +21,7 @@ faq:
       Make `npx @usearazzo/cli run-workflow` a step of the job. It exits with `0` when the workflow completed or an `end` action ended it, `1` when it failed, and `2` when it could not run, so a failed workflow fails the job. `--reporter json=result.json` also writes the result to a file you can keep as a build artifact.
   - question: "Can I install UseArazzo today?"
     answer: |
-      Yes. Five packages are on npm: `@usearazzo/cli`, `@usearazzo/validator`, `@usearazzo/runner`, `@usearazzo/parser`, and `@usearazzo/resolver`. They are for JavaScript and TypeScript and need Node.js 22.15.0 or newer.
+      Yes. Five packages are on npm: `@usearazzo/cli`, `@usearazzo/validator`, `@usearazzo/runner`, `@usearazzo/parser`, and `@usearazzo/resolver`. They are for JavaScript and TypeScript and need Node.js 22.15.0 or newer, except 23.
   - question: "Is UseArazzo production ready?"
     answer: |
       Yes. The packages are alphas because the API may still change before the stable release, not because of quality. Tests run on every pull request and every night, and each pull request also runs workflows end to end against a real API server. Pin an exact version.

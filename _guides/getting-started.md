@@ -43,7 +43,7 @@ Summary
   Criteria  8 passed, 8 total
 ```
 
-You need [Node.js](https://nodejs.org/) 22.15.0 or newer, and nothing else. `npx` fetches the CLI on first use, and the workflows live on this site, so every command below runs as you paste it.
+You need [Node.js](https://nodejs.org/) 22.15.0 or newer, except 23, and nothing else. `npx` fetches the CLI on first use, and the workflows live on this site, so every command below runs as you paste it.
 
 By the end you will have:
 

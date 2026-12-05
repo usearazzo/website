@@ -51,7 +51,7 @@ The reference has five pages. This one covers installation, a first run, `Arazzo
 npm install @usearazzo/runner
 ```
 
-The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
+The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
 [Input validation](/docs/runner/workflows/#input-validation) with the bundled validator needs `@hyperjump/json-schema` and `@hyperjump/json-schema-errors`, optional peer dependencies you install yourself.
 

@@ -917,7 +917,7 @@ This is real, currently-shipping (or currently-not-shipping) software. When upda
 
 The three product pages share a shape. Keep them parallel when editing one.
 
-- **Minimum Node.js is 22.15.0 on the entire site** (owner, 2026-12-05). The packages' `engines` still said `>=20.10.0` that day while `run-workflow`'s input check needs 22 (`Set.prototype.intersection`); the site states 22.15.0 everywhere, with no caveats. CI snippets keep `node-version: 22`.
+- **Minimum Node.js is 22.15.0, except 23, on the entire site** (owner, 2026-12-05; toolkit #420 sets engines `>=22.15.0 <23 || >=24.0.0` because the @hyperjump packages refuse Node 23; the site says "22.15.0 or newer, except 23" from the same day, ahead of that release). The packages' `engines` still said `>=20.10.0` that day while `run-workflow`'s input check needs 22 (`Set.prototype.intersection`); the site states 22.15.0 everywhere, with no caveats. CI snippets keep `node-version: 22`.
 - **Status badge ladder**: `Published` / `In development` / `Idea`. Since every package is published
   (2026-10-25), the owner removed the `Published` badges from the homepage cards, the product page H1s,
   the docs hub package cards, and the reference pages (no `status` front matter): one badge everywhere

@@ -69,7 +69,7 @@ toc:
 npm install @usearazzo/parser
 ```
 
-The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
+The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
 ## Exports {#exports}
 

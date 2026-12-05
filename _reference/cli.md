@@ -85,7 +85,7 @@ Or run it without installing:
 npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml
 ```
 
-The package requires Node.js 22.15.0 or newer. It is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
+The package requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
 
 ## Usage {#usage}
 
