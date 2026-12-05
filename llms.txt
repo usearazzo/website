@@ -11,7 +11,7 @@ layout: none
 2. Run the workflow against live APIs.
 3. Read the trace of each step in run order: whether it succeeded, which action was selected, and how many attempts it took, alongside the workflow's outputs and final status.
 
-The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and resolver) is pre-1.0 and in heavy development. @usearazzo/parser, @usearazzo/resolver, @usearazzo/validator, @usearazzo/runner, and @usearazzo/cli are on npm as alphas, and APIs may change without notice. Everything is built in the open in the [arazzo-toolkit monorepo](https://github.com/usearazzo/arazzo-toolkit).
+The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and resolver) is pre-1.0. @usearazzo/parser, @usearazzo/resolver, @usearazzo/validator, @usearazzo/runner, and @usearazzo/cli are on npm as alphas, and APIs may change before the stable release, so pin an exact version. Everything is built in the open in the [arazzo-toolkit monorepo](https://github.com/usearazzo/arazzo-toolkit).
 
 ## Compatibility
 
@@ -27,13 +27,14 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 
 ### CLI
 
-- [CLI product page]({{ site.url }}{{ site.baseurl }}/cli/): one command-line interface across the toolchain, for the terminal and CI
+- [CLI product page]({{ site.url }}{{ site.baseurl }}/cli/): validates Arazzo documents and runs their workflows from the terminal and CI
 - [CLI source](https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/cli): the package in the monorepo, with its README
 - [@usearazzo/cli CLI reference]({{ site.url }}{{ site.baseurl }}/docs/cli/): every command, option, output format, exit code, and configuration setting
-- Published to npm as an alpha: `npm install --global @usearazzo/cli`, or `npx @usearazzo/cli validate <uri>`
-- `validate <uri>` (wraps @usearazzo/validator): checks a local file, file: URI, or HTTP(S) URL; stylish or JSON output; exits 1 when a problem at or above `--fail-severity` (default `error`) is found
-- Planned, proposed in [toolkit #84](https://github.com/usearazzo/arazzo-toolkit/issues/84) (names may change): `run-workflow` and `run-operation` (will wrap @usearazzo/runner)
-- Idea, not built: discovery commands `list-workflows`, `describe-workflow`, and `analyze-workflow`; the last would write an execution profile covering a workflow's inputs, the inputs of every dependsOn workflow (transitively), credentials from source-description security schemes, and server variables
+- Published to npm as an alpha: `npm install --global @usearazzo/cli`, or `npx @usearazzo/cli validate <document>`
+- `validate <document>` (wraps @usearazzo/validator): checks a local file, file: URI, or HTTP(S) URL; stylish or JSON output; exits 1 when a problem at or above `--fail-severity` (default `error`) is found
+- `run-workflow <document> -w <workflowId> --inputs <json|file>` (wraps @usearazzo/runner): runs one workflow against its APIs and reports each step with its criteria, then a summary; inputs as inline JSON or a JSON or YAML file, checked against the workflow's inputs schema; `--server` to point a source description at another server; `--verbose` adds requests and responses; `--json` prints the run result as JSON; `--reporter json=<file>` also writes it to a file; secrets masked in every output; exits 0 when the workflow completed or an end action ended it, 1 when it failed, 2 when it could not run
+- A configuration file (`usearazzo.config.{js,mjs,cjs}`, `.usearazzo.{yaml,yml,json}`, or `usearazzo.{yaml,yml,json}`) holds validation settings (`languageService`) and run options (`runner`); a JavaScript configuration can read secrets from the environment
+- Sample workflows to try it on: https://usearazzo.com/petstore-order.arazzo.yaml (runs against the public Swagger Petstore) and https://usearazzo.com/petstore-order-broken.arazzo.yaml (the same workflow with one error and one warning)
 - Supports Arazzo 1.0.0, 1.0.1, and 1.1.0
 - Free, open source (Apache 2.0)
 
@@ -42,7 +43,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - [Validator product page]({{ site.url }}{{ site.baseurl }}/validator/): semantic validation and linting for Arazzo documents, with LSP-compatible diagnostics
 - [Validator source](https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/validator): the package in the monorepo, with its README
 - [@usearazzo/validator API reference]({{ site.url }}{{ site.baseurl }}/docs/validator/): every function, option, diagnostic, error, and rule, checked against the package source
-- Used from JavaScript or TypeScript with `validateURI(uri)` (a path or URL) or `validate(textDocument)` (content in memory); both return Language Server Protocol diagnostics. From a terminal or CI, the same checks run through `npx @usearazzo/cli validate <file>`
+- Used from JavaScript or TypeScript with `validateURI(uri)` (a path or URL) or `validate(textDocument)` (content in memory); both return Language Server Protocol diagnostics. From a terminal or CI, the same checks run through `npx @usearazzo/cli validate <document>`
 - Opt-in JSON Schema (AJV) validation
 - Supports Arazzo 1.0.0, 1.0.1, and 1.1.0
 - Pre-1.0, on npm as an alpha: `npm install @usearazzo/validator`
@@ -61,7 +62,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - Input validation: with an `inputsValidator` passed to `ArazzoRunner.load`, the inputs of every workflow a run enters are checked against its `inputs` schema, defaults included, before that workflow's first request; failing inputs throw `InvalidInputsError` with the `violations`. The bundled `HyperjumpSchemaValidator` (from `@usearazzo/runner/schema-validation/hyperjump`) needs `@hyperjump/json-schema` and `@hyperjump/json-schema-errors`, installed by the application. `validateInputs: false` on `execute` turns it off for one run
 - Server selection or override per call, with no silent fallback: a server matching nothing declared is never swapped for the first declared one
 - Workflow-level successActions/failureActions replace a step's wholesale; workflow-level parameters merge, keyed by the (name, in) pair
-- Pre-1.0, on npm as an alpha: `npm install @usearazzo/runner`. Used from JavaScript or TypeScript today: `ArazzoRunner.load(uri)` then `runner.execute(workflowId, { inputs })`. The four building blocks it wires (DocumentRegistry, OpenAPIOperationExecutor, StepExecutor, WorkflowExecutor) stay public for swapping one
+- Pre-1.0, on npm as an alpha: `npm install @usearazzo/runner`. Used from JavaScript or TypeScript: `ArazzoRunner.load(uri)` then `runner.execute(workflowId, { inputs })`; from a terminal or CI with no code through `npx @usearazzo/cli run-workflow`. The four building blocks it wires (DocumentRegistry, OpenAPIOperationExecutor, StepExecutor, WorkflowExecutor) stay public for swapping one
 - Supports Arazzo 1.0.0/1.0.1/1.1.0 workflows; OpenAPI 2.0/3.0.x/3.1.x source descriptions
 - Free, open source (Apache 2.0)
 
@@ -104,11 +105,12 @@ UseArazzo is built end to end on [SpecLynx](https://github.com/speclynx): the se
 
 ## Docs
 
-- [Docs hub]({{ site.url }}{{ site.baseurl }}/docs/): guides written by the founders (start with Getting Started), tutorials (one use case, one package, runnable end to end), a reference for each package that has one, and links to the README of each other package in the monorepo
+- [Docs hub]({{ site.url }}{{ site.baseurl }}/docs/): guides written by the founders (start with Getting Started), tutorials (one use case, one package, runnable end to end), a reference for each package in the monorepo
 {% assign guides = site.guides | sort: "order", "last" %}{% for guide in guides %}- [Guide: {{ guide.title }}]({{ site.url }}{{ site.baseurl }}{{ guide.url }}): {{ guide.description }}
 {% endfor %}{% for tutorial in site.tutorials %}- [Tutorial: {{ tutorial.title }}]({{ site.url }}{{ site.baseurl }}{{ tutorial.url }}): {{ tutorial.description }}
-{% endfor %}{% for ref in site.reference %}- [{% if ref.package.name == '@usearazzo/cli' %}CLI reference{% else %}API reference{% endif %}: {{ ref.package.name }}]({{ site.url }}{{ site.baseurl }}{{ ref.url }}): {{ ref.description }}
-{% endfor %}
+{% endfor %}{% for ref in site.reference %}{% unless ref.order > 1 %}- [{% if ref.package.name == '@usearazzo/cli' %}CLI reference{% else %}API reference{% endif %}: {{ ref.package.name }}]({{ site.url }}{{ site.baseurl }}{{ ref.url }}): {{ ref.description }}
+{% assign subs = site.reference | where_exp: "r", "r.package.name == ref.package.name" | sort: "order" %}{% for sub in subs %}{% if sub.order > 1 %}  - [{{ sub.nav_title }}]({{ site.url }}{{ site.baseurl }}{{ sub.url }}): {{ sub.description }}
+{% endif %}{% endfor %}{% endunless %}{% endfor %}
 ## Arazzo Ecosystem
 
 - [Arazzo Ecosystem]({{ site.url }}{{ site.baseurl }}/ecosystem/): a registry of external Arazzo resources (not UseArazzo's own content): articles, videos, tools, the specification, examples in the wild, and anything else on-topic
@@ -116,7 +118,7 @@ UseArazzo is built end to end on [SpecLynx](https://github.com/speclynx): the se
 
 ## Blog
 
-- [Blog]({{ site.url }}{{ site.baseurl }}/blog/): hands-on tutorials, looks inside how the toolkit is built, and where API workflow automation is heading
+- [Blog]({{ site.url }}{{ site.baseurl }}/blog/): looks inside how the toolkit is built, and where API workflow automation is heading
 - [RSS feed]({{ site.url }}{{ site.baseurl }}/feed.xml): every post, newest first
 {% for post in site.posts %}- [{{ post.title }}]({{ site.url }}{{ site.baseurl }}{{ post.url }}): {{ post.description }}
 {% endfor %}

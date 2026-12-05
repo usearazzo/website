@@ -1,7 +1,7 @@
 ---
 title: "Arazzo CLI Reference: @usearazzo/cli"
-description: "Validate and lint Arazzo documents from the terminal and CI. Every command, option, output format, exit code, and setting of @usearazzo/cli."
-lead: "Validate and lint Arazzo documents from your terminal or CI pipeline. Every command, option, output format, exit code, and configuration setting of @usearazzo/cli."
+description: "Validate Arazzo documents and run their workflows from the terminal and CI. Every command, option, output, exit code, and setting of @usearazzo/cli."
+lead: "Validate Arazzo documents and run their workflows against live APIs, from your terminal or CI pipeline. Every command, option, output format, exit code, and configuration setting of @usearazzo/cli."
 date: 2026-10-10
 last_modified_at: 2026-12-05
 package:
@@ -13,24 +13,42 @@ toc:
     title: Installation
   - id: usage
     title: Usage
+  - group: Commands
   - id: validate
     title: validate
+    code: true
     children:
       - id: validate-input
         title: The document
       - id: validate-options
         title: Options
-  - id: stylish
-    title: Stylish output
-  - id: json
-    title: JSON output
-  - id: exit-codes
-    title: Exit codes
-    children:
+      - id: stylish
+        title: Stylish output
+      - id: json
+        title: JSON output
+      - id: exit-codes
+        title: Exit codes
       - id: fail-severity
         title: Choosing what fails
       - id: errors
         title: Errors
+  - id: run-workflow
+    title: run-workflow
+    code: true
+    children:
+      - id: run-inputs
+        title: Inputs
+      - id: run-servers
+        title: Servers
+      - id: run-options
+        title: Options
+      - id: run-output
+        title: Output
+      - id: run-secrets
+        title: Secrets
+      - id: run-exit-codes
+        title: Exit codes
+  - group: General
   - id: config
     title: Configuration file
     children:
@@ -50,7 +68,10 @@ toc:
     title: Supported versions
 ---
 
-`@usearazzo/cli` puts the toolkit behind one binary, `usearazzo`. Its one command today is `validate`, a thin wrapper around [`@usearazzo/validator`](/docs/validator/): it checks an Arazzo document and prints every problem with the location that caused it. The checks, the rule codes, and their messages are the Validator's, so its [Rules](/docs/validator/#rules) section is the list of what `validate` can report.
+`@usearazzo/cli` puts the toolkit behind one binary, `usearazzo`, with two commands:
+
+- [`validate`](#validate) is a thin wrapper around [`@usearazzo/validator`](/docs/validator/): it checks an Arazzo document and prints every problem with the location that caused it. The checks, the rule codes, and their messages are the Validator's, so its [Rules](/docs/validator/#rules) section is the list of what `validate` can report.
+- [`run-workflow`](#run-workflow) is a thin wrapper around [`@usearazzo/runner`](/docs/runner/): it runs one workflow against its APIs and prints what happened at each step.
 
 ## Installation {#install}
 
@@ -64,7 +85,7 @@ Or run it without installing:
 npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml
 ```
 
-The package requires Node.js 20.10 or newer. It is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
+The package requires Node.js 22.15.0 or newer. It is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
 
 ## Usage {#usage}
 
@@ -75,11 +96,14 @@ usearazzo [options] [command]
 | Option | Description |
 |---|---|
 | `-V, --version` | Print the version number. |
+| `--no-color` | Turn colour off. `NO_COLOR` does the same. |
+| `--no-banner` | Do not print the banner. `USEARAZZO_BANNER=false` does the same. |
 | `-h, --help` | Print help. `usearazzo validate --help` prints the help of one command. |
 
 | Command | Description |
 |---|---|
-| `validate [options] <uri>` | Validate and lint an Arazzo document. |
+| `validate [options] <document>` | Validate and lint an Arazzo document. |
+| `run-workflow [options] <document>` | Run a workflow of an Arazzo document against its APIs. |
 | `help [command]` | Print help for a command. |
 
 Running `usearazzo` with no command prints the help and exits with `1`.
@@ -87,7 +111,7 @@ Running `usearazzo` with no command prints the help and exits with `1`.
 ## validate {#validate}
 
 ```text
-usearazzo validate [options] <uri>
+usearazzo validate [options] <document>
 ```
 
 Here is part of [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml), a workflow that logs in to the Petstore and orders a pet. The step ID on line 126 has a space in it, and the runtime expression on line 132 says `output` where it means `outputs`:
@@ -114,11 +138,11 @@ https://usearazzo.com/petstore-order-broken.arazzo.yaml
 ✖ 2 problems (1 error, 1 warning)
 ```
 
-The run exits with `1`, because the document has an error. The fixed workflow, [`petstore-order.arazzo.yaml`](/petstore-order.arazzo.yaml), prints `No problems found` and exits with `0`.
+The command exits with `1`, because the document has an error. The fixed workflow, [`petstore-order.arazzo.yaml`](/petstore-order.arazzo.yaml), prints `No problems found` and exits with `0`.
 
 ### The document {#validate-input}
 
-`<uri>` is one of:
+`<document>` is one of:
 
 - a path, absolute or relative to the current working directory
 - a `file:` URI, such as `file:///home/you/petstore-order.arazzo.yaml`
@@ -139,11 +163,11 @@ The source descriptions the document names are fetched and parsed too, unless th
 | `--no-js-config` | | Do not load a [JavaScript configuration file](#config-js-off). `USEARAZZO_JS_CONFIG=false` does the same. |
 | `--json-schema-validation` | off | Also check the document against the Arazzo JSON Schema for its version. |
 | `--max-problems <n>` | all | Report at most `n` problems, a positive integer. The exit code still counts all of them. |
-| `--fail-severity <severity>` | `error` | Lowest severity that fails the run: `error`, `warning`, `info`, or `hint`. See [Choosing what fails](#fail-severity). |
+| `--fail-severity <severity>` | `error` | Lowest severity that fails the command: `error`, `warning`, `info`, or `hint`. See [Choosing what fails](#fail-severity). |
 
 JSON Schema validation is off by default because the rules already report most of what it finds, so turning it on mostly doubles the output. The [Validator reference](/docs/validator/#validation-context) shows what it adds.
 
-## Stylish output {#stylish}
+### Stylish output {#stylish}
 
 The default format prints the document's name, one row per problem, and a summary. Problems are sorted by line, then column, then severity.
 
@@ -175,7 +199,7 @@ https://usearazzo.com/petstore-order-broken.arazzo.yaml
 (showing 1 of 2 problems)
 ```
 
-The summary counts only the rows shown, but the run still exits with `1`: the error it left out still fails the run.
+The summary counts only the rows shown, but the command still exits with `1`: the error it left out still fails it.
 
 A document with no problems prints `No problems found`:
 
@@ -186,7 +210,7 @@ No problems found
 
 Output to a terminal is coloured. Piped output and output to a file are plain text.
 
-## JSON output {#json}
+### JSON output {#json}
 
 `--json` prints the problems as a JSON array of [Language Server Protocol diagnostics](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#diagnostic), in the same order as the stylish rows:
 
@@ -225,18 +249,18 @@ $ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml --json
 []
 ```
 
-## Exit codes {#exit-codes}
+### Exit codes {#exit-codes}
 
 | Code | When |
 |---|---|
 | `0` | No problem at or above `--fail-severity`. |
-| `1` | At least one problem at or above `--fail-severity`, or the run could not finish. |
+| `1` | At least one problem at or above `--fail-severity`, or the command could not finish, such as a document that cannot be read or a wrong option value. |
 
-The exit code is computed from every problem, before `--max-problems` cuts the list, so a cap never hides a failure.
+The exit code is computed from every problem, before `--max-problems` cuts the list, so a cap never hides a failure. `validate` has no separate code for a command that could not finish: that is `1` too, with the reason on stderr.
 
 ### Choosing what fails {#fail-severity}
 
-By default only errors fail a run. Download [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml) and fix line 132 (`output` to `outputs`). Only the step ID warning is left, so the run exits with `0`:
+By default only errors fail the command. Download [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml) and fix line 132 (`output` to `outputs`). Only the step ID warning is left, so the run exits with `0`:
 
 ```text
 $ usearazzo validate petstore-order-broken.arazzo.yaml
@@ -264,27 +288,44 @@ $ echo $?
 
 ### Errors {#errors}
 
-When the run cannot finish, the reason goes to stderr, prefixed with `Error:`, and nothing goes to stdout. The reason includes the whole chain of causes, down to the file system or HTTP error:
+When `validate` cannot finish, it prints the reason to stderr, starting with `Error:`, prints nothing to stdout, and exits with `1`. The reason names every cause, down to the file system or HTTP error:
 
 ```text
 $ usearazzo validate https://example.com/nope.arazzo.yaml
 Error: Failed to read Arazzo Document at "https://example.com/nope.arazzo.yaml": Error while reading file "https://example.com/nope.arazzo.yaml": Error downloading "https://example.com/nope.arazzo.yaml": Request failed with status code 404
 ```
 
-The same happens when:
+These are the reasons, grouped by what went wrong.
 
-- the document cannot be read
-- the configuration file cannot be read, is not valid YAML or JSON, or is not a mapping
-- the configuration has a key the CLI does not know: `Error: invalid configuration file <path>: unknown key '<key>'`
-- a JavaScript configuration throws while it is imported, or its default export is a rejected promise: `Error: failed to load configuration file <path>: <reason>`
-- a JavaScript configuration has no default export: `Error: invalid configuration file <path>: expected a default export`
-- the default export of a JavaScript configuration is not a plain object: `Error: invalid configuration file <path>: expected a plain object`
-- `--config` names a JavaScript file while [JavaScript configuration is off](#config-js-off): `Error: cannot load configuration file <path>: JavaScript configuration is turned off (--no-js-config or USEARAZZO_JS_CONFIG)`
-- `USEARAZZO_JS_CONFIG` is set to anything but `true` or `false`: `Error: invalid USEARAZZO_JS_CONFIG value "<value>": expected true or false`
-- `--output` points at the input document: `Error: --output path must differ from the input file`
-- the report cannot be written to the `--output` file
+**The document**
 
-An invalid option value is caught before anything runs, and also exits with `1`:
+| Cause | Message starts with |
+|---|---|
+| It cannot be read | `Failed to read Arazzo Document at` |
+
+**The configuration file**
+
+| Cause | Message starts with |
+|---|---|
+| It cannot be read | `failed to load configuration file <path>` |
+| It is not valid YAML or JSON | `configuration file <path> is not valid YAML or JSON at line <n>, column <n>` |
+| It is not a mapping | `invalid configuration file <path>: expected a mapping` |
+| A section is not a mapping | `invalid configuration file <path>: '<key>' must be a mapping` |
+| It has a key the CLI does not know | `invalid configuration file <path>: unknown key '<key>'` |
+| A JavaScript configuration throws while it loads | `failed to load configuration file <path>` |
+| A JavaScript configuration has no default export | `invalid configuration file <path>: expected a default export` |
+| Its default export is not a plain object | `invalid configuration file <path>: expected a plain object` |
+| `--config` names a JavaScript file while [JavaScript configuration is off](#config-js-off) | `cannot load configuration file <path>` |
+| `USEARAZZO_JS_CONFIG` is neither `true` nor `false` | `invalid USEARAZZO_JS_CONFIG value` |
+
+**The report file**
+
+| Cause | Message starts with |
+|---|---|
+| `--output` points at the input document | `--output path must differ from the input file` |
+| The report cannot be written | `failed to write <path>` |
+
+A wrong option value is caught before anything runs, and exits with `1` too:
 
 ```text
 $ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml --max-problems 0
@@ -293,9 +334,206 @@ error: option '--max-problems <n>' argument '0' is invalid. must be a positive i
 
 A problem *in* the document is never an error. A YAML syntax error, for example, is reported as a problem like any other.
 
+## run-workflow {#run-workflow}
+
+```text
+usearazzo run-workflow [options] <document>
+```
+
+Runs one workflow of an Arazzo document against its APIs. It is a thin wrapper around [`@usearazzo/runner`](/docs/runner/): the requests, the criteria, and the control flow are the Runner's. `<document>` is read as for [`validate`](#validate-input): a path, a `file:` URI, or an HTTP or HTTPS URL.
+
+Here it runs [`petstore-order.arazzo.yaml`](/petstore-order.arazzo.yaml), which logs in to the public Petstore, finds a pet, orders it, and checks the order:
+
+```text
+$ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
+    -w authenticateAndOrderPet \
+    --inputs '{"username":"theUser","password":"12345"}'
+Running workflow authenticateAndOrderPet
+from https://usearazzo.com/petstore-order.arazzo.yaml
+
+✔ Step loginUser  GET /user/login  (1209 ms)
+  │ success criteria  ✔ $statusCode == 200
+
+✔ Step findAvailablePets  GET /pet/findByStatus  (909 ms)
+  │ success criteria  ✔ $statusCode == 200
+  │                   ✔ $response.body#/0/id != null
+
+✔ Step placeOrder  POST /store/order  (152 ms)
+  │ success criteria  ✔ $statusCode == 200
+  │                   ✔ $response.body#/id != null
+
+✔ Step retrieveOrderedPetDetails  GET /pet/{petId}  (197 ms)
+  │ success criteria  ✔ $statusCode == 200
+
+✔ Step verifyOrderConfirmation  GET /store/order/{orderId}  (205 ms)
+  │ success criteria  ✔ $statusCode == 200
+  │                   ✔ $response.body#/status == 'placed'
+
+Summary
+  Workflow  authenticateAndOrderPet completed
+  Server    https://petstore3.swagger.io
+  Steps     5 passed, 5 total
+  Criteria  8 passed, 8 total
+  Time      2693 ms
+  Outputs   petName, petCategory, petId, orderId, orderStatus, orderQuantity
+            not set: orderShipDate
+```
+
+Each step prints once it settles: its operation and time, then each success criterion. An unmet criterion shows the value it got. This is the last step of [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml), whose `orderId` parameter has a typo:
+
+```text
+✖ Step verify order  GET /store/order/{orderId}  (114 ms)
+  │ success criteria  ✖ $statusCode == 200  got 400
+  │                   ✖ $response.body#/status == 'placed'  got not set
+```
+
+The summary gives the workflow's final status, the server it called, the counts, the time, and which of the workflow's `outputs` were set. `orderShipDate` is not set above because `shipDate` is an optional input that was not given.
+
+`-w, --workflow-id` names the workflow. Without it, or with an id the document does not have, the run stops with exit code `2` and lists the workflows the document has:
+
+```text
+$ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml
+Error: a workflow id is required: give it with --workflow-id
+Workflows in the document: authenticateAndOrderPet
+```
+
+### Inputs {#run-inputs}
+
+`--inputs` takes the workflow's inputs, once:
+
+- a value that starts with `{` is a JSON object: `--inputs '{"username":"theUser","password":"12345"}'`;
+- anything else is the path of a JSON or YAML file: `--inputs inputs.yaml`. A file whose name starts with `{` is given as `./{name}`.
+
+The inputs are laid over `runner.execute.inputs` from the [configuration file](#config-shape), member by member, so the file can hold the ones that never change, or secrets read from the environment.
+
+Before the first request, the inputs are checked against the workflow's `inputs` schema, its defaults applied. Inputs that fail stop the run with one line per violation:
+
+```text
+$ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
+    -w authenticateAndOrderPet \
+    --inputs '{"username":"theUser","password":"12345","preferredPetStatus":"lost"}'
+Running workflow authenticateAndOrderPet
+from https://usearazzo.com/petstore-order.arazzo.yaml
+Error: the inputs of workflow "authenticateAndOrderPet" fail its "inputs" schema
+  /preferredPetStatus  Expected one of "available", "pending", or "sold"
+```
+
+The check needs three packages the CLI installs as optional dependencies. Without them, the run goes ahead unchecked and says so on stderr, `Warning: inputs are not validated: ...`. `--no-validate-inputs` turns the check off.
+
+### Servers {#run-servers}
+
+Each step calls the server its OpenAPI document declares. `--server` points it somewhere else, such as a local or staging copy of the API:
+
+- `--server <url>` is the server of every OpenAPI source description of the document;
+- `--server <source>=<url>` is the server of the source description named `<source>` only, and wins over a bare URL. It can be given once per source description.
+
+```sh
+usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
+  -w authenticateAndOrderPet --inputs inputs.yaml \
+  --server petstoreAPI=http://localhost:8080/api/v3
+```
+
+Include the base path: the URL replaces the whole server, path included. A source description that is an Arazzo document takes no server, because its own source descriptions have them. A value that is neither a URL nor a name of the document stops the run:
+
+```text
+Error: --server "nope" is neither an HTTP(S) URL nor source=url with a source description of the document (petstoreAPI)
+```
+
+Servers, server variables, and credentials can also be set per source description under `runner.execute.executeOptions` in the [configuration file](#config-shape). `--server` is laid over them.
+
+### Options {#run-options}
+
+| Option | Default | Description |
+|---|---|---|
+| `-w, --workflow-id <id>` | | The `workflowId` of the workflow to run. Required. |
+| `--inputs <file\|json>` | | The workflow's inputs. See [Inputs](#run-inputs). |
+| `--server <[source=]url>` | | Another server for the source descriptions, repeatable. See [Servers](#run-servers). |
+| `--no-validate-inputs` | | Do not check the inputs against the workflow's `inputs` schema. |
+| `--timeout <ms>` | none | Stop the run, loading included, after this many milliseconds. |
+| `--max-steps <n>` | `1000` | Stop the run after this many step attempts, retries included. |
+| `--verbose` | | Show the request and response of each step, the actions not taken, and the output values. In the JSON result, add the requests and responses. |
+| `--no-mask-secrets` | | Print credentials and other [secrets](#run-secrets) as they are, for debugging on your own machine. |
+| `--json` | | Print the Runner's result as one JSON document at the end, instead of the progress. |
+| `-r, --reporter <name=file>` | | Also write a report to a file: `stylish` or `json`. Repeatable. |
+| `-c, --config <file>` | see [below](#config-discovery) | The [configuration file](#config) to use. |
+| `--no-js-config` | | Do not load a [JavaScript configuration file](#config-js-off). `USEARAZZO_JS_CONFIG=false` does the same. |
+
+A run that `--timeout` or `--max-steps` stops could not finish, and exits with `2`:
+
+```text
+Error: the run timed out after 300 ms
+Error: workflow "authenticateAndOrderPet" exceeded its budget of 2 step attempts (a goto loop, excessive retries, or runaway sub-workflow calls)
+```
+
+Ctrl-C cancels the run, the request in flight included, and exits with `130`. A second Ctrl-C ends the process at once.
+
+### Output {#run-output}
+
+stdout gets the progress shown above. With `--json` it gets the Runner's [result](/docs/runner/workflows/#result) instead, as one JSON document once the run settles: every step with its criteria, the values each criterion read, its location in the document, and the workflow's outputs.
+
+```text
+$ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
+    -w authenticateAndOrderPet --inputs inputs.yaml --json
+{
+  "workflowId": "authenticateAndOrderPet",
+  "inputDefaults": {
+    "preferredPetStatus": "available",
+    "orderQuantity": 1
+  },
+  "steps": [
+    {
+      "stepId": "loginUser",
+      "location": {
+        "uri": "https://usearazzo.com/petstore-order.arazzo.yaml",
+        "jsonPointer": "/workflows/0/steps/0"
+      },
+      "successful": true,
+      "attempts": 1,
+      ...
+```
+
+`--verbose` adds each step's request and response to the progress, and with `--json` to the result:
+
+```text
+✔ Step loginUser  GET /user/login  (1180 ms)
+  │ Request
+  │   GET https://petstore3.swagger.io/api/v3/user/login?username=theUser&password=REDACTED
+  │   accept: application/xml, application/json
+  │
+  │ Response  535 ms, 43 bytes
+  │   200 OK
+  │   ...
+```
+
+`-r, --reporter <name=file>` writes a report to a file as well, while stdout keeps its own output. `stylish` writes the progress, `json` the result. Give it once per file, for example `-r json=result.json` to keep the result as a build artifact. A report file may not be the document, the inputs file, or a configuration file, and two reporters may not share one.
+
+### Secrets {#run-secrets}
+
+Every output, stdout, stderr, and report files alike, prints secrets as `REDACTED`:
+
+- the credentials under `runner.execute.executeOptions` in the [configuration file](#config-shape);
+- the secrets in the document's URL: its user info, and query parameters whose name looks secret;
+- the inputs the workflow's schema marks `writeOnly` or `format: password`;
+- fields whose name looks secret, such as `password` or `Authorization`, as the login request above shows.
+
+`--no-mask-secrets` turns this off, for debugging on your own machine.
+
+### Exit codes {#run-exit-codes}
+
+| Code | When |
+|---|---|
+| `0` | The workflow completed, or an `end` action ended it. |
+| `1` | The workflow failed. |
+| `2` | The workflow could not run: a usage error, the configuration, the inputs, the document, an error the Runner throws, `--timeout`, or `--max-steps`. |
+| `130` | The run was interrupted with Ctrl-C. |
+
+A failed workflow and one that could not run are different codes, so a CI job can tell a broken API from a broken setup.
+
+When the workflow cannot run, the reason goes to stderr, prefixed with `Error:`, as the examples above show. The configuration errors listed under `validate`'s [Errors](#errors) stop a run the same way, with `2`.
+
 ## Configuration file {#config}
 
-A configuration file holds the validation settings, so every run, and everyone on the team, uses the same ones.
+A configuration file holds the validation settings and the run options, so every run, and everyone on the team, uses the same ones.
 
 ### Where it is found {#config-discovery}
 
@@ -323,7 +561,7 @@ Warning: using configuration file usearazzo.config.mjs, ignoring .usearazzo.yaml
 
 ### What it holds {#config-shape}
 
-A YAML or JSON file holds the configuration as data. Its one key, `languageService`, takes the same options as the Validator's [second argument](/docs/validator/#options), and they are merged over the Validator's defaults:
+A YAML or JSON file holds the configuration as data. It has two keys, `languageService` for `validate` and [`runner`](#config-runner) for `run-workflow`. `languageService` takes the same options as the Validator's [second argument](/docs/validator/#options), and they are merged over the Validator's defaults:
 
 ```yaml
 languageService:
@@ -350,7 +588,23 @@ languageService:
 
 An empty file means no configuration.
 
-`languageService` is the only key today. Any other top-level key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
+`runner` holds two mappings, the options of the Runner's two calls: `load` for [`ArazzoRunner.load`](/docs/runner/#arazzo-runner) and `execute` for its `execute`. Here the file supplies the inputs and points the Petstore at another server, so the command needs neither `--inputs` nor `--server`:
+
+```yaml
+runner:
+  execute:
+    inputs:
+      username: theUser
+      password: "12345"
+    executeOptions:
+      petstoreAPI:
+        server: https://petstore3.swagger.io/api/v3
+```
+{: #config-runner}
+
+`executeOptions` takes servers, server variables, and credentials per source description, as the Runner reference describes under [Options per API](/docs/runner/servers-and-authentication/#source-options). Credentials in it are [masked](#run-secrets) in every output.
+
+`languageService` and `runner` are the only keys, and `runner` holds only `load` and `execute`. Any other key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
 
 ```text
 $ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml
@@ -364,8 +618,15 @@ A JavaScript configuration holds the same object as the module's default export.
 /** @type {import('@usearazzo/cli').Config} */
 export default {
   languageService: { validationContext: { jsonSchemaValidation: true } },
+  runner: {
+    execute: {
+      inputs: { username: 'theUser', password: process.env.PETSTORE_PASSWORD },
+    },
+  },
 };
 ```
+
+Here the password comes from an environment variable, such as a CI secret, so it is in neither the file nor the command line.
 
 The default export may also be a promise of the object; the CLI waits for it. In CommonJS, the default export is `module.exports` (or `exports.default` in code compiled from TypeScript or by Babel). A function is not called: the export must be the object itself. Whether `usearazzo.config.js` is an ES module or CommonJS is decided by Node.js, as for any other `.js` file in your project.
 
@@ -388,22 +649,22 @@ Warning: JavaScript configuration is turned off, skipping usearazzo.config.mjs
 
 Naming a JavaScript file with `--config` while it is off is an error, not a skip.
 
-`USEARAZZO_JS_CONFIG` accepts exactly `true` and `false`. Any other value, an empty one included, stops the run with an [error](#errors), even when no JavaScript configuration is present. A typo, or a CI variable that does not exist and expands to an empty string, therefore cannot leave JavaScript configuration on by accident.
+`USEARAZZO_JS_CONFIG` accepts exactly `true` and `false`. Any other value, an empty one included, stops either command with an [error](#errors), even when no JavaScript configuration is present. A typo, or a CI variable that does not exist and expands to an empty string, therefore cannot leave JavaScript configuration on by accident.
 
 ### Precedence {#config-precedence}
 
-Command-line flags win over the configuration file, and the configuration file wins over the Validator's defaults. A flag only overrides when you give it: without `--json-schema-validation`, the file's `jsonSchemaValidation` stands.
+Command-line flags win over the configuration file, and the configuration file wins over the defaults of the Validator and the Runner. A flag only overrides when you give it: without `--json-schema-validation`, the file's `jsonSchemaValidation` stands. `--inputs` is laid over `runner.execute.inputs` member by member, and `--server` over the servers in `runner.execute.executeOptions`.
 
 ## Running in CI {#ci}
 
-Nothing beyond the command is needed. A failing document fails the step through its exit code. Here is a complete GitHub Actions workflow, saved as `.github/workflows/arazzo.yml`:
+Nothing beyond the commands is needed. A failing document or workflow fails its step through the exit code, and a failed step stops the job, so a document that does not validate never reaches the run. Here is a complete GitHub Actions workflow, saved as `.github/workflows/arazzo.yml`:
 
 ```yaml
 # .github/workflows/arazzo.yml
 name: Arazzo
 on: [push, pull_request]
 jobs:
-  validate:
+  arazzo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -412,12 +673,19 @@ jobs:
           node-version: 22
       - name: Validate Arazzo workflows
         run: npx @usearazzo/cli validate workflows/petstore-order.arazzo.yaml
+      - name: Run the order workflow
+        run: >-
+          npx @usearazzo/cli run-workflow workflows/petstore-order.arazzo.yaml
+          -w authenticateAndOrderPet
+          --inputs '{"username":"theUser","password":"12345"}'
 ```
+
+A real API wants real credentials. Keep them in the CI's secrets and read them in a [JavaScript configuration](#config-shape) through `process.env`, so they never sit in the repository. In the log they are [masked](#run-secrets).
 
 This workflow also runs on pull requests from forks. If your repository has a JavaScript configuration, its code would run on whatever the pull request changed. Set `USEARAZZO_JS_CONFIG: false` on the job to [turn JavaScript configuration off](#config-js-off); a YAML or JSON configuration still applies:
 
 ```yaml
-  validate:
+  arazzo:
     runs-on: ubuntu-latest
     env:
       USEARAZZO_JS_CONFIG: false
@@ -434,6 +702,8 @@ To keep the report as a build artifact, write it as JSON and upload it. The vali
           name: arazzo-report
           path: arazzo-report.json
 ```
+
+For a run, `-r json=result.json` writes the [result](#run-output) to a file while the progress still prints, ready to upload the same way.
 
 ## Supported versions {#versions}
 
