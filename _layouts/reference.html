@@ -1,6 +1,9 @@
 ---
 layout: base
 ---
+{%- assign package_pages = site.reference | where_exp: "r", "r.package.name == page.package.name" | sort: "order" -%}
+{%- assign multi_page = false -%}{%- if package_pages.size > 1 -%}{%- assign multi_page = true -%}{%- endif -%}
+{%- assign package_home = package_pages | first -%}
 
 <script type="application/ld+json">
 {
@@ -31,7 +34,8 @@ layout: base
     { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ '/' | absolute_url }}" },
     { "@type": "ListItem", "position": 2, "name": "Docs", "item": "{{ '/docs/' | absolute_url }}" },
     { "@type": "ListItem", "position": 3, "name": "Package reference", "item": "{{ '/docs/#packages' | absolute_url }}" },
-    { "@type": "ListItem", "position": 4, "name": {{ page.package.name | jsonify }}, "item": "{{ page.url | absolute_url }}" }
+    { "@type": "ListItem", "position": 4, "name": {{ page.package.name | jsonify }}, "item": "{{ package_home.url | default: page.url | absolute_url }}" }{% if multi_page and page.url != package_home.url %},
+    { "@type": "ListItem", "position": 5, "name": {{ page.nav_title | jsonify }}, "item": "{{ page.url | absolute_url }}" }{% endif %}
   ]
 }
 </script>
@@ -43,8 +47,17 @@ layout: base
     <button type="button" class="page-sidebar-toggle" aria-expanded="false" aria-controls="page-sidebar-nav"><span class="page-sidebar-label"><span>On this page</span><span class="page-sidebar-current" hidden></span></span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
     <nav id="page-sidebar-nav" class="page-sidebar-nav lg:sticky lg:top-[82px] p-6 space-y-4 text-sm" aria-label="On this page">
       <div class="font-bold text-primary-dark mb-4">{{ page.package.name | escape }}</div>
+      {% if multi_page %}
+      {% for p in package_pages %}
+      <a href="{{ p.url | relative_url }}" class="block {% if p.url == page.url %}font-semibold text-primary-dark{% else %}text-gray-600{% endif %} hover:text-primary-light"{% if p.url == page.url %} aria-current="page"{% endif %}>{{ p.nav_title | escape }}</a>
+      {% if p.url == page.url %}
+      <div class="pl-3 space-y-2 border-l border-gray-200">
       {% for item in page.toc %}
-      <a href="#{{ item.id }}" class="block text-gray-600 hover:text-primary-light">{{ item.title | escape }}</a>
+      {% if item.group %}
+      <div class="page-sidebar-group">{{ item.group | escape }}</div>
+      {% continue %}
+      {% endif %}
+      <a href="#{{ item.id }}" class="block text-gray-500 hover:text-primary-light text-xs{% if item.code %} font-mono{% endif %}">{{ item.title | escape }}</a>
       {% if item.children %}
       <div class="pl-3 space-y-2 mt-2">
         {% for child in item.children %}
@@ -53,6 +66,25 @@ layout: base
       </div>
       {% endif %}
       {% endfor %}
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% else %}
+      {% for item in page.toc %}
+      {% if item.group %}
+      <div class="page-sidebar-group">{{ item.group | escape }}</div>
+      {% continue %}
+      {% endif %}
+      <a href="#{{ item.id }}" class="block text-gray-600 hover:text-primary-light{% if item.code %} font-mono{% endif %}">{{ item.title | escape }}</a>
+      {% if item.children %}
+      <div class="pl-3 space-y-2 mt-2">
+        {% for child in item.children %}
+        <a href="#{{ child.id }}" class="block text-gray-500 hover:text-primary-light text-xs">{{ child.title | escape }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% endif %}
     </nav>
   </aside>
 
@@ -65,11 +97,19 @@ layout: base
         <a href="{{ '/docs/' | relative_url }}" class="hover:text-primary-light">Docs</a>
         <span class="mx-2" aria-hidden="true">/</span>
         <a href="{{ '/docs/#packages' | relative_url }}" class="hover:text-primary-light">Package reference</a>
+        {% if multi_page and page.url != package_home.url %}
+        <span class="mx-2" aria-hidden="true">/</span>
+        <a href="{{ package_home.url | relative_url }}" class="hover:text-primary-light">{{ page.package.name | escape }}</a>
+        {% endif %}
       </nav>
 
       <header class="mb-8">
         <div class="flex flex-wrap items-center gap-3 mb-4">
+          {% if multi_page and page.url != package_home.url %}
+          <h1 class="text-4xl font-extrabold text-primary-dark">{{ page.nav_title | escape }}</h1>
+          {% else %}
           <h1 class="text-4xl font-extrabold text-primary-dark">{{ page.package.name | escape }}</h1>
+          {% endif %}
           {% if page.status %}<span class="badge badge-primary">{{ page.status | escape }}</span>{% endif %}
         </div>
         <p class="page-lead text-xl text-gray-600 mb-4">{% if page.lead %}{{ page.lead | markdownify | remove: "<p>" | remove: "</p>" | strip }}{% else %}{{ page.description | escape }}{% endif %}</p>
@@ -85,6 +125,17 @@ layout: base
       <div class="post-content reference-content">
         {{ content }}
       </div>
+
+      {% if multi_page %}
+      {% assign prev_page = nil %}{% assign next_page = nil %}
+      {% for p in package_pages %}{% if p.url == page.url %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
+      {% if i > 0 %}{% assign pi = i | minus: 1 %}{% assign prev_page = package_pages[pi] %}{% endif %}
+      {% assign ni = i | plus: 1 %}{% if ni < package_pages.size %}{% assign next_page = package_pages[ni] %}{% endif %}
+      <nav class="mt-12 grid sm:grid-cols-2 gap-4" aria-label="{{ page.package.name | escape }} reference pages">
+        {% if prev_page %}<a href="{{ prev_page.url | relative_url }}" class="block rounded-lg border border-gray-200 p-4 hover:border-primary-light"><span class="block text-xs text-gray-500">Previous</span><span class="font-semibold text-primary-dark">{{ prev_page.nav_title | escape }}</span></a>{% else %}<span></span>{% endif %}
+        {% if next_page %}<a href="{{ next_page.url | relative_url }}" class="block rounded-lg border border-gray-200 p-4 text-right hover:border-primary-light"><span class="block text-xs text-gray-500">Next</span><span class="font-semibold text-primary-dark">{{ next_page.nav_title | escape }}</span></a>{% endif %}
+      </nav>
+      {% endif %}
 
       <footer class="mt-12 pt-6 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <a href="{{ '/docs/#packages' | relative_url }}" class="text-primary-light font-semibold hover:text-primary-dark transition-colors">&larr; Back to Docs</a>

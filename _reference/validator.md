@@ -97,7 +97,7 @@ toc:
 
 `@usearazzo/validator` checks an Arazzo document and reports every problem it finds. Problems come back as [Language Server Protocol](https://microsoft.github.io/language-server-protocol/) diagnostics: a location, a severity, a code, and a message. An editor can underline them, a CI step can count them, and a terminal can print them.
 
-This page documents the library. The same checks run from a terminal through the [UseArazzo CLI](/cli/): `npx @usearazzo/cli validate <file>` calls [`validateURI`](#validate-uri) and prints the diagnostics. The [CLI reference](/docs/cli/) covers the command, its flags, and its exit codes.
+This page documents the library. The same checks run from a terminal through the [UseArazzo CLI](/cli/): `npx @usearazzo/cli validate <document>` calls [`validateURI`](#validate-uri) and prints the diagnostics. The [CLI reference](/docs/cli/#validate) covers the command, its flags, and its exit codes.
 
 The checks come from the [SpecLynx ApiDOM Language Service](https://www.npmjs.com/package/@speclynx/api-languageservice). Documents are read with [`@usearazzo/parser`](/docs/parser/).
 
@@ -107,7 +107,7 @@ The checks come from the [SpecLynx ApiDOM Language Service](https://www.npmjs.co
 npm install @usearazzo/validator
 ```
 
-The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 20.10 or newer. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
+The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
 ## Exports {#exports}
 

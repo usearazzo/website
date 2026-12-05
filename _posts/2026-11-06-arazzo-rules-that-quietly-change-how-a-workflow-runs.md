@@ -143,4 +143,4 @@ To run your own workflows by these rules, install the Runner:
 npm install @usearazzo/runner
 ```
 
-The [Runner page]({{ '/runner/' | relative_url }}) shows what it does, and the [API reference]({{ '/docs/runner/' | relative_url }}) covers [what steps inherit]({{ '/docs/runner/' | relative_url }}#inheritance) and [how runs fail]({{ '/docs/runner/' | relative_url }}#errors) in full. The source is in the [arazzo-toolkit monorepo](https://github.com/usearazzo/arazzo-toolkit). If a workflow of yours runs differently than its document says, tell me in [Discussions](https://github.com/orgs/usearazzo/discussions).
+The [Runner page]({{ '/runner/' | relative_url }}) shows what it does, and the [API reference]({{ '/docs/runner/' | relative_url }}) covers [what steps inherit]({{ '/docs/runner/workflows/' | relative_url }}#inheritance) and [how runs fail]({{ '/docs/runner/errors/' | relative_url }}#errors) in full. The source is in the [arazzo-toolkit monorepo](https://github.com/usearazzo/arazzo-toolkit). If a workflow of yours runs differently than its document says, tell me in [Discussions](https://github.com/orgs/usearazzo/discussions).
