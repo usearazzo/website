@@ -191,22 +191,22 @@ Output to a terminal is coloured. Piped output and output to a file are plain te
 `--json` prints the problems as a JSON array of [Language Server Protocol diagnostics](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#diagnostic), in the same order as the stylish rows:
 
 ```text
-$ usearazzo validate adopt-a-pet.arazzo.yaml --json --max-problems 1
+$ usearazzo validate https://usearazzo.com/petstore-order-broken.arazzo.yaml --json --max-problems 1
 [
   {
     "range": {
       "start": {
-        "line": 15,
-        "character": 8
+        "line": 125,
+        "character": 16
       },
       "end": {
-        "line": 17,
-        "character": 37
+        "line": 125,
+        "character": 28
       }
     },
-    "message": "Every step must have a unique 'stepId' within a workflow.",
-    "severity": 1,
-    "code": 9040403,
+    "message": "stepId SHOULD match the pattern [A-Za-z0-9_\\-]+",
+    "severity": 2,
+    "code": 9050102,
     "source": "apilint",
     "data": {}
   }
@@ -215,10 +215,15 @@ $ usearazzo validate adopt-a-pet.arazzo.yaml --json --max-problems 1
 
 This is exactly what `validateURI` returns, so the [Validator reference](/docs/validator/#diagnostic-shape) describes every field. Two differences from the stylish format matter:
 
-- Lines and characters count from 0, as the protocol defines them. Line 15 here is line 16 in the stylish output.
+- Lines and characters count from 0, as the protocol defines them. Line 125 here is line 126 in the stylish output.
 - Severity is a number: `1` error, `2` warning, `3` information, `4` hint.
 
-A document with no problems prints `[]`.
+A document with no problems prints `[]`:
+
+```text
+$ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml --json
+[]
+```
 
 ## Exit codes {#exit-codes}
 
