@@ -411,7 +411,7 @@ jobs:
         with:
           node-version: 22
       - name: Validate Arazzo workflows
-        run: npx @usearazzo/cli validate workflows/adopt-a-pet.arazzo.yaml
+        run: npx @usearazzo/cli validate workflows/petstore-order.arazzo.yaml
 ```
 
 This workflow also runs on pull requests from forks. If your repository has a JavaScript configuration, its code would run on whatever the pull request changed. Set `USEARAZZO_JS_CONFIG: false` on the job to [turn JavaScript configuration off](#config-js-off); a YAML or JSON configuration still applies:
@@ -427,7 +427,7 @@ To keep the report as a build artifact, write it as JSON and upload it. The vali
 
 ```yaml
       - name: Validate Arazzo workflows
-        run: npx @usearazzo/cli validate workflows/adopt-a-pet.arazzo.yaml --json -o arazzo-report.json
+        run: npx @usearazzo/cli validate workflows/petstore-order.arazzo.yaml --json -o arazzo-report.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:
