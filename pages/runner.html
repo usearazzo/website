@@ -45,7 +45,8 @@ permalink: /runner/
     <nav id="page-sidebar-nav" class="page-sidebar-nav lg:sticky lg:top-[82px] p-6 space-y-4 text-sm">
       <div class="font-bold text-primary-dark mb-4">Runner</div>
       <a href="#overview" class="block text-gray-600 hover:text-primary-light">Overview</a>
-      <a href="#run" class="block text-gray-600 hover:text-primary-light">Run a Workflow</a>
+      <a href="#terminal" class="block text-gray-600 hover:text-primary-light">From the Terminal</a>
+      <a href="#code" class="block text-gray-600 hover:text-primary-light">From Your Code</a>
       <a href="#handles" class="block text-gray-600 hover:text-primary-light">What It Handles</a>
       <a href="#authentication" class="block text-gray-600 hover:text-primary-light">Authentication</a>
       <div class="pl-3 space-y-2 mt-2">
@@ -89,11 +90,60 @@ permalink: /runner/
       </ul>
     </section>
 
-    <!-- Run a workflow -->
-    <section id="run" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-4">Run a Workflow</h2>
-      <p class="text-gray-700 mb-4">Today the Runner is a library: <code class="bg-gray-100 px-1 rounded">ArazzoRunner</code> loads a document and runs a workflow in two calls. Here it runs a Petstore workflow that logs in, finds a pet, orders it, and checks the order. Start a local Petstore for it to call first:</p>
-      <pre class="code-block mb-4"><code class="language-bash">docker run --rm -p 8080:8080 swaggerapi/petstore3:1.0.28</code></pre>
+    <!-- From the terminal -->
+    <section id="terminal" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">From the Terminal</h2>
+      <p class="text-gray-700 mb-6">The <a href="{{ '/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">UseArazzo CLI</a> puts the Runner behind a single command, for your terminal and your CI pipeline. Here it runs a Petstore workflow that logs in, finds a pet, orders it, and checks the order, against the public Petstore:</p>
+
+      <div class="terminal mb-4">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot terminal-dot-red"></span>
+          <span class="terminal-dot terminal-dot-yellow"></span>
+          <span class="terminal-dot terminal-dot-green"></span>
+          <span class="terminal-title">usearazzo run-workflow</span>
+        </div>
+<!-- Verbatim from @usearazzo/cli 1.0.1-alpha.42 against the public Petstore, captured 2026-12-05 (the
+     same run as the homepage hero). Re-run it before changing a character. -->
+<pre class="terminal-body terminal-panel" role="region" tabindex="0" aria-label="The run-workflow command running the Petstore order workflow: five steps pass and the workflow completes" data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli run-workflow <span class="t-arg">https://usearazzo.com/petstore-order.arazzo.yaml</span> \
+    -w authenticateAndOrderPet \
+    --inputs <span class="t-str">'{"username":"theUser","password":"12345"}'</span></span>
+Running workflow <span class="t-file">authenticateAndOrderPet</span>
+<span class="t-loc">from</span> <span class="t-ok-plain">https://usearazzo.com/petstore-order.arazzo.yaml</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">loginUser</span>  <span class="t-ok-plain">GET /user/login</span>  <span class="t-loc">(1209 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">findAvailablePets</span>  <span class="t-ok-plain">GET /pet/findByStatus</span>  <span class="t-loc">(909 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+  <span class="t-loc">&#9474;                  </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$response.body#/0/id != null</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">placeOrder</span>  <span class="t-ok-plain">POST /store/order</span>  <span class="t-loc">(152 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+  <span class="t-loc">&#9474;                  </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$response.body#/id != null</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">retrieveOrderedPetDetails</span>  <span class="t-ok-plain">GET /pet/{petId}</span>  <span class="t-loc">(197 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">verifyOrderConfirmation</span>  <span class="t-ok-plain">GET /store/order/{orderId}</span>  <span class="t-loc">(205 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+  <span class="t-loc">&#9474;                  </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$response.body#/status == 'placed'</span>
+
+<span class="t-file">Summary</span>
+  <span class="t-loc">Workflow  </span><span class="t-file">authenticateAndOrderPet</span> <span class="t-ok">completed</span>
+  <span class="t-loc">Server    </span><span class="t-ok-plain">https://petstore3.swagger.io</span>
+  <span class="t-loc">Steps     </span><span class="t-ok-plain">5 passed</span>, 5 total
+  <span class="t-loc">Criteria  </span><span class="t-ok-plain">8 passed</span>, 8 total
+  <span class="t-loc">Time      </span>2693 ms
+  <span class="t-loc">Outputs   </span><span class="t-ok-plain">petName</span>, <span class="t-ok-plain">petCategory</span>, <span class="t-ok-plain">petId</span>, <span class="t-ok-plain">orderId</span>, <span class="t-ok-plain">orderStatus</span>, <span class="t-ok-plain">orderQuantity</span>
+  <span class="t-loc">          not set:</span> <span class="t-ok-plain">orderShipDate</span></span></pre>
+      </div>
+      <p class="text-gray-700">Five real requests, each judged by its step's criteria. The command exits with <code class="bg-gray-100 px-1 rounded">0</code> when the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> when it failed, and <code class="bg-gray-100 px-1 rounded">2</code> when it could not run. Inputs from a file, another server, and the full requests and responses are on the <a href="{{ '/cli/#run' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI</a> page.</p>
+    </section>
+
+    <!-- From your code -->
+    <section id="code" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">From Your Code</h2>
+      <p class="text-gray-700 mb-4">The Runner is a library first. The command above is a thin wrapper around <code class="bg-gray-100 px-1 rounded">ArazzoRunner</code>, which loads a document and runs a workflow in two calls, and your code can call it directly. Here it runs the same workflow and prints each step with its time.</p>
       <p class="text-gray-700 mb-4">Install the Runner in an empty directory:</p>
       <pre class="code-block mb-4"><code class="language-bash">npm install @usearazzo/runner</code></pre>
       <p class="text-gray-700 mb-4">Save this script there as <code class="bg-gray-100 px-1 rounded">run.mjs</code> and run it with <code class="bg-gray-100 px-1 rounded">node run.mjs</code>:</p>
@@ -110,9 +160,6 @@ const result = await runner.execute('authenticateAndOrderPet', {
     preferredPetStatus: 'available',
     orderQuantity: 1,
   },
-  executeOptions: {
-    petstoreAPI: { server: 'http://localhost:8080/api/v3' }, // a local Petstore
-  },
 });
 
 for (const step of result.steps) {
@@ -128,17 +175,17 @@ console.log(`\n${result.status} in ${Math.round(result.durationMs)} ms`);</code>
           <span class="terminal-dot terminal-dot-green"></span>
           <span class="terminal-title">node run.mjs</span>
         </div>
-<!-- Verbatim output of the script above against swaggerapi/petstore3:1.0.28, captured 2026-10-25. -->
+<!-- Verbatim output of the script above against the public Petstore, @usearazzo/runner 1.0.1-alpha.42, captured 2026-12-05. -->
 <pre class="terminal-body terminal-panel" role="region" tabindex="0" aria-label="Output of the script: each step with its time" data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> node <span class="t-arg">run.mjs</span></span>
-<span class="t-ok">&#10003;</span> <span class="t-msg">loginUser                 </span><span class="t-loc"> 739 ms</span>
-<span class="t-ok">&#10003;</span> <span class="t-msg">findAvailablePets         </span><span class="t-loc">  19 ms</span>
-<span class="t-ok">&#10003;</span> <span class="t-msg">placeOrder                </span><span class="t-loc">  17 ms</span>
-<span class="t-ok">&#10003;</span> <span class="t-msg">retrieveOrderedPetDetails </span><span class="t-loc">   9 ms</span>
-<span class="t-ok">&#10003;</span> <span class="t-msg">verifyOrderConfirmation   </span><span class="t-loc">   7 ms</span>
+<span class="t-ok">&#10003;</span> <span class="t-msg">loginUser                 </span><span class="t-loc">1317 ms</span>
+<span class="t-ok">&#10003;</span> <span class="t-msg">findAvailablePets         </span><span class="t-loc"> 364 ms</span>
+<span class="t-ok">&#10003;</span> <span class="t-msg">placeOrder                </span><span class="t-loc"> 115 ms</span>
+<span class="t-ok">&#10003;</span> <span class="t-msg">retrieveOrderedPetDetails </span><span class="t-loc"> 111 ms</span>
+<span class="t-ok">&#10003;</span> <span class="t-msg">verifyOrderConfirmation   </span><span class="t-loc"> 116 ms</span>
 
-<span class="t-ok">completed in 796 ms</span></span></pre>
+<span class="t-ok">completed in 2029 ms</span></span></pre>
       </div>
-      <p class="text-gray-700">Five real requests, each judged by its step's criteria. The result also carries the workflow's outputs, and for each step the action it picked and how many attempts it took. The <a href="{{ '/docs/runner/#quick-start' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> walks through the same run, outputs included.</p>
+      <p class="text-gray-700">The same five requests, this time as data. The result also carries the workflow's outputs, and for each step the action it picked and how many attempts it took. The <a href="{{ '/docs/runner/#quick-start' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> walks through a run of the same workflow against a local Petstore, outputs included.</p>
     </section>
 
     <!-- What it handles -->
@@ -159,7 +206,7 @@ console.log(`\n${result.status} in ${Math.round(result.durationMs)} ms`);</code>
         </div>
         <div class="product-card">
           <h3 class="product-card-title">A trace, not a verdict</h3>
-          <p class="product-card-description">Every step in run order: whether it passed, which action was picked, how many attempts it took, and how long it ran. A failed step is a result you read, not an exception you catch. Pass an <a href="{{ '/docs/runner/#observability' | relative_url }}" class="text-primary-light underline hover:no-underline">observer</a> and the same story arrives as events while the run happens, every request included.</p>
+          <p class="product-card-description">Every step in run order: whether it passed, which action was picked, how many attempts it took, and how long it ran. A failed step is a result you read, not an exception you catch. Pass an <a href="{{ '/docs/runner/observability/#observability' | relative_url }}" class="text-primary-light underline hover:no-underline">observer</a> and the same story arrives as events while the run happens, every request included.</p>
         </div>
       </div>
     </section>
@@ -205,7 +252,7 @@ const runner = await ArazzoRunner.load(uri, {
       <p class="text-gray-700 mb-8">Keep changes to the request itself in the interceptor. What a client changes on its own does not show up in the trace.</p>
 
       <p class="text-gray-700 mb-4">All three are about API calls. Loading documents is a separate path: workflow and OpenAPI documents behind a token or a client certificate load through the <code class="bg-gray-100 px-1 rounded">reference</code> option, and credentials for an API never reach a host that only serves a document.</p>
-      <p class="text-gray-700">The Runner runs no OAuth flow: you supply the tokens. Every credential form is in the <a href="{{ '/docs/runner/' | relative_url }}#authentication" class="text-primary-light underline hover:no-underline">API reference</a>, and document retrieval has <a href="{{ '/docs/runner/' | relative_url }}#document-retrieval" class="text-primary-light underline hover:no-underline">its own section</a>.</p>
+      <p class="text-gray-700">The Runner runs no OAuth flow: you supply the tokens. Every credential form is in the <a href="{{ '/docs/runner/servers-and-authentication/' | relative_url }}#authentication" class="text-primary-light underline hover:no-underline">API reference</a>, and document retrieval has <a href="{{ '/docs/runner/' | relative_url }}#document-retrieval" class="text-primary-light underline hover:no-underline">its own section</a>.</p>
     </section>
 
     <!-- Architecture -->
@@ -304,7 +351,7 @@ const runner = await ArazzoRunner.load(uri, {
         <div class="product-card">
           <h3 class="product-card-title">CLI</h3>
           <p class="product-card-description">
-            Already on npm with a <code class="bg-gray-100 px-1 rounded">validate</code> command. Puts the toolkit behind one command, so validation runs from a terminal or a CI pipeline.
+            Validates Arazzo documents and runs their workflows from a terminal or a CI pipeline. Its <code class="bg-gray-100 px-1 rounded">run-workflow</code> command is the Runner behind one command.
           </p>
           <a href="{{ '/cli/' | relative_url }}" class="product-card-link">
             Explore CLI
@@ -330,7 +377,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-1" class="faq-answer mt-3"><p class="text-gray-700">Yes. Run <code class="bg-gray-100 px-1 rounded">npm install @usearazzo/runner</code>. It is published as an alpha, so the API may still change before the stable release. Today you call it from JavaScript or TypeScript; the <a href="{{ '/docs/runner/#quick-start' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> runs a workflow end to end.</p></dd>
+          <dd id="faq-answer-1" class="faq-answer mt-3"><p class="text-gray-700">Yes. Run <code class="bg-gray-100 px-1 rounded">npm install @usearazzo/runner</code>. It is published as an alpha, so the API may still change before the stable release. Call it from JavaScript or TypeScript, or run a workflow with no code through the CLI's <code class="bg-gray-100 px-1 rounded">run-workflow</code> command. The <a href="{{ '/docs/runner/#quick-start' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> runs a workflow end to end.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -339,7 +386,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Not yet. The <a href="{{ '/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">UseArazzo CLI</a> validates documents today. To run a workflow, <code class="bg-gray-100 px-1 rounded">ArazzoRunner</code> runs a workflow from your own code in two calls: <code class="bg-gray-100 px-1 rounded">load</code>, then <code class="bg-gray-100 px-1 rounded">execute</code>.</p></dd>
+          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Yes. The <a href="{{ '/cli/#run' | relative_url }}" class="text-primary-light underline hover:no-underline">UseArazzo CLI</a> runs one: <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{"username":"theUser","password":"12345"}'</code>. It reports every step and exits with <code class="bg-gray-100 px-1 rounded">0</code> when the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> when it failed, and <code class="bg-gray-100 px-1 rounded">2</code> when it could not run.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -348,7 +395,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-11" class="faq-answer mt-3"><p class="text-gray-700">Pass <code class="bg-gray-100 px-1 rounded">server</code> in <code class="bg-gray-100 px-1 rounded">executeOptions</code>, under the name your workflow document gives the API's source description: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { server: 'http://localhost:8080/api/v3' } }</code>. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. See <a href="{{ '/docs/runner/#server' | relative_url }}" class="text-primary-light underline hover:no-underline">Choosing the server</a> in the API reference.</p></dd>
+          <dd id="faq-answer-11" class="faq-answer mt-3"><p class="text-gray-700">Pass <code class="bg-gray-100 px-1 rounded">server</code> in <code class="bg-gray-100 px-1 rounded">executeOptions</code>, under the name your workflow document gives the API's source description: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { server: 'http://localhost:8080/api/v3' } }</code>. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. From the CLI, pass <code class="bg-gray-100 px-1 rounded">--server petstoreAPI=http://localhost:8080/api/v3</code>. See <a href="{{ '/docs/runner/servers-and-authentication/#server' | relative_url }}" class="text-primary-light underline hover:no-underline">Choosing the server</a> in the API reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -366,7 +413,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-13" class="faq-answer mt-3"><p class="text-gray-700">Yes. An input you leave out takes the <code class="bg-gray-100 px-1 rounded">default</code> the workflow's <code class="bg-gray-100 px-1 rounded">inputs</code> schema declares for it, found through <code class="bg-gray-100 px-1 rounded">allOf</code> and behind references. A default under <code class="bg-gray-100 px-1 rounded">oneOf</code>, <code class="bg-gray-100 px-1 rounded">anyOf</code> or <code class="bg-gray-100 px-1 rounded">if</code> is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See <a href="{{ '/docs/runner/#input-defaults' | relative_url }}" class="text-primary-light underline hover:no-underline">Input defaults</a> in the API reference.</p></dd>
+          <dd id="faq-answer-13" class="faq-answer mt-3"><p class="text-gray-700">Yes. An input you leave out takes the <code class="bg-gray-100 px-1 rounded">default</code> the workflow's <code class="bg-gray-100 px-1 rounded">inputs</code> schema declares for it, found through <code class="bg-gray-100 px-1 rounded">allOf</code> and behind references. A default under <code class="bg-gray-100 px-1 rounded">oneOf</code>, <code class="bg-gray-100 px-1 rounded">anyOf</code> or <code class="bg-gray-100 px-1 rounded">if</code> is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See <a href="{{ '/docs/runner/workflows/#input-defaults' | relative_url }}" class="text-primary-light underline hover:no-underline">Input defaults</a> in the API reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -375,7 +422,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-14" class="faq-answer mt-3"><p class="text-gray-700">Pass an <code class="bg-gray-100 px-1 rounded">AbortSignal</code> as the <code class="bg-gray-100 px-1 rounded">signal</code> option of <code class="bg-gray-100 px-1 rounded">execute</code>. <code class="bg-gray-100 px-1 rounded">AbortSignal.timeout(5000)</code> gives the whole run five seconds. The signal is checked before each step and each retry, and it cancels the request in flight. A cancelled run throws an <code class="bg-gray-100 px-1 rounded">ExecutionError</code> with the reason <code class="bg-gray-100 px-1 rounded">aborted</code>. It does not come back as a failed result. See <a href="{{ '/docs/runner/#cancellation' | relative_url }}" class="text-primary-light underline hover:no-underline">Cancellation</a> in the API reference.</p></dd>
+          <dd id="faq-answer-14" class="faq-answer mt-3"><p class="text-gray-700">Pass an <code class="bg-gray-100 px-1 rounded">AbortSignal</code> as the <code class="bg-gray-100 px-1 rounded">signal</code> option of <code class="bg-gray-100 px-1 rounded">execute</code>. <code class="bg-gray-100 px-1 rounded">AbortSignal.timeout(5000)</code> gives the whole run five seconds. The signal is checked before each step and each retry, and it cancels the request in flight. A cancelled run throws an <code class="bg-gray-100 px-1 rounded">ExecutionError</code> with the reason <code class="bg-gray-100 px-1 rounded">aborted</code>. It does not come back as a failed result. See <a href="{{ '/docs/runner/workflows/#cancellation' | relative_url }}" class="text-primary-light underline hover:no-underline">Cancellation</a> in the API reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -384,7 +431,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-15" class="faq-answer mt-3"><p class="text-gray-700">Pass an <code class="bg-gray-100 px-1 rounded">observer</code> to <code class="bg-gray-100 px-1 rounded">ArazzoRunner.load</code>. It is called with an event for every workflow, step, attempt, criterion, and selected action, and for every document load and request, as the run happens. Requests carry what was sent, credentials included, so pass each event through <code class="bg-gray-100 px-1 rounded">new Redactor().event(event)</code> before you log it. <code class="bg-gray-100 px-1 rounded">captureBodies: true</code> adds request and response bodies. For a logger, <code class="bg-gray-100 px-1 rounded">loggingObserver</code> from <code class="bg-gray-100 px-1 rounded">@usearazzo/runner/observability/logging</code> writes every event as a masked record with a level, through pino, winston, or the console. See <a href="{{ '/docs/runner/#observability' | relative_url }}" class="text-primary-light underline hover:no-underline">Observing a run</a> in the API reference.</p></dd>
+          <dd id="faq-answer-15" class="faq-answer mt-3"><p class="text-gray-700">Pass an <code class="bg-gray-100 px-1 rounded">observer</code> to <code class="bg-gray-100 px-1 rounded">ArazzoRunner.load</code>. It is called with an event for every workflow, step, attempt, criterion, and selected action, and for every document load and request, as the run happens. Requests carry what was sent, credentials included, so pass each event through <code class="bg-gray-100 px-1 rounded">new Redactor().event(event)</code> before you log it. <code class="bg-gray-100 px-1 rounded">captureBodies: true</code> adds request and response bodies. For a logger, <code class="bg-gray-100 px-1 rounded">loggingObserver</code> from <code class="bg-gray-100 px-1 rounded">@usearazzo/runner/observability/logging</code> writes every event as a masked record with a level, through pino, winston, or the console. See <a href="{{ '/docs/runner/observability/#observability' | relative_url }}" class="text-primary-light underline hover:no-underline">Observing a run</a> in the API reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -393,7 +440,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-3" class="faq-answer mt-3"><p class="text-gray-700">Yes, with credentials you supply. Arazzo says nothing about credentials, so they come from outside the workflow. Static ones go in <code class="bg-gray-100 px-1 rounded">executeOptions</code>, per API: an API key, a bearer token, basic auth, or an OAuth token for the security schemes its OpenAPI document declares. A <code class="bg-gray-100 px-1 rounded">requestInterceptor</code> covers credentials computed per request. The Runner runs no OAuth flow. Documents behind a token or a client certificate are configured separately with the <code class="bg-gray-100 px-1 rounded">reference</code> option, so credentials for an API never reach a host that only serves a document. The <a href="{{ '/docs/runner/' | relative_url }}#authentication" class="text-primary-light underline hover:no-underline">API reference</a> has the details.</p></dd>
+          <dd id="faq-answer-3" class="faq-answer mt-3"><p class="text-gray-700">Yes, with credentials you supply. Arazzo says nothing about credentials, so they come from outside the workflow. Static ones go in <code class="bg-gray-100 px-1 rounded">executeOptions</code>, per API: an API key, a bearer token, basic auth, or an OAuth token for the security schemes its OpenAPI document declares. A <code class="bg-gray-100 px-1 rounded">requestInterceptor</code> covers credentials computed per request. The Runner runs no OAuth flow. Documents behind a token or a client certificate are configured separately with the <code class="bg-gray-100 px-1 rounded">reference</code> option, so credentials for an API never reach a host that only serves a document. The <a href="{{ '/docs/runner/servers-and-authentication/' | relative_url }}#authentication" class="text-primary-light underline hover:no-underline">API reference</a> has the details.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -402,7 +449,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-7" class="faq-answer mt-3"><p class="text-gray-700">In <code class="bg-gray-100 px-1 rounded">executeOptions</code>, under the name your workflow document gives the API's source description. Its <code class="bg-gray-100 px-1 rounded">securities</code> name the security schemes of that API's OpenAPI document: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }</code>. Each entry reaches only the steps that call that API, so one workflow can use different credentials for different APIs. See <a href="{{ '/docs/runner/#authentication' | relative_url }}" class="text-primary-light underline hover:no-underline">Authentication</a> in the API reference.</p></dd>
+          <dd id="faq-answer-7" class="faq-answer mt-3"><p class="text-gray-700">In <code class="bg-gray-100 px-1 rounded">executeOptions</code>, under the name your workflow document gives the API's source description. Its <code class="bg-gray-100 px-1 rounded">securities</code> name the security schemes of that API's OpenAPI document: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }</code>. Each entry reaches only the steps that call that API, so one workflow can use different credentials for different APIs. See <a href="{{ '/docs/runner/servers-and-authentication/#authentication' | relative_url }}" class="text-primary-light underline hover:no-underline">Authentication</a> in the API reference.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -438,7 +485,7 @@ const runner = await ArazzoRunner.load(uri, {
               <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
             </button>
           </dt>
-          <dd id="faq-answer-4" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">OpenAPIOperationExecutor</code> accepts an <code class="bg-gray-100 px-1 rounded">httpClient</code>, a function from the built request to a WHATWG <code class="bg-gray-100 px-1 rounded">Response</code>. The default is global <code class="bg-gray-100 px-1 rounded">fetch</code> in one line. undici, a pooled client, or a canned response for tests drop in the same way.</p></dd>
+          <dd id="faq-answer-4" class="faq-answer mt-3"><p class="text-gray-700">Yes. Pass an <code class="bg-gray-100 px-1 rounded">httpClient</code> to <code class="bg-gray-100 px-1 rounded">ArazzoRunner.load</code> (or to <code class="bg-gray-100 px-1 rounded">OpenAPIOperationExecutor</code>): a function from the built request to a WHATWG <code class="bg-gray-100 px-1 rounded">Response</code>. The default is global <code class="bg-gray-100 px-1 rounded">fetch</code> in one line. undici, a pooled client, or a canned response for tests drop in the same way.</p></dd>
         </div>
         <div class="py-4">
           <dt>
@@ -470,7 +517,7 @@ const runner = await ArazzoRunner.load(uri, {
           "name": "Can I install the Runner today?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Run npm install @usearazzo/runner. It is published as an alpha, so the API may still change before the stable release. Today you call it from JavaScript or TypeScript; the API reference runs a workflow end to end."
+            "text": "Yes. Run npm install @usearazzo/runner. It is published as an alpha, so the API may still change before the stable release. Call it from JavaScript or TypeScript, or run a workflow with no code through the CLI's run-workflow command. The API reference runs a workflow end to end."
           }
         },
         {
@@ -478,7 +525,7 @@ const runner = await ArazzoRunner.load(uri, {
           "name": "Can I run a workflow from the command line?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Not yet. The UseArazzo CLI validates documents today. To run a workflow, ArazzoRunner runs a workflow from your own code in two calls: load, then execute."
+            "text": "Yes. The UseArazzo CLI runs one: npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{\"username\":\"theUser\",\"password\":\"12345\"}'. It reports every step and exits with 0 when the workflow completed or an end action ended it, 1 when it failed, and 2 when it could not run."
           }
         },
         {
@@ -486,7 +533,7 @@ const runner = await ArazzoRunner.load(uri, {
           "name": "How do I run a workflow against localhost or a staging server?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Pass server in executeOptions, under the name your workflow document gives the API's source description: { petstoreAPI: { server: 'http://localhost:8080/api/v3' } }. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. See Choosing the server in the API reference."
+            "text": "Pass server in executeOptions, under the name your workflow document gives the API's source description: { petstoreAPI: { server: 'http://localhost:8080/api/v3' } }. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. From the CLI, pass --server petstoreAPI=http://localhost:8080/api/v3. See Choosing the server in the API reference."
           }
         },
         {
@@ -566,7 +613,7 @@ const runner = await ArazzoRunner.load(uri, {
           "name": "Can I swap the HTTP transport?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. OpenAPIOperationExecutor accepts an httpClient, a function from the built request to a WHATWG Response. The default is global fetch in one line. undici, a pooled client, or a canned response for tests drop in the same way."
+            "text": "Yes. Pass an httpClient to ArazzoRunner.load (or to OpenAPIOperationExecutor): a function from the built request to a WHATWG Response. The default is global fetch in one line. undici, a pooled client, or a canned response for tests drop in the same way."
           }
         },
         {
