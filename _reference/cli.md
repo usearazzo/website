@@ -3,6 +3,7 @@ title: "Arazzo CLI Reference: @usearazzo/cli"
 description: "Validate and lint Arazzo documents from the terminal and CI. Every command, option, output format, exit code, and setting of @usearazzo/cli."
 lead: "Validate and lint Arazzo documents from your terminal or CI pipeline. Every command, option, output format, exit code, and configuration setting of @usearazzo/cli."
 date: 2026-10-10
+last_modified_at: 2026-12-05
 package:
   name: "@usearazzo/cli"
   npm: https://www.npmjs.com/package/@usearazzo/cli
