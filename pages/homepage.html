@@ -15,13 +15,13 @@ faq:
       Run `npx @usearazzo/cli validate workflow.arazzo.yaml`. It prints every problem with its location and exits with `1` on an error, so it works in CI as is. In code, `validateURI` from `@usearazzo/validator` returns the same problems as data. An `operationId` that is missing from the OpenAPI description is not reported.
   - question: "How do I run an Arazzo workflow?"
     answer: |
-      Install `@usearazzo/runner`, then call `ArazzoRunner.load(uri)` and `runner.execute(workflowId, { inputs })`. The result carries the final status, the outputs, and a trace of every step. The Runner is a library: the CLI has no run command. See the [Runner API reference](/docs/runner/).
+      Run `npx @usearazzo/cli run-workflow workflow.arazzo.yaml -w <workflowId> --inputs '<json>'`. It calls the APIs step by step, prints each step as it settles, and ends with a summary. In code, `ArazzoRunner.load(uri)` and `runner.execute(workflowId, { inputs })` from `@usearazzo/runner` return the same run as data: the final status, the outputs, and a trace of every step. See the [CLI](/cli/) and the [Runner API reference](/docs/runner/).
   - question: "How do I run an Arazzo workflow in CI?"
     answer: |
-      Write a short Node.js script and run it as a CI step. Load the document with `ArazzoRunner.load`, call `execute`, and set the exit code from the result: `process.exitCode = result.status === 'completed' ? 0 : 1`. The [getting started guide](/docs/guides/getting-started/#check-before-run) builds a complete script that validates first and then runs.
+      Make `npx @usearazzo/cli run-workflow` a step of the job. It exits with `0` when the workflow completed or an `end` action ended it, `1` when it failed, and `2` when it could not run, so a failed workflow fails the job. `--reporter json=result.json` also writes the result to a file you can keep as a build artifact.
   - question: "Can I install UseArazzo today?"
     answer: |
-      Yes. Five packages are on npm: `@usearazzo/cli`, `@usearazzo/validator`, `@usearazzo/runner`, `@usearazzo/parser`, and `@usearazzo/resolver`. They are for JavaScript and TypeScript and need Node.js 20.10 or newer.
+      Yes. Five packages are on npm: `@usearazzo/cli`, `@usearazzo/validator`, `@usearazzo/runner`, `@usearazzo/parser`, and `@usearazzo/resolver`. They are for JavaScript and TypeScript and need Node.js 22.15.0 or newer.
   - question: "Is UseArazzo production ready?"
     answer: |
       Yes. The packages are alphas because the API may still change before the stable release, not because of quality. Tests run on every pull request and every night, and each pull request also runs workflows end to end against a real API server. Pin an exact version.
@@ -30,7 +30,7 @@ faq:
       Arazzo 1.0.0, 1.0.1, and 1.1.0 workflow documents validate and run, in JSON and YAML. Source descriptions can be OpenAPI 2.0, 3.0.x, or 3.1.x documents, or other Arazzo documents. OpenAPI 3.2.x and AsyncAPI source descriptions are not supported. The [compatibility table](/#compatibility) has every row.
   - question: "How does UseArazzo authenticate against the APIs a workflow calls?"
     answer: |
-      With credentials you supply per API in `executeOptions`: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. API keys, bearer tokens, basic auth, and OAuth tokens are covered, and a `requestInterceptor` handles computed ones. The Runner runs no OAuth flow. See [Authentication](/docs/runner/#authentication) in the Runner API reference.
+      With credentials you supply per API in `executeOptions`: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. API keys, bearer tokens, basic auth, and OAuth tokens are covered, and a `requestInterceptor` handles computed ones. The Runner runs no OAuth flow. See [Authentication](/docs/runner/servers-and-authentication/#authentication) in the Runner API reference.
   - question: "Do my API keys or data leave my machine?"
     answer: |
       Only to the APIs your workflow calls. UseArazzo runs on your own machine, with no account and no hosted service in between. A credential is sent only to the API it belongs to, never to another API in the same workflow or to a host that only serves a document.
@@ -42,7 +42,7 @@ faq:
       Vladimír Gorej and Francesco Tumanischvili, former core contributors to the Swagger open-source tools and contributors to the Arazzo specification. The toolkit is built on SpecLynx, their own API tooling foundation. The [About page](/about/) has the track record.
   - question: "Can AI agents use UseArazzo?"
     answer: |
-      Yes. `npx @usearazzo/cli validate --json` prints problems as JSON and sets an exit code, so an agent can check and fix a workflow it wrote. The Runner executes a workflow exactly as written, so an agent chooses which workflow to run instead of improvising the calls. There is no MCP server today.
+      Yes. `npx @usearazzo/cli validate --json` prints problems as JSON and sets an exit code, so an agent can check and fix a workflow it wrote. `npx @usearazzo/cli run-workflow --json` prints the result of a run the same way, every step included. A workflow runs exactly as written, so an agent chooses which workflow to run instead of improvising the calls. There is no MCP server today.
   - question: "How is UseArazzo different from other Arazzo tools?"
     answer: |
       UseArazzo is built from small parts that also work alone. The Runner runs a whole workflow, a single step, or a single OpenAPI operation, and its HTTP stack can be replaced. Problems and step traces come back as data. It follows the Arazzo specification as closely as it can, with no private extensions. The [Arazzo Ecosystem](/ecosystem/#tools) page lists the other tools.
@@ -52,12 +52,13 @@ faq:
 <!-- Hero Section -->
 <section class="hero-section py-16 md:py-24">
   <div class="container mx-auto px-4 max-w-6xl">
-    <!-- The headline spans the full width so each sentence stays on one line from md up -->
-    <p class="text-primary-light text-xs font-bold uppercase tracking-wider mb-4">Open source &middot; Apache 2.0</p>
-    <h1 class="hero-title hero-title-wide mb-10"><span class="block">OpenAPI Describes Each Call.</span> <span class="block">Arazzo Describes the API Workflow.</span></h1>
+    <!-- The headline sits in the text column, so the Fork mark centres on the whole block; the
+         mark shows from xl up, where the column is wide enough for each sentence on one line -->
     <div class="flex flex-col lg:flex-row gap-12 lg:items-center">
       <!-- Left: Text Content -->
       <div class="flex-1 min-w-0">
+        <p class="text-primary-light text-xs font-bold uppercase tracking-wider mb-4">Open source &middot; Apache 2.0</p>
+        <h1 class="hero-title hero-title-wide mb-10"><span class="block">OpenAPI Describes Each Call.</span> <span class="block">Arazzo Describes the API Workflow.</span></h1>
         <p class="hero-subtitle mb-6">You've probably scripted your API workflow by hand, and it breaks quietly when the API changes. Write it as an <a href="https://spec.openapis.org/arazzo/latest.html" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Arazzo</a> document instead. UseArazzo validates it, runs it against live APIs, and shows you exactly what happened at each step.</p>
         <!-- Credibility -->
         <div class="border-t border-gray-200 pt-5 mb-8">
@@ -74,40 +75,66 @@ faq:
           </a>
         </div>
       </div>
-      <!-- Right: Hero Terminal Demos -->
-      <div class="w-full lg:w-1/2 flex-shrink-0 min-w-0">
-        <div class="terminal terminal-hero" data-terminal-tabs>
-          <div class="terminal-titlebar">
-            <span class="terminal-dot terminal-dot-red"></span>
-            <span class="terminal-dot terminal-dot-yellow"></span>
-            <span class="terminal-dot terminal-dot-green"></span>
-            <div class="terminal-tabs" role="tablist" aria-label="UseArazzo demos">
-              <button type="button" role="tab" id="hero-tab-run" aria-controls="hero-panel-run" aria-selected="true" class="terminal-tab">run</button>
-              <button type="button" role="tab" id="hero-tab-validate" aria-controls="hero-panel-validate" aria-selected="false" tabindex="-1" class="terminal-tab">validate</button>
-            </div>
+      <!-- Right: the Fork mark. The demo terminal sits under the row at full width, so a run-workflow
+           step line fits on one line -->
+      <div class="hidden xl:flex xl:w-1/4 justify-center flex-shrink-0">
+        <img src="{{ '/assets/images/logos/usearazzo-logo.svg' | relative_url }}" alt="The UseArazzo Fork mark: one step splits, two run, they rejoin" class="w-56 h-56">
+      </div>
+    </div>
+    <!-- Hero terminal demos, full width -->
+    <div class="mt-12 min-w-0">
+      <div class="terminal terminal-hero" data-terminal-tabs>
+        <div class="terminal-titlebar">
+          <span class="terminal-dot terminal-dot-red"></span>
+          <span class="terminal-dot terminal-dot-yellow"></span>
+          <span class="terminal-dot terminal-dot-green"></span>
+          <div class="terminal-tabs" role="tablist" aria-label="UseArazzo demos">
+            <button type="button" role="tab" id="hero-tab-run" aria-controls="hero-panel-run" aria-selected="true" class="terminal-tab">run</button>
+            <button type="button" role="tab" id="hero-tab-validate" aria-controls="hero-panel-validate" aria-selected="false" tabindex="-1" class="terminal-tab">validate</button>
           </div>
-<!-- Run panel: a real Node REPL session, tidied (the banner and the `undefined` the REPL prints
-     after each const are left out; owner found them noise), captured 2026-11-13 against the public
-     Petstore with the npm copy of @usearazzo/runner and the getting started guide's fixed
-     find-a-pet.arazzo.yaml. Re-run it before changing a character. Validate panel: verbatim from
-     the getting started guide (captured 2026-11-12), the sample with its two mistakes. JS types each command and reveals its output; without JS (or with reduced motion)
-     the runs render stacked. -->
-<pre class="terminal-body terminal-panel" role="tabpanel" id="hero-panel-run" aria-labelledby="hero-tab-run" tabindex="0" data-terminal-typewriter data-terminal-idle="&gt;"><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> node</span>
-<span class="t-dollar">&gt;</span> <span class="t-msg">const { ArazzoRunner } = await import(<span class="t-str">'@usearazzo/runner'</span>)</span>
-<span class="t-dollar">&gt;</span> <span class="t-msg">const runner = await ArazzoRunner.load(<span class="t-str">'find-a-pet.arazzo.yaml'</span>)</span>
-<span class="t-dollar">&gt;</span> <span class="t-msg">const inputs = { status: <span class="t-str">'available'</span> }</span>
-<span class="t-dollar">&gt;</span> <span class="t-msg">const result = await runner.execute(<span class="t-str">'findAPet'</span>, { inputs })</span>
-<span class="t-dollar">&gt;</span> <span class="t-msg">result.steps.map((step) =&gt; [step.stepId, step.successful])</span>
-<span class="t-ok">[ [ 'findPets', true ], [ 'getPet', true ] ]</span>
-<span class="t-dollar">&gt;</span> <span class="t-msg">result.outputs</span>
-<span class="t-ok">{ petId: 11, name: 'doggie' }</span></span></pre>
-<pre class="terminal-body terminal-panel" role="tabpanel" id="hero-panel-validate" aria-labelledby="hero-tab-validate" tabindex="0" hidden data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli validate <span class="t-arg">find-a-pet.arazzo.yaml</span></span>
-<span class="t-file">find-a-pet.arazzo.yaml</span>
-  <span class="t-loc">39:17-39:22</span>  <span class="t-error">error</span>  <span class="t-code">9060201</span>  <span class="t-msg">in must be one of: 'path', 'query', 'header', 'cookie'</span>
-  <span class="t-loc">44:11-44:36</span>  <span class="t-error">error</span>  <span class="t-code">9050804</span>  <span class="t-msg">Step output values must be valid Arazzo Runtime Expressions.</span>
-
-<span class="t-fail">&#10006; 2 problems (2 errors)</span></span></pre>
         </div>
+<!-- Run panel: verbatim from @usearazzo/cli 1.0.1-alpha.42 run-workflow against the public Petstore,
+     captured 2026-12-05 (the command is the CLI README's). Validate panel: verbatim from the same CLI on
+     the broken Petstore order workflow. Re-run both before changing a character. JS types each command
+     and reveals its output; without JS (or with reduced motion) the runs render stacked. -->
+<pre class="terminal-body terminal-panel" role="tabpanel" id="hero-panel-run" aria-labelledby="hero-tab-run" tabindex="0" data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli run-workflow <span class="t-arg">https://usearazzo.com/petstore-order.arazzo.yaml</span> \
+    -w authenticateAndOrderPet \
+    --inputs <span class="t-str">'{"username":"theUser","password":"12345"}'</span></span>
+Running workflow <span class="t-file">authenticateAndOrderPet</span>
+<span class="t-loc">from</span> <span class="t-ok-plain">https://usearazzo.com/petstore-order.arazzo.yaml</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">loginUser</span>  <span class="t-ok-plain">GET /user/login</span>  <span class="t-loc">(1209 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">findAvailablePets</span>  <span class="t-ok-plain">GET /pet/findByStatus</span>  <span class="t-loc">(909 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+  <span class="t-loc">&#9474;                  </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$response.body#/0/id != null</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">placeOrder</span>  <span class="t-ok-plain">POST /store/order</span>  <span class="t-loc">(152 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+  <span class="t-loc">&#9474;                  </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$response.body#/id != null</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">retrieveOrderedPetDetails</span>  <span class="t-ok-plain">GET /pet/{petId}</span>  <span class="t-loc">(197 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+
+<span class="t-ok">&#10004;</span> Step <span class="t-file">verifyOrderConfirmation</span>  <span class="t-ok-plain">GET /store/order/{orderId}</span>  <span class="t-loc">(205 ms)</span>
+  <span class="t-loc">&#9474; success criteria </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$statusCode == 200</span>
+  <span class="t-loc">&#9474;                  </span> <span class="t-ok">&#10004;</span> <span class="t-ok-plain">$response.body#/status == 'placed'</span>
+
+<span class="t-file">Summary</span>
+  <span class="t-loc">Workflow  </span><span class="t-file">authenticateAndOrderPet</span> <span class="t-ok">completed</span>
+  <span class="t-loc">Server    </span><span class="t-ok-plain">https://petstore3.swagger.io</span>
+  <span class="t-loc">Steps     </span><span class="t-ok-plain">5 passed</span>, 5 total
+  <span class="t-loc">Criteria  </span><span class="t-ok-plain">8 passed</span>, 8 total
+  <span class="t-loc">Time      </span>2693 ms
+  <span class="t-loc">Outputs   </span><span class="t-ok-plain">petName</span>, <span class="t-ok-plain">petCategory</span>, <span class="t-ok-plain">petId</span>, <span class="t-ok-plain">orderId</span>, <span class="t-ok-plain">orderStatus</span>, <span class="t-ok-plain">orderQuantity</span>
+  <span class="t-loc">          not set:</span> <span class="t-ok-plain">orderShipDate</span></span></pre>
+<pre class="terminal-body terminal-panel" role="tabpanel" id="hero-panel-validate" aria-labelledby="hero-tab-validate" tabindex="0" hidden data-terminal-typewriter><span class="terminal-run"><span class="terminal-prompt"><span class="t-dollar">$</span> npx @usearazzo/cli validate <span class="t-arg">https://usearazzo.com/petstore-order-broken.arazzo.yaml</span></span>
+<span class="t-file">https://usearazzo.com/petstore-order-broken.arazzo.yaml</span>
+  <span class="t-loc">126:17-126:29</span>  <span class="t-warn">warning</span>  <span class="t-code">9050102</span>  <span class="t-msg">stepId SHOULD match the pattern [A-Za-z0-9_\-]+</span>
+  <span class="t-loc">132:20-132:52</span>  <span class="t-error">error</span>    <span class="t-code">9060301</span>  <span class="t-msg">Parameter value starting with "$" must be a valid Arazzo Runtime Expression.</span>
+
+<span class="t-fail">&#10006; 2 problems (1 error, 1 warning)</span></span></pre>
       </div>
     </div>
   </div>
@@ -161,28 +188,28 @@ faq:
       <circle cx="420" cy="90" r="120" fill="#E3EFCF" opacity=".6" filter="url(#pl-glow)"/>
       <circle cx="1020" cy="90" r="110" fill="#E3EFCF" opacity=".45" filter="url(#pl-glow)"/>
       <g transform="translate(0,10)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.0.1</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> findAPet</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> findPets</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> getPet</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.0.1</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> authentic…</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> loginUser</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> findAvail…</text>
         <text class="pl-num" x="0" y="172">01</text>
         <text class="pl-lbl" x="28" y="172">Describe</text>
         <text class="pl-cap" x="0" y="194">an Arazzo document in your repository</text>
       </g>
       <path class="pl-edge" d="M214 80 H304" marker-end="url(#pl-arrow)"/>
       <g transform="translate(320,10)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="30"><tspan class="pl-key">- name:</tspan> petId</text><rect class="pl-badline" x="8" y="36" width="184" height="18" rx="3"/><text class="pl-code pl-bad" x="27.24" y="49">in: paths</text><text class="pl-code" x="27.24" y="68"><tspan class="pl-key">value:</tspan> $steps.findPets…</text><rect class="pl-badpill" x="14" y="92" width="172" height="28" rx="14"/><text class="pl-code pl-bad" x="100" y="110" text-anchor="middle">&#10006; error at 39:17</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="30"><tspan class="pl-key">- name:</tspan> orderId</text><rect class="pl-badline" x="8" y="55" width="184" height="18" rx="3"/><text class="pl-code" x="27.24" y="49"><tspan class="pl-key">in:</tspan> path</text><text class="pl-code pl-bad" x="27.24" y="68">value: …placeOrder.output</text><rect class="pl-badpill" x="14" y="92" width="172" height="28" rx="14"/><text class="pl-code pl-bad" x="100" y="110" text-anchor="middle">&#10006; error at 132:20</text>
         <text class="pl-num" x="0" y="172">02</text>
         <text class="pl-lbl" x="28" y="172">Validate</text>
         <text class="pl-cap" x="0" y="194">every violation, with its location</text>
       </g>
       <path class="pl-edge" d="M534 80 H624" marker-end="url(#pl-arrow)"/>
       <g transform="translate(640,10)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><path class="pl-edge" d="M104 40 C124 40 122 70 138 70" marker-end="url(#pl-arrow)"/><path class="pl-edge" d="M104 100 C124 100 122 70 138 70"/><path class="pl-rail" d="M24 53 V87"/><rect class="pl-step" x="14" y="27" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="44" text-anchor="middle">findPets</text><rect class="pl-step" x="14" y="87" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="104" text-anchor="middle">getPet</text><rect class="pl-api" x="142" y="44" width="46" height="52" rx="8"/><text class="pl-code pl-strong" x="165" y="74" text-anchor="middle">API</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><path class="pl-edge" d="M104 40 C124 40 122 70 138 70" marker-end="url(#pl-arrow)"/><path class="pl-edge" d="M104 100 C124 100 122 70 138 70"/><path class="pl-rail" d="M24 53 V87"/><rect class="pl-step" x="14" y="27" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="44" text-anchor="middle">loginUser</text><rect class="pl-step" x="14" y="87" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="104" text-anchor="middle">findAvail…</text><rect class="pl-api" x="142" y="44" width="46" height="52" rx="8"/><text class="pl-code pl-strong" x="165" y="74" text-anchor="middle">API</text>
         <text class="pl-num" x="0" y="172">03</text>
         <text class="pl-lbl" x="28" y="172">Run</text>
         <text class="pl-cap" x="0" y="194">each step, against live APIs</text>
       </g>
       <path class="pl-edge" d="M854 80 H944" marker-end="url(#pl-arrow)"/>
       <g transform="translate(960,10)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><circle class="pl-tick" cx="24" cy="30" r="8"/><path class="pl-tickmark" d="M20 30 l3 3 l5 -6"/><text class="pl-code" x="40" y="34">findPets</text><circle class="pl-tick" cx="24" cy="56" r="8"/><path class="pl-tickmark" d="M20 56 l3 3 l5 -6"/><text class="pl-code" x="40" y="60">getPet</text><path class="pl-rule" d="M14 78 H186"/><text class="pl-code pl-good" x="14" y="100">completed</text><text class="pl-code" x="14" y="120">petId: 11, name: 'doggie'</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><circle class="pl-tick" cx="24" cy="30" r="8"/><path class="pl-tickmark" d="M20 30 l3 3 l5 -6"/><text class="pl-code" x="40" y="34">loginUser</text><circle class="pl-tick" cx="24" cy="56" r="8"/><path class="pl-tickmark" d="M20 56 l3 3 l5 -6"/><text class="pl-code" x="40" y="60">findAvailablePets</text><path class="pl-rule" d="M14 78 H186"/><text class="pl-code pl-good" x="14" y="100">completed</text><text class="pl-code" x="14" y="120">orderStatus: 'placed'</text>
         <text class="pl-num" x="0" y="172">04</text>
         <text class="pl-lbl" x="28" y="172">Read the trace</text>
         <text class="pl-cap" x="0" y="194">steps, outputs, final status</text>
@@ -194,28 +221,28 @@ faq:
       <title id="pl-title-narrow">The UseArazzo pipeline: an Arazzo document is described once, validated with every violation located, run step by step against live APIs, and read back as a trace of each step with the outputs and final status.</title>
       <defs><marker id="pl-arrow-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6BA543"/></marker></defs>
       <g transform="translate(2,6)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.0.1</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> findAPet</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> findPets</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> getPet</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.0.1</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> authentic…</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> loginUser</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> findAvail…</text>
         <text class="pl-num" x="0" y="172">01</text>
         <text class="pl-lbl" x="28" y="172">Describe</text>
         <text class="pl-cap" x="0" y="194">an Arazzo document in your repository</text>
       </g>
       <path class="pl-edge" d="M102 214 V246" marker-end="url(#pl-arrow-n)"/>
       <g transform="translate(2,258)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="30"><tspan class="pl-key">- name:</tspan> petId</text><rect class="pl-badline" x="8" y="36" width="184" height="18" rx="3"/><text class="pl-code pl-bad" x="27.24" y="49">in: paths</text><text class="pl-code" x="27.24" y="68"><tspan class="pl-key">value:</tspan> $steps.findPets…</text><rect class="pl-badpill" x="14" y="92" width="172" height="28" rx="14"/><text class="pl-code pl-bad" x="100" y="110" text-anchor="middle">&#10006; error at 39:17</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="30"><tspan class="pl-key">- name:</tspan> orderId</text><rect class="pl-badline" x="8" y="55" width="184" height="18" rx="3"/><text class="pl-code" x="27.24" y="49"><tspan class="pl-key">in:</tspan> path</text><text class="pl-code pl-bad" x="27.24" y="68">value: …placeOrder.output</text><rect class="pl-badpill" x="14" y="92" width="172" height="28" rx="14"/><text class="pl-code pl-bad" x="100" y="110" text-anchor="middle">&#10006; error at 132:20</text>
         <text class="pl-num" x="0" y="172">02</text>
         <text class="pl-lbl" x="28" y="172">Validate</text>
         <text class="pl-cap" x="0" y="194">every violation, with its location</text>
       </g>
       <path class="pl-edge" d="M102 466 V498" marker-end="url(#pl-arrow-n)"/>
       <g transform="translate(2,510)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><path class="pl-edge" d="M104 40 C124 40 122 70 138 70" marker-end="url(#pl-arrow-n)"/><path class="pl-edge" d="M104 100 C124 100 122 70 138 70"/><path class="pl-rail" d="M24 53 V87"/><rect class="pl-step" x="14" y="27" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="44" text-anchor="middle">findPets</text><rect class="pl-step" x="14" y="87" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="104" text-anchor="middle">getPet</text><rect class="pl-api" x="142" y="44" width="46" height="52" rx="8"/><text class="pl-code pl-strong" x="165" y="74" text-anchor="middle">API</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><path class="pl-edge" d="M104 40 C124 40 122 70 138 70" marker-end="url(#pl-arrow-n)"/><path class="pl-edge" d="M104 100 C124 100 122 70 138 70"/><path class="pl-rail" d="M24 53 V87"/><rect class="pl-step" x="14" y="27" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="44" text-anchor="middle">loginUser</text><rect class="pl-step" x="14" y="87" width="90" height="26" rx="13"/><text class="pl-code" x="59" y="104" text-anchor="middle">findAvail…</text><rect class="pl-api" x="142" y="44" width="46" height="52" rx="8"/><text class="pl-code pl-strong" x="165" y="74" text-anchor="middle">API</text>
         <text class="pl-num" x="0" y="172">03</text>
         <text class="pl-lbl" x="28" y="172">Run</text>
         <text class="pl-cap" x="0" y="194">each step, against live APIs</text>
       </g>
       <path class="pl-edge" d="M102 718 V750" marker-end="url(#pl-arrow-n)"/>
       <g transform="translate(2,762)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><circle class="pl-tick" cx="24" cy="30" r="8"/><path class="pl-tickmark" d="M20 30 l3 3 l5 -6"/><text class="pl-code" x="40" y="34">findPets</text><circle class="pl-tick" cx="24" cy="56" r="8"/><path class="pl-tickmark" d="M20 56 l3 3 l5 -6"/><text class="pl-code" x="40" y="60">getPet</text><path class="pl-rule" d="M14 78 H186"/><text class="pl-code pl-good" x="14" y="100">completed</text><text class="pl-code" x="14" y="120">petId: 11, name: 'doggie'</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><circle class="pl-tick" cx="24" cy="30" r="8"/><path class="pl-tickmark" d="M20 30 l3 3 l5 -6"/><text class="pl-code" x="40" y="34">loginUser</text><circle class="pl-tick" cx="24" cy="56" r="8"/><path class="pl-tickmark" d="M20 56 l3 3 l5 -6"/><text class="pl-code" x="40" y="60">findAvailablePets</text><path class="pl-rule" d="M14 78 H186"/><text class="pl-code pl-good" x="14" y="100">completed</text><text class="pl-code" x="14" y="120">orderStatus: 'placed'</text>
         <text class="pl-num" x="0" y="172">04</text>
         <text class="pl-lbl" x="28" y="172">Read the trace</text>
         <text class="pl-cap" x="0" y="194">steps, outputs, final status</text>
@@ -242,7 +269,7 @@ faq:
       </div>
       <div class="bg-gray-50 rounded-lg p-8 border-t-4 border-primary-dark">
         <h3 class="text-lg font-bold text-primary-dark mb-3">Portable artifacts</h3>
-        <p class="text-gray-600">Plain Arazzo documents in your repository, driven from your own code, your CI pipeline, or an agent. If you stop using the toolkit, your API workflows keep working.</p>
+        <p class="text-gray-600">Plain Arazzo documents in your repository, driven from the command line, your own code, your CI pipeline, or an agent. If you stop using the toolkit, your API workflows keep working.</p>
       </div>
     </div>
   </div>
@@ -258,7 +285,7 @@ faq:
     <div class="rounded-lg border border-gray-200 divide-y divide-gray-200 overflow-hidden shadow-sm">
       <a href="{{ '/cli/' | relative_url }}" class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white hover:bg-gray-50 transition-colors group">
         <span class="w-32 flex-shrink-0 font-bold text-primary-dark group-hover:text-primary-light transition-colors">CLI</span>
-        <span class="text-gray-600 flex-1">Validate Arazzo documents from the terminal and CI.</span>
+        <span class="text-gray-600 flex-1">Validate and run Arazzo workflows from the terminal and CI.</span>
         <span class="text-sm text-gray-500 flex-shrink-0">Command line</span>
         <svg class="w-4 h-4 text-gray-400 group-hover:text-primary-light flex-shrink-0 self-center transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </a>
@@ -472,8 +499,8 @@ faq:
   "step": [
     { "@type": "HowToStep", "position": 1, "name": "Describe", "text": "Write the workflow as an Arazzo document and keep it in your repository.", "url": {{ '/#what-it-does' | absolute_url | jsonify }} },
     { "@type": "HowToStep", "position": 2, "name": "Validate", "text": "Run npx @usearazzo/cli validate on the document. Every violation is reported with its location.", "url": {{ '/cli/' | absolute_url | jsonify }} },
-    { "@type": "HowToStep", "position": 3, "name": "Run", "text": "Load the document with ArazzoRunner from @usearazzo/runner and execute the workflow. Each step runs against live APIs.", "url": {{ '/runner/' | absolute_url | jsonify }} },
-    { "@type": "HowToStep", "position": 4, "name": "Read the trace", "text": "Read the result: each step in run order, the workflow outputs, and the final status.", "url": {{ '/docs/runner/#result' | absolute_url | jsonify }} }
+    { "@type": "HowToStep", "position": 3, "name": "Run", "text": "Run npx @usearazzo/cli run-workflow on the document, or call ArazzoRunner from @usearazzo/runner in code. Each step runs against live APIs.", "url": {{ '/runner/' | absolute_url | jsonify }} },
+    { "@type": "HowToStep", "position": 4, "name": "Read the trace", "text": "Read the result: each step in run order, the workflow outputs, and the final status.", "url": {{ '/docs/runner/workflows/#result' | absolute_url | jsonify }} }
   ]
 }
 </script>

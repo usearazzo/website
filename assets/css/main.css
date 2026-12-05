@@ -416,6 +416,7 @@ h4:hover .heading-anchor {
 .t-msg { color: #E5E7EB; }
 .t-fail { color: #F87171; font-weight: 700; }
 .t-ok { color: #A3D977; font-weight: 700; }
+.t-ok-plain { color: #A3D977; }
 .t-dollar { color: #AEB6C2; }
 .t-arg { color: #E5E7EB; }
 .t-warn { color: #FBBF24; }
@@ -484,11 +485,11 @@ h4:hover .heading-anchor {
     overflow-y: auto;
 }
 
-/* The homepage hero shows a whole script and its output, so its panels are taller */
-.terminal-hero .terminal-panel.is-animating { height: 16rem; }
+/* The homepage hero shows a whole CLI run across the full width, so its panels are taller */
+.terminal-hero .terminal-panel.is-animating { height: 26rem; }
 @media (max-width: 767px) {
     /* long lines wrap on a phone, so the same script needs more rows */
-    .terminal-hero .terminal-panel.is-animating { height: 24rem; }
+    .terminal-hero .terminal-panel.is-animating { height: 30rem; }
 }
 .t-str { color: #A3D977; }
 
@@ -1170,4 +1171,15 @@ h4:hover .heading-anchor {
 @media (min-width: 768px) {
     .home-faq-toggle { padding: 1.5rem 1.75rem; font-size: 1.125rem; }
     .home-faq-answer { padding: 0 1.75rem 1.75rem; }
+}
+
+/* A label that groups the entries of a reference sidebar, such as the CLI's commands (toc items
+   with `group`); an entry with `code: true` shows its title in monospace, as a command is typed */
+.page-sidebar-group {
+    padding-top: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #6B7280;
 }

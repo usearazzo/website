@@ -277,7 +277,10 @@ document.querySelectorAll('[data-terminal-typewriter]').forEach(function (panel)
     var run = runs[index];
     var promptEl = run.querySelector('.terminal-prompt');
     var command = promptEl.textContent;
-    var lines = run.innerHTML.split('\n').slice(1); // everything after the prompt line
+    // Everything after the prompt, which may span several lines (a command continued with \)
+    var html = run.innerHTML;
+    var promptHTML = promptEl.outerHTML;
+    var lines = html.slice(html.indexOf(promptHTML) + promptHTML.length).split('\n').slice(1);
 
     live.innerHTML = '';
     panel.scrollTop = 0;
