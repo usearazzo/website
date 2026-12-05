@@ -33,7 +33,13 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
   sections. No CLI run output anywhere until the command ships. Reference at `/docs/runner/`; its outputs were
   captured on 2026-10-25 against the `swaggerapi/petstore3:1.0.28` container (the image the toolkit's
   e2e test pins), because the public petstore3.swagger.io answers every `placeOrder` with a 500.
-  Sample: `assets/reference/runner/petstore-order.arazzo.yaml` (the toolkit fixture, source URL made
+  Sample: `https://usearazzo.com/petstore-order.arazzo.yaml` (moved to the site root 2026-12-05 so
+  examples carry a short URL; its source is `_includes/samples/petstore-order.arazzo.yaml`, rendered by
+  the stub `petstore-order.arazzo.yaml` and by a second stub at the old
+  `assets/reference/runner/petstore-order.arazzo.yaml`, kept because the toolkit READMEs on GitHub and
+  npm link there; edit only the `_includes` copy, and keep the stubs free of a trailing newline or the
+  output stops being byte-identical. Since 2026-12-05 it also runs against the public
+  petstore3.swagger.io, which answers `placeOrder` with 200 again; the toolkit fixture, source URL made
   absolute, the `sessionToken` workflow output dropped: the Petstore labels a plain-text login body
   `application/json`, so `$response.body` is undefined). Findings from that run: the Runner does not
   apply `default`s from a workflow's `inputs` schema; a missing entry file threw ApiDOM's

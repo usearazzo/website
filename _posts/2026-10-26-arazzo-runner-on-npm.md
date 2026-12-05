@@ -66,7 +66,7 @@ Now load the workflow and run it:
 import { ArazzoRunner } from '@usearazzo/runner';
 
 const runner = await ArazzoRunner.load(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
 );
 
 const result = await runner.execute('authenticateAndOrderPet', {

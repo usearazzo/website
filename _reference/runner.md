@@ -118,7 +118,7 @@ The package ships ESM and CommonJS builds with TypeScript declarations, and requ
 
 ## Run a workflow {#quick-start}
 
-Let's run a real workflow end to end. [`petstore-order.arazzo.yaml`](/assets/reference/runner/petstore-order.arazzo.yaml) logs a user in, finds an available pet, orders it, and checks the order. Its source description is the Swagger Petstore's OpenAPI document.
+Let's run a real workflow end to end. [`petstore-order.arazzo.yaml`](/petstore-order.arazzo.yaml) logs a user in, finds an available pet, orders it, and checks the order. Its source description is the Swagger Petstore's OpenAPI document.
 
 The public Petstore at `petstore3.swagger.io` answers every order with a 500, so run your own copy. It is the same image the toolkit's CI runs this workflow against:
 
@@ -132,7 +132,7 @@ Save this script as `run.mjs` and run it with `node run.mjs`. It loads the workf
 import { ArazzoRunner } from '@usearazzo/runner';
 
 const runner = await ArazzoRunner.load(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
 );
 
 const result = await runner.execute('authenticateAndOrderPet', {
@@ -213,7 +213,7 @@ The way to run a workflow. `load` reads the Arazzo document at `uri` (a path or 
 import { ArazzoRunner } from '@usearazzo/runner';
 
 const runner = await ArazzoRunner.load(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
 );
 const result = await runner.execute('authenticateAndOrderPet', { inputs });
 ```
@@ -248,7 +248,7 @@ const runner = await ArazzoRunner.load(uri, {
 To see what a document offers before running it, call `listWorkflows()` on `runner.document`. It returns a `WorkflowDescriptor` for every workflow `execute` accepts, in document order:
 
 ```js
-const runner = await ArazzoRunner.load('https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml');
+const runner = await ArazzoRunner.load('https://usearazzo.com/petstore-order.arazzo.yaml');
 
 runner.document.listWorkflows();
 // [
@@ -273,7 +273,7 @@ A registry backs one entry document. Loading the same document into a registry a
 
 ```js
 const registry = new DocumentRegistry();
-await ArazzoRunner.load('https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml', { registry });
+await ArazzoRunner.load('https://usearazzo.com/petstore-order.arazzo.yaml', { registry });
 await ArazzoRunner.load('https://usearazzo.com/assets/guides/arazzo-document-resolving/adopt-a-pet.arazzo.yaml', { registry });
 // InvalidEntryDocumentError: Document at "https://usearazzo.com/assets/guides/arazzo-document-resolving/adopt-a-pet.arazzo.yaml"
 // is not the entry document of the given registry
@@ -284,7 +284,7 @@ To bind a runner to a document you already loaded, use the constructor. It takes
 ```js
 const registry = new DocumentRegistry();
 const document = await registry.acquireEntryDocument(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
 );
 const runner = new ArazzoRunner({ document, registry });
 ```
@@ -539,7 +539,7 @@ const registry = new DocumentRegistry();
 
 // the entry Arazzo document: a path, a file: URL, or an http(s) URL
 const document = await registry.acquireEntryDocument(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
 );
 
 // a source description, by name, as an absolute URI
@@ -1099,15 +1099,15 @@ Pass an `observer` and the runner tells you what it is doing while it does it: e
 
 ```js
 const runner = await ArazzoRunner.load(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
   { observer: (event) => console.log(event.type, event.stepId ?? event.uri ?? event.workflowId ?? '') },
 );
 await runner.execute('authenticateAndOrderPet', { inputs, executeOptions });
 ```
 
 ```text
-document:load:start https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml
-document:load:settled https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml
+document:load:start https://usearazzo.com/petstore-order.arazzo.yaml
+document:load:settled https://usearazzo.com/petstore-order.arazzo.yaml
 workflow:start authenticateAndOrderPet
 workflow:normalize:start authenticateAndOrderPet
 workflow:normalize:settled authenticateAndOrderPet
@@ -1185,7 +1185,7 @@ Here is the first `step:start` of the run above:
   path: [ 'authenticateAndOrderPet' ],
   stepId: 'loginUser',
   location: {
-    uri: 'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+    uri: 'https://usearazzo.com/petstore-order.arazzo.yaml',
     jsonPointer: '/workflows/0/steps/0'
   },
   timestamp: 730.77662
@@ -1209,7 +1209,7 @@ Every workflow and step that started settles, a run that throws included (an aut
     operationId: 'loginUser',
     sourceDescription: {
       name: 'petstoreAPI',
-      documentURI: 'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml'
+      documentURI: 'https://usearazzo.com/petstore-order.arazzo.yaml'
     }
   },
   step: { workflowId: 'authenticateAndOrderPet', stepId: 'loginUser' },
@@ -1327,7 +1327,7 @@ const runner = await ArazzoRunner.load(uri, { sourceMap: true, observer });
 ```js
 // location of the first step:start
 {
-  uri: 'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  uri: 'https://usearazzo.com/petstore-order.arazzo.yaml',
   jsonPointer: '/workflows/0/steps/0',
   range: { start: { line: 52, character: 8 }, end: { line: 67, character: 50 } }
 }
@@ -1372,8 +1372,8 @@ const runner = await ArazzoRunner.load(uri, {
 `logger.log(level, message, fields)` binds winston, and `console[level](message, fields)` the console. Logging `level` and `message` of the run above:
 
 ```text
-debug loading document https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml
-debug loaded document https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml
+debug loading document https://usearazzo.com/petstore-order.arazzo.yaml
+debug loaded document https://usearazzo.com/petstore-order.arazzo.yaml
 info  workflow authenticateAndOrderPet started
 debug workflow authenticateAndOrderPet normalizing
 debug workflow authenticateAndOrderPet normalized
@@ -1476,7 +1476,7 @@ The span of `loginUser`:
     'arazzo.run.id': 'run-csc9EsXijh9j',
     'arazzo.workflow.id': 'authenticateAndOrderPet',
     'arazzo.step.id': 'loginUser',
-    'arazzo.document.uri': 'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+    'arazzo.document.uri': 'https://usearazzo.com/petstore-order.arazzo.yaml',
     'arazzo.document.json_pointer': '/workflows/0/steps/0',
     'arazzo.step.attempts': 1,
     'arazzo.step.successful': true
@@ -1580,7 +1580,7 @@ import {
 
 const registry = new DocumentRegistry();
 const document = await registry.acquireEntryDocument(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
 );
 
 const workflow = new ArazzoWorkflowExtractor().extract(document, 'authenticateAndOrderPet');
@@ -1819,7 +1819,7 @@ An interceptor gets a second argument that says what the request is for. Use it 
 
 ```js
 const runner = await ArazzoRunner.load(
-  'https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml',
+  'https://usearazzo.com/petstore-order.arazzo.yaml',
   {
     requestInterceptor: (request, ctx) => {
       if (ctx.step?.stepId === 'placeOrder') {
@@ -1840,7 +1840,7 @@ For the `loginUser` step of the [sample workflow](#quick-start), `ctx` is:
     "operationId": "loginUser",
     "sourceDescription": {
       "name": "petstoreAPI",
-      "documentURI": "https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml"
+      "documentURI": "https://usearazzo.com/petstore-order.arazzo.yaml"
     }
   },
   "step": { "workflowId": "authenticateAndOrderPet", "stepId": "loginUser" }
@@ -1938,7 +1938,7 @@ try {
 } catch (error) {
   if (error instanceof ExecutionError) {
     error.reason === ExecutionError.WorkflowNotFound; // true
-    error.message; // 'workflow "nope" not found in Arazzo document at "https://usearazzo.com/assets/reference/runner/petstore-order.arazzo.yaml"'
+    error.message; // 'workflow "nope" not found in Arazzo document at "https://usearazzo.com/petstore-order.arazzo.yaml"'
   }
   if (error instanceof ClientError) {
     error.cause; // what the HTTP client threw
