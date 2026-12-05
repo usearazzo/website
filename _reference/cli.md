@@ -148,33 +148,41 @@ JSON Schema validation is off by default because the rules already report most o
 The default format prints the document's name, one row per problem, and a summary. Problems are sorted by line, then column, then severity.
 
 ```text
-onboarding.arazzo.yaml
-  16:9-18:1  warning  9050201  Step 'description' should be present and non-empty string.
+https://usearazzo.com/petstore-order-broken.arazzo.yaml
+  126:17-126:29  warning  9050102  stepId SHOULD match the pattern [A-Za-z0-9_\-]+
+  132:20-132:52  error    9060301  Parameter value starting with "$" must be a valid Arazzo Runtime Expression.
 
-⚠ 1 problem (1 warning)
+✖ 2 problems (1 error, 1 warning)
 ```
 
 Each row has four columns:
 
 | Column | Example | What it is |
 |---|---|---|
-| Location | `16:9-18:1` | Where the problem starts and ends, as `line:column`. Both count from 1, the way editors show them. A problem that starts and ends at the same spot prints one `line:column`. |
+| Location | `126:17-126:29` | Where the problem starts and ends, as `line:column`. Both count from 1, the way editors show them. A problem that starts and ends at the same spot prints one `line:column`. |
 | Severity | `warning` | `error`, `warning`, `info`, or `hint`. |
-| Code | `9050201` | Usually the rule's numeric code, listed in the [Validator's rules](/docs/validator/#rules). `json-schema` for a problem found by JSON Schema validation. Empty for a YAML or JSON syntax error, whose code is `0`. |
+| Code | `9050102` | Usually the rule's numeric code, listed in the [Validator's rules](/docs/validator/#rules). `json-schema` for a problem found by JSON Schema validation. Empty for a YAML or JSON syntax error, whose code is `0`. |
 | Message | | What is wrong. |
 
 The summary starts with `✖` when there is at least one error and `⚠` otherwise. With `--max-problems`, a last line says how many were left out:
 
 ```text
-$ usearazzo validate adopt-a-pet.arazzo.yaml --max-problems 1
-adopt-a-pet.arazzo.yaml
-  16:9-18:38  error  9040403  Every step must have a unique 'stepId' within a workflow.
+$ usearazzo validate https://usearazzo.com/petstore-order-broken.arazzo.yaml --max-problems 1
+https://usearazzo.com/petstore-order-broken.arazzo.yaml
+  126:17-126:29  warning  9050102  stepId SHOULD match the pattern [A-Za-z0-9_\-]+
 
-✖ 1 problem (1 error)
+⚠ 1 problem (1 warning)
 (showing 1 of 2 problems)
 ```
 
-A document with no problems prints `No problems found`.
+The summary counts only the rows shown, but the run still exits with `1`: the error it left out still fails the run.
+
+A document with no problems prints `No problems found`:
+
+```text
+$ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml
+No problems found
+```
 
 Output to a terminal is coloured. Piped output and output to a file are plain text.
 
