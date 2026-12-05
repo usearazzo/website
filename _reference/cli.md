@@ -236,12 +236,24 @@ The exit code is computed from every problem, before `--max-problems` cuts the l
 
 ### Choosing what fails {#fail-severity}
 
-By default only errors fail a run. The onboarding document above has a warning and nothing else, so it exits with `0`. Lower the threshold, and the same document fails:
+By default only errors fail a run. Download [`petstore-order-broken.arazzo.yaml`](/petstore-order-broken.arazzo.yaml) and fix line 132 (`output` to `outputs`). Only the step ID warning is left, so the run exits with `0`:
 
 ```text
-$ usearazzo validate onboarding.arazzo.yaml --fail-severity warning
-onboarding.arazzo.yaml
-  16:9-18:1  warning  9050201  Step 'description' should be present and non-empty string.
+$ usearazzo validate petstore-order-broken.arazzo.yaml
+petstore-order-broken.arazzo.yaml
+  126:17-126:29  warning  9050102  stepId SHOULD match the pattern [A-Za-z0-9_\-]+
+
+⚠ 1 problem (1 warning)
+$ echo $?
+0
+```
+
+Lower the threshold, and the same document fails:
+
+```text
+$ usearazzo validate petstore-order-broken.arazzo.yaml --fail-severity warning
+petstore-order-broken.arazzo.yaml
+  126:17-126:29  warning  9050102  stepId SHOULD match the pattern [A-Za-z0-9_\-]+
 
 ⚠ 1 problem (1 warning)
 $ echo $?
