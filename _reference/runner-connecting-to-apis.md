@@ -1,23 +1,18 @@
 ---
-title: "Servers and Authentication: @usearazzo/runner"
-description: "Where @usearazzo/runner sends each request and with which credentials: options per API, servers, authentication, the HTTP client, and request bodies."
-permalink: /docs/runner/servers-and-authentication/
-nav_title: "Servers and authentication"
+title: 'Connecting to APIs: @usearazzo/runner'
+description: 'How @usearazzo/runner reaches each API: options per API, choosing the server, authentication, the HTTP client, and calling one operation without a workflow.'
+permalink: /docs/runner/connecting-to-apis/
+nav_title: Connecting to APIs
 order: 3
 date: 2026-10-25
 last_modified_at: 2026-12-05
 package:
-  name: "@usearazzo/runner"
+  name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/runner
 toc:
 - id: source-options
   title: Options per API
-- id: step-executor
-  title: StepExecutor
-  children:
-  - id: request-body
-    title: Request body payloads
 - id: operation-executor
   title: OpenAPIOperationExecutor
   children:
@@ -31,7 +26,7 @@ toc:
     title: Without a workflow
 ---
 
-Settings for one API sit in its entry of [`executeOptions`](#source-options): its server, its server variables, and its credentials. Then `StepExecutor` and `OpenAPIOperationExecutor`, which build and send each request, with the options that change how.
+Settings for one API sit in its entry of [`executeOptions`](#source-options): its server, its server variables, and its credentials. Then `OpenAPIOperationExecutor`, which builds and sends each request, with the options that change how.
 
 To point a workflow at a local or staging API, see [Choosing the server](#server). To add credentials, start with [Authentication](#authentication). The [Runner page](/runner/#authentication) walks through the same three options with an example each.
 
@@ -81,98 +76,6 @@ A mistake in the map throws `ExecutionError` before the first request:
 The first row is also what a flat bag such as `{ server: '...' }` gets: `server` is read as a source description name.
 
 A `signal` in an entry is dropped. Cancel a run with the [`signal`](/docs/runner/workflows/#cancellation) option.
-
-## StepExecutor {#step-executor}
-
-```ts
-new StepExecutor(options: { document: ArazzoDocument; registry: DocumentRegistry; operationExecutor: OpenAPIOperationExecutor })
-stepExecutor.execute(step, state, executeOptions?: StepExecuteOptions, workflowId?): Promise<StepExecutionResult>
-```
-
-Runs one step that calls an OpenAPI operation. It does four things in order:
-
-1. finds the step's operation (`operationId` or `operationPath`);
-2. resolves the step's `parameters` and `requestBody` against `$inputs`, `$steps.*.outputs`, and the rest of the state;
-3. sends the operation through the `OpenAPIOperationExecutor`;
-4. evaluates `successCriteria`, resolves `outputs`, and selects the `onSuccess` or `onFailure` action against the response.
-
-`WorkflowExecutor` calls it for you. You call it directly to run one step on its own.
-
-Here `executeOptions` is not keyed by source description. It is one bag of [operation execute options](#operation-executor), or a function `(locator, step) => bag` that returns the bag for the operation the step was located to. `step` is `{ stepId, workflowId }`, the step it is called for:
-
-```js
-import {
-  DocumentRegistry,
-  ArazzoWorkflowExtractor,
-  ArazzoStepExtractor,
-  WorkflowExecutionState,
-  OpenAPIOperationExecutor,
-  StepExecutor,
-} from '@usearazzo/runner';
-
-const registry = new DocumentRegistry();
-const document = await registry.acquireEntryDocument(
-  'https://usearazzo.com/petstore-order.arazzo.yaml',
-);
-
-const workflow = new ArazzoWorkflowExtractor().extract(document, 'authenticateAndOrderPet');
-const step = new ArazzoStepExtractor().extract(workflow, 'findAvailablePets');
-
-const stepExecutor = new StepExecutor({
-  document,
-  registry,
-  operationExecutor: new OpenAPIOperationExecutor(),
-});
-const state = new WorkflowExecutionState({ inputs: { preferredPetStatus: 'available' } });
-
-const outcome = await stepExecutor.execute(step, state, { server: 'http://localhost:8080/api/v3' });
-
-outcome.successful; // true when every successCriterion passed, or when the step has none
-outcome.outputs; // the step's outputs, by name
-outcome.action; // the selected onSuccess / onFailure action, or undefined
-outcome.successCriteria; // one CriterionEvaluationRecord per successCriterion
-outcome.actionCriteria; // one per criterion of the actions considered
-outcome.actionContext; // the context the step's actions are taken in
-outcome.response; // the response, with the request as sent
-
-// record the outputs so a later step can read $steps.findAvailablePets.outputs
-state.setStepOutputs(outcome.stepId, outcome.outputs);
-```
-
-`StepExecutor` changes nothing in the state. It returns the outputs and the action for the caller to record and act on. `matchedActions` lists every action that matched, in order; `action` is the first.
-
-A step whose criteria go unmet is a normal outcome, `successful: false`, not a throw. So is a criterion whose condition cannot be evaluated: an invalid regex, JSONPath, XPath or simple condition, or non-XML data under an `xpath` query, counts as unmet, as Arazzo 1.1.0 requires. In an action's `criteria` it makes the action not match. Every criterion is evaluated, so one that is malformed throws even after an earlier criterion was unmet. These throw:
-
-- a step with no operation (`missing-operation`), more than one target (`ambiguous-target`), or an operation that cannot be found (`operation-not-found`, or another reason from [Errors](/docs/runner/errors/#errors) when the reference itself is wrong): `ExecutionError`;
-- an `outputs` value that is not a runtime expression: `ResolverError` with `reason: 'invalid-expression'`. `$response.body.id` is not Arazzo syntax; `$response.body#/id` is;
-- a criterion `context` that is not a runtime expression, whatever the criterion `type`: `CriterionError` with `reason: 'invalid-context'`;
-- a `successCriteria` that is not a list of Criterion Objects: `ResolverError` with `reason: 'malformed-criteria'` when it is not a list, or `'malformed-criterion'` when an entry is not a Criterion Object. It throws before the request, rather than skipping the entry and letting the step pass on less than the author asserted.
-
-Pass `workflowId`, the id of the workflow the step belongs to, and every error the step raises carries it next to `stepId`: step ids are only unique within a workflow. `WorkflowExecutor` always passes it.
-
-Parameter and payload values may be literals, since the specification types them `Any`.
-
-A step that calls a workflow is not an operation step, and `execute` throws on it. `WorkflowExecutor` runs those itself, through `evaluateCriteria`, `selectActions` and `actionContext`, which are public for that reason. `evaluateCriteria` resolves to the `successCriteria` records; `selectActions` resolves to `{ matchedActions, actionCriteria }`; `actionContext(context, stepId, outputs)` returns the context with `$steps.<stepId>.outputs` replaced by `outputs`, which is what [action parameters](/docs/runner/workflows/#action-parameters) resolve against. Both take the same optional `workflowId` as `execute`. `forDocument(document)` returns a sibling executor bound to another Arazzo document.
-
-### Request body payloads {#request-body}
-
-A parameter `value` or an `outputs` entry is either a literal or one whole runtime expression. A `requestBody` payload is different: the specification says it can *contain* expressions, so the runner walks it. Every string inside it follows one rule:
-
-- a whole expression (`$inputs.petId`) becomes its value, with its type;
-- any other string has its `{expression}` parts filled in, as a string (`"Order for {$inputs.name}"`). Braces that are not an expression stay as written, so a JSON or XML template works as is.
-
-```yaml
-requestBody:
-  contentType: application/json
-  payload:
-    petId: $inputs.pet_id # the number 10
-    couponCode: $inputs.coupon_code # left out when no coupon_code was given
-    note: 'Order for {$inputs.name}' # a string
-```
-
-Object keys are never evaluated, and neither are values read from inputs. Filled-in values go in as they are, with `null` as an empty string and objects as JSON text. Escaping them for the content type is up to you. A `replacements` entry's `value` is not walked: like a parameter value, it is a literal or one whole expression, so `'{$inputs.petId}'` there stays as written.
-
-An expression that does not resolve counts as not provided. An object member is left out, and so is a `replacements` entry. Where leaving it out is impossible (a whole-expression payload, an array element, a `{...}` inside a string), the step throws `ResolverError` with `reason: 'unresolved-expression'` and the location as `target`. A `{$` that does not parse, like `{$inputs.}`, throws with `reason: 'invalid-expression'` rather than going out as text. A value that resolves to `null` is provided and kept.
 
 ## OpenAPIOperationExecutor {#operation-executor}
 

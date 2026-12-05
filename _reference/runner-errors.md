@@ -83,7 +83,7 @@ try {
 | `source-description-not-arazzo` | `SourceDescriptionNotArazzo` | A workflow reference points into a document that is not Arazzo. |
 | `source-description-not-openapi` | `SourceDescriptionNotOpenAPI` | An operation reference points into a document that is not OpenAPI, or a key of `executeOptions` names an Arazzo source description. |
 | `unknown-execute-option` | `UnknownExecuteOption` | `execute` was passed an option it does not take, or an `executeOptions` entry is not an object. |
-| `ambiguous-execute-options` | `AmbiguousExecuteOptions` | A step without an `executeOptions` entry of its own reaches a document that several entries configure. See [Options per API](/docs/runner/servers-and-authentication/#source-options). |
+| `ambiguous-execute-options` | `AmbiguousExecuteOptions` | A step without an `executeOptions` entry of its own reaches a document that several entries configure. See [Options per API](/docs/runner/connecting-to-apis/#source-options). |
 | `retry-reference-unsupported` | `RetryReferenceUnsupported` | A `retry` action references a step or workflow, but the `StepRetryRunner` was given no way to run it. |
 | `unknown-transition-kind` | `UnknownTransitionKind` | A step produced a transition the workflow executor does not recognize. This is a runner bug, not a document mistake. |
 

@@ -602,7 +602,7 @@ runner:
 ```
 {: #config-runner}
 
-`executeOptions` takes servers, server variables, and credentials per source description, as the Runner reference describes under [Options per API](/docs/runner/servers-and-authentication/#source-options). Credentials in it are [masked](#run-secrets) in every output.
+`executeOptions` takes servers, server variables, and credentials per source description, as the Runner reference describes under [Options per API](/docs/runner/connecting-to-apis/#source-options). Credentials in it are [masked](#run-secrets) in every output.
 
 `languageService` and `runner` are the only keys, and `runner` holds only `load` and `execute`. Any other key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
 

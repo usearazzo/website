@@ -30,7 +30,7 @@ faq:
       Arazzo 1.0.0, 1.0.1, and 1.1.0 workflow documents validate and run, in JSON and YAML. Source descriptions can be OpenAPI 2.0, 3.0.x, or 3.1.x documents, or other Arazzo documents. OpenAPI 3.2.x and AsyncAPI source descriptions are not supported. The [compatibility table](/#compatibility) has every row.
   - question: "How does UseArazzo authenticate against the APIs a workflow calls?"
     answer: |
-      With credentials you supply per API in `executeOptions`: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. API keys, bearer tokens, basic auth, and OAuth tokens are covered, and a `requestInterceptor` handles computed ones. The Runner runs no OAuth flow. See [Authentication](/docs/runner/servers-and-authentication/#authentication) in the Runner API reference.
+      With credentials you supply per API in `executeOptions`: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. API keys, bearer tokens, basic auth, and OAuth tokens are covered, and a `requestInterceptor` handles computed ones. The Runner runs no OAuth flow. See [Authentication](/docs/runner/connecting-to-apis/#authentication) in the Runner API reference.
   - question: "Do my API keys or data leave my machine?"
     answer: |
       Only to the APIs your workflow calls. UseArazzo runs on your own machine, with no account and no hosted service in between. A credential is sent only to the API it belongs to, never to another API in the same workflow or to a host that only serves a document.

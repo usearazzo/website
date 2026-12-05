@@ -40,8 +40,8 @@ This page documents the library. [`ArazzoRunner`](#arazzo-runner) loads a docume
 
 The reference has five pages. This one covers installation, a first run, `ArazzoRunner`, and loading documents. The others go deeper:
 
-- [Running workflows](/docs/runner/workflows/): execute options, input defaults and validation, the result, control flow, sub-workflows, and cancellation.
-- [Servers and authentication](/docs/runner/servers-and-authentication/): where each request goes and with which credentials: options per API, servers, authentication, the HTTP client, and request bodies.
+- [Running workflows](/docs/runner/workflows/): execute options, input defaults and validation, the result, how each step runs, control flow, sub-workflows, and cancellation.
+- [Connecting to APIs](/docs/runner/connecting-to-apis/): how each API is reached: options per API, servers, authentication, the HTTP client, and calling one operation.
 - [Observing a run](/docs/runner/observability/): the observer, its events, the Redactor, document locations, and log adapters.
 - [Errors](/docs/runner/errors/): every error the Runner throws and its reason codes.
 
@@ -110,7 +110,7 @@ retrieveOrderedPetDetails true 1 8 ms
 verifyOrderConfirmation true 1 7 ms
 ```
 
-Five requests went out, each judged by its step's `successCriteria`, and the workflow's `outputs` were resolved from what came back. `executeOptions` is keyed by source description name. The workflow calls its API `petstoreAPI`, so that entry's `server` points those steps at your local Petstore instead of the server the OpenAPI document declares (see [Options per API](/docs/runner/servers-and-authentication/#source-options) and [Choosing the server](/docs/runner/servers-and-authentication/#server)).
+Five requests went out, each judged by its step's `successCriteria`, and the workflow's `outputs` were resolved from what came back. `executeOptions` is keyed by source description name. The workflow calls its API `petstoreAPI`, so that entry's `server` points those steps at your local Petstore instead of the server the OpenAPI document declares (see [Options per API](/docs/runner/connecting-to-apis/#source-options) and [Choosing the server](/docs/runner/connecting-to-apis/#server)).
 
 Every input is passed in here. An input you leave out takes the `default` the workflow's `inputs` schema declares for it, if it declares one (see [Input defaults](/docs/runner/workflows/#input-defaults)).
 
@@ -167,8 +167,8 @@ Every option is a seam of a building block the runner wires:
 |---|---|---|
 | `registry` | `DocumentRegistry` | The registry to load into. A new one by default. |
 | `reference` | The registry's providers and the normalizers | How documents are retrieved. See [Document retrieval](#document-retrieval). |
-| `httpClient` | `OpenAPIOperationExecutor` | Sends the requests. See [The HTTP client](/docs/runner/servers-and-authentication/#http-client). |
-| `requestInterceptor` | `OpenAPIOperationExecutor` | Changes every request before it is sent. See [Authentication](/docs/runner/servers-and-authentication/#authentication). |
+| `httpClient` | `OpenAPIOperationExecutor` | Sends the requests. See [The HTTP client](/docs/runner/connecting-to-apis/#http-client). |
+| `requestInterceptor` | `OpenAPIOperationExecutor` | Changes every request before it is sent. See [Authentication](/docs/runner/connecting-to-apis/#authentication). |
 | `captureBodies` | `OpenAPIOperationExecutor` | Puts request and response bodies on the request events. See [Requests and bodies](/docs/runner/observability/#request-events). |
 | `observer` | Every building block | Receives the run's events. See [Observing a run](/docs/runner/observability/#observability). |
 | `sourceMap` | The registry's providers | Gives every `location` its range in the document. See [Document locations](/docs/runner/observability/#locations). |
@@ -236,7 +236,7 @@ The runner has two HTTP stacks, kept apart on purpose. One calls the APIs while 
 
 | Behaviour | Calling APIs | Retrieving documents |
 |---|---|---|
-| Sent by | The [`httpClient`](/docs/runner/servers-and-authentication/#http-client), global `fetch` by default | The HTTP resolver of [ApiDOM reference](https://github.com/speclynx/apidom/tree/main/packages/apidom-reference#resolver-plugin-options), built on Axios |
+| Sent by | The [`httpClient`](/docs/runner/connecting-to-apis/#http-client), global `fetch` by default | The HTTP resolver of [ApiDOM reference](https://github.com/speclynx/apidom/tree/main/packages/apidom-reference#resolver-plugin-options), built on Axios |
 | Configured with | `httpClient`, `requestInterceptor`, `executeOptions` | `reference` |
 | Timeout | None. Cancel with a [`signal`](/docs/runner/workflows/#cancellation). | 15 seconds per document |
 | Redirects | Followed, as `fetch` does | Up to five |
@@ -512,7 +512,7 @@ Each provider names the source description `type` it loads in `sourceDescription
 
 When the document cannot be loaded, a reference other than a field throws rather than resolving to `undefined`, so a run that reads it stops with the error instead of sending a request built on a missing value.
 
-An Arazzo document from the registry also answers `resolveSourceDescriptionURI(name)`, `resolveSourceDescriptionField(name, field)`, and `sourceDescriptionURIs()`. An OpenAPI document carries an `operationIndex`, which maps an `operationId` to its JSON Pointer (see [Without a workflow](/docs/runner/servers-and-authentication/#standalone)). Both serialize with `toJSON()` and `toYAML()`.
+An Arazzo document from the registry also answers `resolveSourceDescriptionURI(name)`, `resolveSourceDescriptionField(name, field)`, and `sourceDescriptionURIs()`. An OpenAPI document carries an `operationIndex`, which maps an `operationId` to its JSON Pointer (see [Without a workflow](/docs/runner/connecting-to-apis/#standalone)). Both serialize with `toJSON()` and `toYAML()`.
 
 ## Supported versions {#versions}
 
@@ -533,7 +533,7 @@ Arazzo documents are also accepted as source descriptions, for [workflows in oth
 <!-- Old links into the single-page reference: send an anchor that moved to its new page -->
 <script>
 (function () {
-  var moved = {"workflow-executor":"/docs/runner/workflows/","workflow-executor-options":"/docs/runner/workflows/","execute-options":"/docs/runner/workflows/","input-defaults":"/docs/runner/workflows/","input-validation":"/docs/runner/workflows/","source-options":"/docs/runner/servers-and-authentication/","result":"/docs/runner/workflows/","steps-without-success-criteria":"/docs/runner/workflows/","control-flow":"/docs/runner/workflows/","retry":"/docs/runner/workflows/","transfer":"/docs/runner/workflows/","action-parameters":"/docs/runner/workflows/","settled-status":"/docs/runner/workflows/","budgets":"/docs/runner/workflows/","composing":"/docs/runner/workflows/","sub-workflows":"/docs/runner/workflows/","depends-on":"/docs/runner/workflows/","cross-document":"/docs/runner/workflows/","inheritance":"/docs/runner/workflows/","cancellation":"/docs/runner/workflows/","observability":"/docs/runner/observability/","observer":"/docs/runner/observability/","events":"/docs/runner/observability/","request-events":"/docs/runner/observability/","redactor":"/docs/runner/observability/","locations":"/docs/runner/observability/","adapters":"/docs/runner/observability/","logging":"/docs/runner/observability/","stream":"/docs/runner/observability/","opentelemetry":"/docs/runner/observability/","instrument":"/docs/runner/observability/","step-executor":"/docs/runner/servers-and-authentication/","request-body":"/docs/runner/servers-and-authentication/","operation-executor":"/docs/runner/servers-and-authentication/","server":"/docs/runner/servers-and-authentication/","http-client":"/docs/runner/servers-and-authentication/","authentication":"/docs/runner/servers-and-authentication/","securities":"/docs/runner/servers-and-authentication/","request-interceptor":"/docs/runner/servers-and-authentication/","request-context":"/docs/runner/servers-and-authentication/","standalone":"/docs/runner/servers-and-authentication/","errors":"/docs/runner/errors/","criterion-error-reasons":"/docs/runner/errors/"};
+  var moved = {"workflow-executor":"/docs/runner/workflows/","workflow-executor-options":"/docs/runner/workflows/","execute-options":"/docs/runner/workflows/","input-defaults":"/docs/runner/workflows/","input-validation":"/docs/runner/workflows/","source-options":"/docs/runner/connecting-to-apis/","result":"/docs/runner/workflows/","steps-without-success-criteria":"/docs/runner/workflows/","control-flow":"/docs/runner/workflows/","retry":"/docs/runner/workflows/","transfer":"/docs/runner/workflows/","action-parameters":"/docs/runner/workflows/","settled-status":"/docs/runner/workflows/","budgets":"/docs/runner/workflows/","composing":"/docs/runner/workflows/","sub-workflows":"/docs/runner/workflows/","depends-on":"/docs/runner/workflows/","cross-document":"/docs/runner/workflows/","inheritance":"/docs/runner/workflows/","cancellation":"/docs/runner/workflows/","observability":"/docs/runner/observability/","observer":"/docs/runner/observability/","events":"/docs/runner/observability/","request-events":"/docs/runner/observability/","redactor":"/docs/runner/observability/","locations":"/docs/runner/observability/","adapters":"/docs/runner/observability/","logging":"/docs/runner/observability/","stream":"/docs/runner/observability/","opentelemetry":"/docs/runner/observability/","instrument":"/docs/runner/observability/","step-executor":"/docs/runner/workflows/","request-body":"/docs/runner/workflows/","operation-executor":"/docs/runner/connecting-to-apis/","server":"/docs/runner/connecting-to-apis/","http-client":"/docs/runner/connecting-to-apis/","authentication":"/docs/runner/connecting-to-apis/","securities":"/docs/runner/connecting-to-apis/","request-interceptor":"/docs/runner/connecting-to-apis/","request-context":"/docs/runner/connecting-to-apis/","standalone":"/docs/runner/connecting-to-apis/","errors":"/docs/runner/errors/","criterion-error-reasons":"/docs/runner/errors/"};
   var base = '{{ site.baseurl }}';
   function follow() {
     var id;
