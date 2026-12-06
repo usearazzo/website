@@ -1,0 +1,20 @@
+{% comment %}
+  FAQPage JSON-LD from `faq` front matter (see faq.html): each answer is rendered from Markdown,
+  stripped to plain text, and unescaped, so the schema says exactly what the page shows.
+  Parameter: items (default page.faq).
+{% endcomment %}{% assign faq_items = include.items | default: page.faq %}{% if faq_items %}{% capture link_prefix %}]({{ '/' | relative_url }}{% endcapture %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {% for item in faq_items %}{% capture answer_text %}{{ item.answer | replace: '](/', link_prefix | markdownify | strip_html | strip }}{% endcapture %}{
+      "@type": "Question",
+      "name": {{ item.question | jsonify }},
+      "acceptedAnswer": { "@type": "Answer", "text": {{ answer_text | replace: '&lt;', '<' | replace: '&gt;', '>' | replace: '&quot;', '"' | replace: '&#39;', "'" | replace: '&amp;', '&' | jsonify }} }
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endif %}

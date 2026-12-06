@@ -1,0 +1,24 @@
+{% comment %}
+  The visible FAQ: a collapsible <dl> (toggled by main.js; without JavaScript every answer shows).
+  Items come from `faq` front matter, a list of {question, answer}; answers are Markdown with
+  root-relative links, `[text](/path/)`. Pair it with faq-schema.html, which renders the FAQPage
+  JSON-LD from the same list, so the two cannot drift.
+  Parameters: items (default page.faq), class (classes on the <section>).
+{% endcomment %}{% assign faq_items = include.items | default: page.faq %}{% if faq_items %}{% capture link_prefix %}]({{ '/' | relative_url }}{% endcapture %}
+<section id="faq" class="{{ include.class }}">
+  <h2 class="text-2xl font-bold text-primary-dark mb-6">Frequently Asked Questions</h2>
+  <dl class="divide-y divide-gray-200 border-y border-gray-200">
+    {% for item in faq_items %}
+    <div class="py-4">
+      <dt>
+        <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-{{ forloop.index }}">
+          <span>{{ item.question | escape }}</span>
+          <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
+        </button>
+      </dt>
+      <dd id="faq-answer-{{ forloop.index }}" class="faq-answer post-content mt-3">{{ item.answer | replace: '](/', link_prefix | markdownify }}</dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}

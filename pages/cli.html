@@ -4,6 +4,40 @@ layout: base
 title: UseArazzo CLI - Validate and Run Arazzo Workflows
 description: Validate Arazzo documents and run their workflows against live APIs, from your terminal or CI pipeline. Free and open source, on npm as an alpha.
 permalink: /cli/
+faq:
+  - question: "How do I install the UseArazzo CLI?"
+    answer: |
+      Run `npm install --global @usearazzo/cli`, or use `npx @usearazzo/cli` without installing. It is published as an alpha, so options and output may still change before the stable release.
+  - question: "How do I validate an Arazzo document from the command line?"
+    answer: |
+      Run `npx @usearazzo/cli validate petstore-order.arazzo.yaml`. It prints every problem with its location, severity, and rule code, and exits with `1` when there is an error. The argument can also be an HTTP(S) URL.
+  - question: "How do I run an Arazzo workflow from the command line?"
+    answer: |
+      Run `npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{"username":"theUser","password":"12345"}'`. It calls the APIs step by step and reports every step. It wraps the [Runner](/runner/).
+  - question: "How do I run the UseArazzo CLI in CI?"
+    answer: |
+      Add a step that runs `npx @usearazzo/cli validate` on your document, and one that runs `npx @usearazzo/cli run-workflow`. Each exits with a non-zero code when something is wrong, so the step fails and the build stops. Nothing else needs installing beyond Node.js. The [CLI reference](/docs/cli/#ci) has a complete GitHub Actions workflow.
+  - question: "How do I make the UseArazzo CLI fail on warnings?"
+    answer: |
+      Pass `--fail-severity warning`. By default only errors fail a run. `--fail-severity hint` fails it on any problem at all.
+  - question: "What do the UseArazzo CLI exit codes mean?"
+    answer: |
+      For `validate`, `0` means no problem at or above the failing severity, and `1` means there is at least one, or the run could not finish, for example because the file does not exist. The exit code counts every problem, so `--max-problems` shortens the report without hiding a failure. For `run-workflow`, `0` means the workflow completed or an `end` action ended it, `1` that it failed, `2` that it could not run, and `130` that you stopped it with Ctrl-C.
+  - question: "Can the UseArazzo CLI print its results as JSON?"
+    answer: |
+      Yes. `--json` prints the diagnostics as a JSON array, and `-o report.json` writes them to a file instead of the terminal. They are the same Language Server Protocol diagnostics the [Validator](/validator/) returns, so another tool can read them as they are.
+  - question: "Can I validate an Arazzo document from a URL?"
+    answer: |
+      Yes. `validate` takes a path or a URL: `npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml`.
+  - question: "Does the UseArazzo CLI have a configuration file?"
+    answer: |
+      Yes. `usearazzo` reads a configuration file from the directory you run it in: `usearazzo.config.mjs`, `.usearazzo.yaml`, and a few other names (`.yml`, `.json`, and the names without the leading dot work too), or the file you name with `--config`. It holds the validation settings and the run options, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See [Configuration file](/docs/cli/#config) in the CLI reference.
+  - question: "Which Arazzo versions does the UseArazzo CLI support?"
+    answer: |
+      Arazzo 1.0.0, 1.0.1, and 1.1.0, in JSON and YAML.
+  - question: "Is the UseArazzo CLI free?"
+    answer: |
+      Yes. Like the rest of the toolkit, it is free, open-source, and licensed under Apache 2.0.
 ---
 
 <script type="application/ld+json">
@@ -260,206 +294,8 @@ jobs:
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-6">Frequently Asked Questions</h2>
-      <dl class="divide-y divide-gray-200 border-y border-gray-200">
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-1">
-              <span>Can I install UseArazzo CLI today?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-1" class="faq-answer mt-3"><p class="text-gray-700">Yes. Run <code class="bg-gray-100 px-1 rounded">npm install --global @usearazzo/cli</code>, or use <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli</code> without installing. It is published as an alpha, so options and output may still change before the stable release.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-2">
-              <span>How do I validate an Arazzo document from the command line?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Run <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate petstore-order.arazzo.yaml</code>. It prints every problem with its location, severity, and rule code, and exits with <code class="bg-gray-100 px-1 rounded">1</code> when there is an error. The argument can also be an HTTP(S) URL.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-6">
-              <span>Can I run UseArazzo CLI in CI?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-6" class="faq-answer mt-3"><p class="text-gray-700">Yes. Add a step that runs <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate</code> on your document, and one that runs <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli run-workflow</code>. Each exits with a non-zero code when something is wrong, so the step fails and the build stops. Nothing else needs installing beyond Node.js. The <a href="{{ '/docs/cli/#ci' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a> has a complete GitHub Actions workflow.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-7">
-              <span>Can I fail the build on warnings too?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-7" class="faq-answer mt-3"><p class="text-gray-700">Yes. By default only errors fail a run. <code class="bg-gray-100 px-1 rounded">--fail-severity warning</code> fails it on warnings as well, and <code class="bg-gray-100 px-1 rounded">--fail-severity hint</code> fails it on any problem at all.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-8">
-              <span>What do the exit codes mean?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-8" class="faq-answer mt-3"><p class="text-gray-700">For <code class="bg-gray-100 px-1 rounded">validate</code>, <code class="bg-gray-100 px-1 rounded">0</code> means no problem at or above the failing severity, and <code class="bg-gray-100 px-1 rounded">1</code> means there is at least one, or the run could not finish, for example because the file does not exist. The exit code counts every problem, so <code class="bg-gray-100 px-1 rounded">--max-problems</code> shortens the report without hiding a failure. For <code class="bg-gray-100 px-1 rounded">run-workflow</code>, <code class="bg-gray-100 px-1 rounded">0</code> means the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> that it failed, <code class="bg-gray-100 px-1 rounded">2</code> that it could not run, and <code class="bg-gray-100 px-1 rounded">130</code> that you stopped it with Ctrl-C.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-9">
-              <span>Can I get the results as JSON?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-9" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">--json</code> prints the diagnostics as a JSON array, and <code class="bg-gray-100 px-1 rounded">-o report.json</code> writes them to a file instead of the terminal. They are the same Language Server Protocol diagnostics the <a href="{{ '/validator/' | relative_url }}" class="text-primary-light underline hover:no-underline">Validator</a> returns, so another tool can read them as they are.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-10">
-              <span>Can I validate a document from a URL?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-10" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">validate</code> takes a path or a URL: <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml</code>.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-11">
-              <span>Is there a configuration file?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-11" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">usearazzo</code> reads a configuration file from the directory you run it in: <code class="bg-gray-100 px-1 rounded">usearazzo.config.mjs</code>, <code class="bg-gray-100 px-1 rounded">.usearazzo.yaml</code>, and a few other names (<code class="bg-gray-100 px-1 rounded">.yml</code>, <code class="bg-gray-100 px-1 rounded">.json</code>, and the names without the leading dot work too), or the file you name with <code class="bg-gray-100 px-1 rounded">--config</code>. It holds the validation settings and the run options, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See <a href="{{ '/docs/cli/#config' | relative_url }}" class="text-primary-light underline hover:no-underline">Configuration file</a> in the CLI reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-3">
-              <span>Can it run workflows?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-3" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{"username":"theUser","password":"12345"}'</code> runs a workflow against its APIs and reports every step. It wraps the <a href="{{ '/runner/' | relative_url }}" class="text-primary-light underline hover:no-underline">Runner</a>.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-4">
-              <span>Which Arazzo versions does it support?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-4" class="faq-answer mt-3"><p class="text-gray-700">Arazzo 1.0.0, 1.0.1, and 1.1.0, in JSON and YAML.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-5">
-              <span>Is it free?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-5" class="faq-answer mt-3"><p class="text-gray-700">Yes. Like the rest of the toolkit, UseArazzo CLI is free, open-source, and licensed under Apache 2.0.</p></dd>
-        </div>
-      </dl>
-    </section>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Can I install UseArazzo CLI today?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Run npm install --global @usearazzo/cli, or use npx @usearazzo/cli without installing. It is published as an alpha, so options and output may still change before the stable release."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I validate an Arazzo document from the command line?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Run npx @usearazzo/cli validate petstore-order.arazzo.yaml. It prints every problem with its location, severity, and rule code, and exits with 1 when there is an error. The argument can also be an HTTP(S) URL."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I run UseArazzo CLI in CI?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Add a step that runs npx @usearazzo/cli validate on your document, and one that runs npx @usearazzo/cli run-workflow. Each exits with a non-zero code when something is wrong, so the step fails and the build stops. Nothing else needs installing beyond Node.js. The CLI reference has a complete GitHub Actions workflow."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I fail the build on warnings too?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. By default only errors fail a run. --fail-severity warning fails it on warnings as well, and --fail-severity hint fails it on any problem at all."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What do the exit codes mean?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For validate, 0 means no problem at or above the failing severity, and 1 means there is at least one, or the run could not finish, for example because the file does not exist. The exit code counts every problem, so --max-problems shortens the report without hiding a failure. For run-workflow, 0 means the workflow completed or an end action ended it, 1 that it failed, 2 that it could not run, and 130 that you stopped it with Ctrl-C."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I get the results as JSON?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. --json prints the diagnostics as a JSON array, and -o report.json writes them to a file instead of the terminal. They are the same Language Server Protocol diagnostics the Validator returns, so another tool can read them as they are."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I validate a document from a URL?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. validate takes a path or a URL: npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is there a configuration file?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. usearazzo reads a configuration file from the directory you run it in: usearazzo.config.mjs, .usearazzo.yaml, and a few other names (.yml, .json, and the names without the leading dot work too), or the file you name with --config. It holds the validation settings and the run options, so every run and everyone on the team uses the same ones. Flags on the command line win over the file. See Configuration file in the CLI reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can it run workflows?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{\"username\":\"theUser\",\"password\":\"12345\"}' runs a workflow against its APIs and reports every step. It wraps the Runner."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which Arazzo versions does it support?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Arazzo 1.0.0, 1.0.1, and 1.1.0, in JSON and YAML."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is it free?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Like the rest of the toolkit, UseArazzo CLI is free, open-source, and licensed under Apache 2.0."
-          }
-        }
-      ]
-    }
-    </script>
+    {% include faq.html class="mb-16" %}
+    {% include faq-schema.html %}
   </main>
 </div>
 </div>

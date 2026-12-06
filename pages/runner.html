@@ -4,6 +4,52 @@ layout: base
 title: UseArazzo Runner - Run Arazzo Workflows on Live APIs
 description: "Run Arazzo workflows step by step against live APIs, with retries, sub-workflows, and a trace of every step. Free and open source, on npm as an alpha."
 permalink: /runner/
+faq:
+  - question: "How do I install the UseArazzo Runner?"
+    answer: |
+      Run `npm install @usearazzo/runner`. It is published as an alpha, so the API may still change before the stable release. Call it from JavaScript or TypeScript, or run a workflow with no code through the CLI's `run-workflow` command. The [API reference](/docs/runner/#quick-start) runs a workflow end to end.
+  - question: "How do I run an Arazzo workflow from the command line?"
+    answer: |
+      Use the [UseArazzo CLI](/cli/#run-workflow): `npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{"username":"theUser","password":"12345"}'`. It reports every step and exits with `0` when the workflow completed or an `end` action ended it, `1` when it failed, and `2` when it could not run.
+  - question: "How do I run an Arazzo workflow against localhost or a staging server?"
+    answer: |
+      Pass `server` in `executeOptions`, under the name your workflow document gives the API's source description: `{ petstoreAPI: { server: 'http://localhost:8080/api/v3' } }`. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. From the CLI, pass `--server petstoreAPI=http://localhost:8080/api/v3`. See [Choosing the server](/docs/runner/connecting-to-apis/#server) in the API reference.
+  - question: "How do I set OpenAPI server variables for an Arazzo workflow?"
+    answer: |
+      Pass `serverVariables` in the same `executeOptions` entry: `{ petstoreAPI: { serverVariables: { region: 'us' } } }`. The variables you name change, and the rest keep the defaults the OpenAPI document declares. When the document declares several servers, also pass `server` with the URL template of the one you mean, exactly as declared. Server variables are an OpenAPI 3.x feature. For OpenAPI 2.0, override the whole server.
+  - question: "Does the Runner fill in default values for workflow inputs?"
+    answer: |
+      Yes. An input you leave out takes the `default` the workflow's `inputs` schema declares for it, found through `allOf` and behind references. A default under `oneOf`, `anyOf` or `if` is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See [Input defaults](/docs/runner/workflows/#input-defaults) in the API reference.
+  - question: "How do I cancel an Arazzo workflow run or give it a timeout?"
+    answer: |
+      Pass an `AbortSignal` as the `signal` option of `execute`. `AbortSignal.timeout(5000)` gives the whole run five seconds. The signal is checked before each step and each retry, and it cancels the request in flight. A cancelled run throws an `ExecutionError` with the reason `aborted`. It does not come back as a failed result. See [Cancellation](/docs/runner/workflows/#cancellation) in the API reference.
+  - question: "How do I log or watch what the Runner does during a run?"
+    answer: |
+      Pass an `observer` to `ArazzoRunner.load`. It is called with an event for every workflow, step, attempt, criterion, and selected action, and for every document load and request, as the run happens. Requests carry what was sent, credentials included, so pass each event through `new Redactor().event(event)` before you log it. `captureBodies: true` adds request and response bodies. For a logger, `loggingObserver` from `@usearazzo/runner/observability/logging` writes every event as a masked record with a level, through pino, winston, or the console. See [Observing a run](/docs/runner/observability/#observability) in the API reference.
+  - question: "Does the Runner handle authentication?"
+    answer: |
+      Yes, with credentials you supply. Arazzo says nothing about credentials, so they come from outside the workflow. Static ones go in `executeOptions`, per API: an API key, a bearer token, basic auth, or an OAuth token for the security schemes its OpenAPI document declares. A `requestInterceptor` covers credentials computed per request. The Runner runs no OAuth flow. Documents behind a token or a client certificate are configured separately with the `reference` option, so credentials for an API never reach a host that only serves a document. The [API reference](/docs/runner/connecting-to-apis/#authentication) has the details.
+  - question: "How do I pass an API key or a bearer token to the Runner?"
+    answer: |
+      In `executeOptions`, under the name your workflow document gives the API's source description. Its `securities` name the security schemes of that API's OpenAPI document: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. Each entry reaches only the steps that call that API, so one workflow can use different credentials for different APIs. See [Authentication](/docs/runner/connecting-to-apis/#authentication) in the API reference.
+  - question: "Does the Runner run OAuth flows?"
+    answer: |
+      No. You obtain the token and the Runner sends it. A static token goes in `securities`. A token you fetch or refresh goes in a `requestInterceptor`, which runs before every request.
+  - question: "Does the Runner support mutual TLS?"
+    answer: |
+      Yes. For API calls, plug in an `httpClient` that presents the client certificate. For loading documents, pass the certificate through the `reference` option. The two are configured separately. The [API reference](/docs/runner/#mutual-tls) shows both in one example.
+  - question: "Can the Runner load documents that require authentication?"
+    answer: |
+      Yes. Workflow and OpenAPI documents behind a token or a client certificate load through the `reference` option of `ArazzoRunner.load`. Document loading is separate from API calls, so credentials for an API never reach a host that only serves a document. See [Document retrieval](/docs/runner/#document-retrieval) in the API reference.
+  - question: "Can I swap the HTTP transport the Runner uses?"
+    answer: |
+      Yes. Pass an `httpClient` to `ArazzoRunner.load` (or to `OpenAPIOperationExecutor`): a function from the built request to a WHATWG `Response`. The default is global `fetch` in one line. undici, a pooled client, or a canned response for tests drop in the same way.
+  - question: "What happens when an Arazzo step's success criteria aren't met?"
+    answer: |
+      That is a normal outcome, not an error. The step's `successful` flag is `false` and its `onFailure` action runs. With no matching action, the run ends with `status: 'failed'`. A broken document, such as a `goto` to a step that does not exist, throws an `ExecutionError` instead.
+  - question: "Which Arazzo and OpenAPI versions does the Runner support?"
+    answer: |
+      Arazzo 1.0.0, 1.0.1, and 1.1.0 workflow documents, with OpenAPI 2.0, 3.0.x, and 3.1.x source descriptions. A workflow can also call workflows in other Arazzo documents.
 ---
 
 <script type="application/ld+json">
@@ -367,274 +413,8 @@ const runner = await ArazzoRunner.load(uri, {
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-6">Frequently Asked Questions</h2>
-      <dl class="divide-y divide-gray-200 border-y border-gray-200">
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-1">
-              <span>Can I install the Runner today?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-1" class="faq-answer mt-3"><p class="text-gray-700">Yes. Run <code class="bg-gray-100 px-1 rounded">npm install @usearazzo/runner</code>. It is published as an alpha, so the API may still change before the stable release. Call it from JavaScript or TypeScript, or run a workflow with no code through the CLI's <code class="bg-gray-100 px-1 rounded">run-workflow</code> command. The <a href="{{ '/docs/runner/#quick-start' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> runs a workflow end to end.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-2">
-              <span>Can I run a workflow from the command line?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Yes. The <a href="{{ '/cli/#run-workflow' | relative_url }}" class="text-primary-light underline hover:no-underline">UseArazzo CLI</a> runs one: <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{"username":"theUser","password":"12345"}'</code>. It reports every step and exits with <code class="bg-gray-100 px-1 rounded">0</code> when the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> when it failed, and <code class="bg-gray-100 px-1 rounded">2</code> when it could not run.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-11">
-              <span>How do I run a workflow against localhost or a staging server?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-11" class="faq-answer mt-3"><p class="text-gray-700">Pass <code class="bg-gray-100 px-1 rounded">server</code> in <code class="bg-gray-100 px-1 rounded">executeOptions</code>, under the name your workflow document gives the API's source description: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { server: 'http://localhost:8080/api/v3' } }</code>. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. From the CLI, pass <code class="bg-gray-100 px-1 rounded">--server petstoreAPI=http://localhost:8080/api/v3</code>. See <a href="{{ '/docs/runner/connecting-to-apis/#server' | relative_url }}" class="text-primary-light underline hover:no-underline">Choosing the server</a> in the API reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-12">
-              <span>How do I set OpenAPI server variables?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-12" class="faq-answer mt-3"><p class="text-gray-700">Pass <code class="bg-gray-100 px-1 rounded">serverVariables</code> in the same <code class="bg-gray-100 px-1 rounded">executeOptions</code> entry: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { serverVariables: { region: 'us' } } }</code>. The variables you name change, and the rest keep the defaults the OpenAPI document declares. When the document declares several servers, also pass <code class="bg-gray-100 px-1 rounded">server</code> with the URL template of the one you mean, exactly as declared. Server variables are an OpenAPI 3.x feature. For OpenAPI 2.0, override the whole server.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-13">
-              <span>Does the Runner fill in default values for workflow inputs?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-13" class="faq-answer mt-3"><p class="text-gray-700">Yes. An input you leave out takes the <code class="bg-gray-100 px-1 rounded">default</code> the workflow's <code class="bg-gray-100 px-1 rounded">inputs</code> schema declares for it, found through <code class="bg-gray-100 px-1 rounded">allOf</code> and behind references. A default under <code class="bg-gray-100 px-1 rounded">oneOf</code>, <code class="bg-gray-100 px-1 rounded">anyOf</code> or <code class="bg-gray-100 px-1 rounded">if</code> is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See <a href="{{ '/docs/runner/workflows/#input-defaults' | relative_url }}" class="text-primary-light underline hover:no-underline">Input defaults</a> in the API reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-14">
-              <span>How do I cancel a run or give it a timeout?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-14" class="faq-answer mt-3"><p class="text-gray-700">Pass an <code class="bg-gray-100 px-1 rounded">AbortSignal</code> as the <code class="bg-gray-100 px-1 rounded">signal</code> option of <code class="bg-gray-100 px-1 rounded">execute</code>. <code class="bg-gray-100 px-1 rounded">AbortSignal.timeout(5000)</code> gives the whole run five seconds. The signal is checked before each step and each retry, and it cancels the request in flight. A cancelled run throws an <code class="bg-gray-100 px-1 rounded">ExecutionError</code> with the reason <code class="bg-gray-100 px-1 rounded">aborted</code>. It does not come back as a failed result. See <a href="{{ '/docs/runner/workflows/#cancellation' | relative_url }}" class="text-primary-light underline hover:no-underline">Cancellation</a> in the API reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-15">
-              <span>How do I log or watch what the Runner does during a run?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-15" class="faq-answer mt-3"><p class="text-gray-700">Pass an <code class="bg-gray-100 px-1 rounded">observer</code> to <code class="bg-gray-100 px-1 rounded">ArazzoRunner.load</code>. It is called with an event for every workflow, step, attempt, criterion, and selected action, and for every document load and request, as the run happens. Requests carry what was sent, credentials included, so pass each event through <code class="bg-gray-100 px-1 rounded">new Redactor().event(event)</code> before you log it. <code class="bg-gray-100 px-1 rounded">captureBodies: true</code> adds request and response bodies. For a logger, <code class="bg-gray-100 px-1 rounded">loggingObserver</code> from <code class="bg-gray-100 px-1 rounded">@usearazzo/runner/observability/logging</code> writes every event as a masked record with a level, through pino, winston, or the console. See <a href="{{ '/docs/runner/observability/#observability' | relative_url }}" class="text-primary-light underline hover:no-underline">Observing a run</a> in the API reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-3">
-              <span>Does the Runner handle authentication?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-3" class="faq-answer mt-3"><p class="text-gray-700">Yes, with credentials you supply. Arazzo says nothing about credentials, so they come from outside the workflow. Static ones go in <code class="bg-gray-100 px-1 rounded">executeOptions</code>, per API: an API key, a bearer token, basic auth, or an OAuth token for the security schemes its OpenAPI document declares. A <code class="bg-gray-100 px-1 rounded">requestInterceptor</code> covers credentials computed per request. The Runner runs no OAuth flow. Documents behind a token or a client certificate are configured separately with the <code class="bg-gray-100 px-1 rounded">reference</code> option, so credentials for an API never reach a host that only serves a document. The <a href="{{ '/docs/runner/connecting-to-apis/' | relative_url }}#authentication" class="text-primary-light underline hover:no-underline">API reference</a> has the details.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-7">
-              <span>How do I pass an API key or a bearer token to the Runner?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-7" class="faq-answer mt-3"><p class="text-gray-700">In <code class="bg-gray-100 px-1 rounded">executeOptions</code>, under the name your workflow document gives the API's source description. Its <code class="bg-gray-100 px-1 rounded">securities</code> name the security schemes of that API's OpenAPI document: <code class="bg-gray-100 px-1 rounded">{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }</code>. Each entry reaches only the steps that call that API, so one workflow can use different credentials for different APIs. See <a href="{{ '/docs/runner/connecting-to-apis/#authentication' | relative_url }}" class="text-primary-light underline hover:no-underline">Authentication</a> in the API reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-8">
-              <span>Does the Runner run OAuth flows?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-8" class="faq-answer mt-3"><p class="text-gray-700">No. You obtain the token and the Runner sends it. A static token goes in <code class="bg-gray-100 px-1 rounded">securities</code>. A token you fetch or refresh goes in a <code class="bg-gray-100 px-1 rounded">requestInterceptor</code>, which runs before every request.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-9">
-              <span>Does the Runner support mutual TLS?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-9" class="faq-answer mt-3"><p class="text-gray-700">Yes. For API calls, plug in an <code class="bg-gray-100 px-1 rounded">httpClient</code> that presents the client certificate. For loading documents, pass the certificate through the <code class="bg-gray-100 px-1 rounded">reference</code> option. The two are configured separately. The <a href="{{ '/docs/runner/#mutual-tls' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> shows both in one example.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-10">
-              <span>Can the Runner load documents that require authentication?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-10" class="faq-answer mt-3"><p class="text-gray-700">Yes. Workflow and OpenAPI documents behind a token or a client certificate load through the <code class="bg-gray-100 px-1 rounded">reference</code> option of <code class="bg-gray-100 px-1 rounded">ArazzoRunner.load</code>. Document loading is separate from API calls, so credentials for an API never reach a host that only serves a document. See <a href="{{ '/docs/runner/#document-retrieval' | relative_url }}" class="text-primary-light underline hover:no-underline">Document retrieval</a> in the API reference.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-4">
-              <span>Can I swap the HTTP transport?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-4" class="faq-answer mt-3"><p class="text-gray-700">Yes. Pass an <code class="bg-gray-100 px-1 rounded">httpClient</code> to <code class="bg-gray-100 px-1 rounded">ArazzoRunner.load</code> (or to <code class="bg-gray-100 px-1 rounded">OpenAPIOperationExecutor</code>): a function from the built request to a WHATWG <code class="bg-gray-100 px-1 rounded">Response</code>. The default is global <code class="bg-gray-100 px-1 rounded">fetch</code> in one line. undici, a pooled client, or a canned response for tests drop in the same way.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-5">
-              <span>What happens when a step's criteria aren't met?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-5" class="faq-answer mt-3"><p class="text-gray-700">That is a normal outcome, not an error. The step's <code class="bg-gray-100 px-1 rounded">successful</code> flag is <code class="bg-gray-100 px-1 rounded">false</code> and its <code class="bg-gray-100 px-1 rounded">onFailure</code> action runs. With no matching action, the run ends with <code class="bg-gray-100 px-1 rounded">status: 'failed'</code>. A broken document, such as a <code class="bg-gray-100 px-1 rounded">goto</code> to a step that does not exist, throws an <code class="bg-gray-100 px-1 rounded">ExecutionError</code> instead.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-6">
-              <span>Which versions does the Runner support?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-6" class="faq-answer mt-3"><p class="text-gray-700">Arazzo 1.0.0, 1.0.1, and 1.1.0 workflow documents, with OpenAPI 2.0, 3.0.x, and 3.1.x source descriptions. A workflow can also call workflows in other Arazzo documents.</p></dd>
-        </div>
-      </dl>
-    </section>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Can I install the Runner today?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Run npm install @usearazzo/runner. It is published as an alpha, so the API may still change before the stable release. Call it from JavaScript or TypeScript, or run a workflow with no code through the CLI's run-workflow command. The API reference runs a workflow end to end."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I run a workflow from the command line?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. The UseArazzo CLI runs one: npx @usearazzo/cli run-workflow https://usearazzo.com/petstore-order.arazzo.yaml -w authenticateAndOrderPet --inputs '{\"username\":\"theUser\",\"password\":\"12345\"}'. It reports every step and exits with 0 when the workflow completed or an end action ended it, 1 when it failed, and 2 when it could not run."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I run a workflow against localhost or a staging server?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Pass server in executeOptions, under the name your workflow document gives the API's source description: { petstoreAPI: { server: 'http://localhost:8080/api/v3' } }. Every step that calls that API then goes there instead of the server its OpenAPI document declares. Include the base path, because an override replaces it too. Other APIs in the same workflow keep their own servers. From the CLI, pass --server petstoreAPI=http://localhost:8080/api/v3. See Choosing the server in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I set OpenAPI server variables?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Pass serverVariables in the same executeOptions entry: { petstoreAPI: { serverVariables: { region: 'us' } } }. The variables you name change, and the rest keep the defaults the OpenAPI document declares. When the document declares several servers, also pass server with the URL template of the one you mean, exactly as declared. Server variables are an OpenAPI 3.x feature. For OpenAPI 2.0, override the whole server."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does the Runner fill in default values for workflow inputs?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. An input you leave out takes the default the workflow's inputs schema declares for it, found through allOf and behind references. A default under oneOf, anyOf or if is not applied. An input with no default that you leave out resolves to nothing, and a parameter built from it is not sent. See Input defaults in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I cancel a run or give it a timeout?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Pass an AbortSignal as the signal option of execute. AbortSignal.timeout(5000) gives the whole run five seconds. The signal is checked before each step and each retry, and it cancels the request in flight. A cancelled run throws an ExecutionError with the reason aborted. It does not come back as a failed result. See Cancellation in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I log or watch what the Runner does during a run?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Pass an observer to ArazzoRunner.load. It is called with an event for every workflow, step, attempt, criterion, and selected action, and for every document load and request, as the run happens. Requests carry what was sent, credentials included, so pass each event through new Redactor().event(event) before you log it. captureBodies: true adds request and response bodies. For a logger, loggingObserver from @usearazzo/runner/observability/logging writes every event as a masked record with a level, through pino, winston, or the console. See Observing a run in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does the Runner handle authentication?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes, with credentials you supply. Arazzo says nothing about credentials, so they come from outside the workflow. Static ones go in executeOptions, per API: an API key, a bearer token, basic auth, or an OAuth token for the security schemes its OpenAPI document declares. A requestInterceptor covers credentials computed per request. The Runner runs no OAuth flow. Documents behind a token or a client certificate are configured separately with the reference option, so credentials for an API never reach a host that only serves a document. The API reference has the details."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I pass an API key or a bearer token to the Runner?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In executeOptions, under the name your workflow document gives the API's source description. Its securities name the security schemes of that API's OpenAPI document: { petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }. Each entry reaches only the steps that call that API, so one workflow can use different credentials for different APIs. See Authentication in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does the Runner run OAuth flows?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "No. You obtain the token and the Runner sends it. A static token goes in securities. A token you fetch or refresh goes in a requestInterceptor, which runs before every request."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Does the Runner support mutual TLS?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. For API calls, plug in an httpClient that presents the client certificate. For loading documents, pass the certificate through the reference option. The two are configured separately. The API reference shows both in one example."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can the Runner load documents that require authentication?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Workflow and OpenAPI documents behind a token or a client certificate load through the reference option of ArazzoRunner.load. Document loading is separate from API calls, so credentials for an API never reach a host that only serves a document. See Document retrieval in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I swap the HTTP transport?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Pass an httpClient to ArazzoRunner.load (or to OpenAPIOperationExecutor): a function from the built request to a WHATWG Response. The default is global fetch in one line. undici, a pooled client, or a canned response for tests drop in the same way."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What happens when a step's criteria aren't met?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "That is a normal outcome, not an error. The step's successful flag is false and its onFailure action runs. With no matching action, the run ends with status: 'failed'. A broken document, such as a goto to a step that does not exist, throws an ExecutionError instead."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which versions does the Runner support?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Arazzo 1.0.0, 1.0.1, and 1.1.0 workflow documents, with OpenAPI 2.0, 3.0.x, and 3.1.x source descriptions. A workflow can also call workflows in other Arazzo documents."
-          }
-        }
-      ]
-    }
-    </script>
+    {% include faq.html class="mb-16" %}
+    {% include faq-schema.html %}
   </main>
 </div>
 </div>

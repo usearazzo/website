@@ -4,6 +4,34 @@ layout: base
 title: UseArazzo Validator - Validate and Lint Arazzo Documents
 description: Validate and lint Arazzo documents, with every problem reported by rule code and location. Free and open source, on npm as an alpha.
 permalink: /validator/
+faq:
+  - question: "How do I install the UseArazzo Validator?"
+    answer: |
+      Run `npm install @usearazzo/validator`. It is published as an alpha, so the API may still change before the stable release.
+  - question: "How do I validate an Arazzo document in JavaScript or TypeScript?"
+    answer: |
+      Call `validateURI` from `@usearazzo/validator` with a path or a URL. It resolves with an array of diagnostics, and an empty array means nothing was found. A document with problems is not an exception. For content already in memory, `validate` takes the text itself. Both are covered in the [API reference](/docs/validator/).
+  - question: "How do I validate an Arazzo document from the command line?"
+    answer: |
+      Run `npx @usearazzo/cli validate petstore-order.arazzo.yaml`. The [UseArazzo CLI](/cli/) wraps the Validator, prints every problem with its location, and exits with `1` when there is an error, so it works in CI too. The [CLI reference](/docs/cli/) lists every option.
+  - question: "What does the UseArazzo Validator check?"
+    answer: |
+      Every Arazzo object against the specification: required fields, types, unique IDs, steps and workflows that must exist in the document, and runtime expression syntax. It also checks that local `$ref` pointers in JSON Schemas resolve. JSON Schema validation is available on top, opt-in. The [API reference](/docs/validator/#rules) lists every rule.
+  - question: "What is the difference between the UseArazzo Validator and the CLI?"
+    answer: |
+      The Validator is the library that does the checking. The [UseArazzo CLI](/cli/) is a command that calls it and prints the result. The rules and the diagnostics are the same. Use the library inside your own code, such as an editor plugin, a service, or a test. Use the CLI in a terminal or a CI pipeline.
+  - question: "Can I use the UseArazzo Validator in an editor or a language server?"
+    answer: |
+      Yes. Every problem is a Language Server Protocol diagnostic with a range, a severity, a code, and a message, the shape editors already render. `validate` takes a `TextDocument`, so it fits a language server that already holds the open buffer.
+  - question: "Which Arazzo versions does the UseArazzo Validator support?"
+    answer: |
+      Arazzo 1.0.0, 1.0.1, and 1.1.0.
+  - question: "Is the UseArazzo Validator safe to run on documents I don't fully trust?"
+    answer: |
+      By default it reads only local `.json`, `.yaml`, and `.yml` files, and fetches the source descriptions a document names. For untrusted input, set `fileAllowList: []` and `sourceDescriptionsResolution: false`, or [confine reads to one directory](/docs/validator/#untrusted-directory).
+  - question: "Is the UseArazzo Validator free?"
+    answer: |
+      Yes. `@usearazzo/validator` is free, open-source, and licensed under Apache 2.0.
 ---
 
 <script type="application/ld+json">
@@ -206,172 +234,8 @@ console.log(errors[0]);</code></pre>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="mb-16">
-      <h2 class="text-2xl font-bold text-primary-dark mb-6">Frequently Asked Questions</h2>
-      <dl class="divide-y divide-gray-200 border-y border-gray-200">
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-1">
-              <span>Can I install the Validator today?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-1" class="faq-answer mt-3"><p class="text-gray-700">Yes. Run <code class="bg-gray-100 px-1 rounded">npm install @usearazzo/validator</code>. It is published as an alpha, so the API may still change before the stable release.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-2">
-              <span>Can I run the Validator from the command line?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-2" class="faq-answer mt-3"><p class="text-gray-700">Yes. Run <code class="bg-gray-100 px-1 rounded">npx @usearazzo/cli validate petstore-order.arazzo.yaml</code>. The <a href="{{ '/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">UseArazzo CLI</a> wraps the Validator, prints every problem with its location, and exits with <code class="bg-gray-100 px-1 rounded">1</code> when there is an error, so it works in CI too. The <a href="{{ '/docs/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a> lists every option.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-7">
-              <span>How do I validate an Arazzo document in JavaScript or TypeScript?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-7" class="faq-answer mt-3"><p class="text-gray-700">Call <code class="bg-gray-100 px-1 rounded">validateURI</code> from <code class="bg-gray-100 px-1 rounded">@usearazzo/validator</code> with a path or a URL. It resolves with an array of diagnostics, and an empty array means nothing was found. A document with problems is not an exception. For content already in memory, <code class="bg-gray-100 px-1 rounded">validate</code> takes the text itself. Both are covered in the <a href="{{ '/docs/validator/' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a>.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-8">
-              <span>What is the difference between the Validator and the CLI?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-8" class="faq-answer mt-3"><p class="text-gray-700">The Validator is the library that does the checking. The <a href="{{ '/cli/' | relative_url }}" class="text-primary-light underline hover:no-underline">UseArazzo CLI</a> is a command that calls it and prints the result. The rules and the diagnostics are the same. Use the library inside your own code, such as an editor plugin, a service, or a test. Use the CLI in a terminal or a CI pipeline.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-9">
-              <span>Can I use the Validator in an editor or a language server?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-9" class="faq-answer mt-3"><p class="text-gray-700">Yes. Every problem is a Language Server Protocol diagnostic with a range, a severity, a code, and a message, the shape editors already render. <code class="bg-gray-100 px-1 rounded">validate</code> takes a <code class="bg-gray-100 px-1 rounded">TextDocument</code>, so it fits a language server that already holds the open buffer.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-3">
-              <span>Is the Validator free?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-3" class="faq-answer mt-3"><p class="text-gray-700">Yes. <code class="bg-gray-100 px-1 rounded">@usearazzo/validator</code> is free, open-source, and licensed under Apache 2.0.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-4">
-              <span>What does it check?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-4" class="faq-answer mt-3"><p class="text-gray-700">Every Arazzo object against the specification: required fields, types, unique IDs, steps and workflows that must exist in the document, and runtime expression syntax. It also checks that local <code class="bg-gray-100 px-1 rounded">$ref</code> pointers in JSON Schemas resolve. JSON Schema validation is available on top, opt-in. The <a href="{{ '/docs/validator/#rules' | relative_url }}" class="text-primary-light underline hover:no-underline">API reference</a> lists every rule.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-5">
-              <span>Which Arazzo versions does it support?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-5" class="faq-answer mt-3"><p class="text-gray-700">Arazzo 1.0.0, 1.0.1, and 1.1.0.</p></dd>
-        </div>
-        <div class="py-4">
-          <dt>
-            <button type="button" class="faq-toggle group flex w-full items-center justify-between gap-4 text-left font-semibold text-primary-dark" aria-expanded="false" aria-controls="faq-answer-6">
-              <span>Is it safe to run on documents I don't fully trust?</span>
-              <span class="text-primary-light text-xl leading-none transition-transform group-aria-expanded:rotate-45" aria-hidden="true">+</span>
-            </button>
-          </dt>
-          <dd id="faq-answer-6" class="faq-answer mt-3"><p class="text-gray-700">By default it reads only local <code class="bg-gray-100 px-1 rounded">.json</code>, <code class="bg-gray-100 px-1 rounded">.yaml</code>, and <code class="bg-gray-100 px-1 rounded">.yml</code> files, and fetches the source descriptions a document names. For untrusted input, set <code class="bg-gray-100 px-1 rounded">fileAllowList: []</code> and <code class="bg-gray-100 px-1 rounded">sourceDescriptionsResolution: false</code>, or <a href="{{ '/docs/validator/#untrusted-directory' | relative_url }}" class="text-primary-light underline hover:no-underline">confine reads to one directory</a>.</p></dd>
-        </div>
-      </dl>
-    </section>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Can I install the Validator today?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Run npm install @usearazzo/validator. It is published as an alpha, so the API may still change before the stable release."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I run the Validator from the command line?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Run npx @usearazzo/cli validate petstore-order.arazzo.yaml. The UseArazzo CLI wraps the Validator, prints every problem with its location, and exits with 1 when there is an error, so it works in CI too. The CLI reference lists every option."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I validate an Arazzo document in JavaScript or TypeScript?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Call validateURI from @usearazzo/validator with a path or a URL. It resolves with an array of diagnostics, and an empty array means nothing was found. A document with problems is not an exception. For content already in memory, validate takes the text itself. Both are covered in the API reference."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is the difference between the Validator and the CLI?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The Validator is the library that does the checking. The UseArazzo CLI is a command that calls it and prints the result. The rules and the diagnostics are the same. Use the library inside your own code, such as an editor plugin, a service, or a test. Use the CLI in a terminal or a CI pipeline."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Can I use the Validator in an editor or a language server?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. Every problem is a Language Server Protocol diagnostic with a range, a severity, a code, and a message, the shape editors already render. validate takes a TextDocument, so it fits a language server that already holds the open buffer."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is the Validator free?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Yes. @usearazzo/validator is free, open-source, and licensed under Apache 2.0."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What does it check?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Every Arazzo object against the specification: required fields, types, unique IDs, steps and workflows that must exist in the document, and runtime expression syntax. It also checks that local $ref pointers in JSON Schemas resolve. JSON Schema validation is available on top, opt-in. The API reference lists every rule."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Which Arazzo versions does it support?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Arazzo 1.0.0, 1.0.1, and 1.1.0."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Is it safe to run on documents I don't fully trust?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "By default it reads only local .json, .yaml, and .yml files, and fetches the source descriptions a document names. For untrusted input, set fileAllowList: [] and sourceDescriptionsResolution: false, or confine reads to one directory."
-          }
-        }
-      ]
-    }
-    </script>
+    {% include faq.html class="mb-16" %}
+    {% include faq-schema.html %}
   </main>
 </div>
 </div>
