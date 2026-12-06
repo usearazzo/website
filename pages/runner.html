@@ -68,10 +68,10 @@ permalink: /runner/
       <div class="flex items-center gap-3 mb-4">
         <h1 class="text-4xl font-extrabold text-primary-dark">UseArazzo Runner</h1>
       </div>
-      <p class="text-xl text-gray-600 mb-6">Executes Arazzo workflows step by step against live APIs, and hands back a full run trace, not just a pass or fail.</p>
+      <p class="text-xl text-gray-600 mb-6">When a multi-step API workflow fails, "failed" is not enough. The Runner runs Arazzo workflows against live APIs and tells you what happened at every step.</p>
 
       <p class="text-gray-700 text-lg mb-6">
-        An Arazzo document describes a sequence of API calls. <code class="bg-gray-100 px-1 rounded">@usearazzo/runner</code> makes those calls. It sends real requests to the APIs behind the workflow's <a href="https://spec.openapis.org/oas/latest.html" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">OpenAPI</a> source descriptions, checks each step's success criteria, follows the control flow the document declares, and tells you what happened at every step.
+        A script that chains API calls by hand hides the sequence in code, and when one call fails you dig through logs to find which. An Arazzo document describes the sequence of calls instead. <code class="bg-gray-100 px-1 rounded">@usearazzo/runner</code> makes those calls. It sends real requests to the APIs behind the workflow's <a href="https://spec.openapis.org/oas/latest.html" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">OpenAPI</a> source descriptions, checks each step's success criteria, follows the control flow the document declares, and tells you what happened at every step.
       </p>
 
       <div class="flex flex-wrap gap-4 mb-8">

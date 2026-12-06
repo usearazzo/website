@@ -61,10 +61,10 @@ permalink: /validator/
       <div class="flex items-center gap-3 mb-4">
         <h1 class="text-4xl font-extrabold text-primary-dark">UseArazzo Validator</h1>
       </div>
-      <p class="text-xl text-gray-600 mb-6">Every violation against the Arazzo specification, with the location that caused it.</p>
+      <p class="text-xl text-gray-600 mb-6">An Arazzo document can parse cleanly and still be wrong. The Validator catches mistakes before a run does, with the line that caused each one.</p>
 
       <p class="text-gray-700 text-lg mb-6">
-        An Arazzo document can parse cleanly and still be wrong: two steps sharing an ID, a <code class="bg-gray-100 px-1 rounded">goto</code> to a step that does not exist, a runtime expression that does not parse. <code class="bg-gray-100 px-1 rounded">@usearazzo/validator</code> finds those problems before a run does, and reports each one with its line, its severity, and the rule it broke.
+        Two steps sharing an ID, a <code class="bg-gray-100 px-1 rounded">goto</code> to a step that does not exist, a runtime expression that does not parse: none of these break the YAML, so nothing complains until a run goes wrong. <code class="bg-gray-100 px-1 rounded">@usearazzo/validator</code> checks the document against the Arazzo specification and reports each problem with its line, its severity, and the rule it broke.
       </p>
 
       <div class="flex flex-wrap gap-4 mb-8">
