@@ -418,7 +418,7 @@ Error: the inputs of workflow "authenticateAndOrderPet" fail its "inputs" schema
   /preferredPetStatus  Expected one of "available", "pending", or "sold"
 ```
 
-The check needs three packages the CLI installs as optional dependencies. Without them, the run goes ahead unchecked and says so on stderr, `Warning: inputs are not validated: ...`. `--no-validate-inputs` turns the check off.
+The check uses packages the CLI installs with it, so it always runs; `--no-validate-inputs` turns it off. If those packages cannot be loaded, as after a broken install or on an unsupported Node.js version, the command stops with exit code 2 rather than running unchecked.
 
 ### Servers {#run-servers}
 
