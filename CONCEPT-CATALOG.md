@@ -160,6 +160,19 @@ fails it by definition; the README and the reference serve that reader):
   (`parseCriterionCondition`), and, now that the Validator is published, the
   "which expression belongs in which field" rules that were cut from this
   tutorial as document validation.
+- **Criterion objects (owner, website#35, recorded 2026-12-06):** a
+  tutorial for parsing and validating Criterion Objects, the sibling of the
+  runtime expressions one and the follow-up it left open. Covers the
+  `simple` condition (`parseCriterionCondition`) and, by the issue's
+  title, the criterion as a whole (`context`, `type`, `regex` / `jsonpath`
+  / `xpath` conditions). Same shape: one thing, a playground micro-app as
+  the end result, and a closing section on where parsing ends and Arazzo
+  document validation begins. Verified facts to reuse from the parsing
+  guide: a chained comparison fails, `&&` binds tighter than `||`, an
+  operand cannot contain `=` (`$request.query.a=b == 1` and
+  `$response.body#/a=b == 1` both fail), and a `jsonpath` criterion is
+  the way out (`$.pets[?@['a=b'] == 1]`). Needs a headline that passes the
+  search test before drafting.
 - Not a tutorial: "parse from a URL", "parse from a string", or any other
   input-shape variant. With default options the only difference is the
   argument; the reference's Inputs section covers all four.
