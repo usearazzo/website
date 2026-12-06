@@ -9,6 +9,7 @@ layout: base
   "headline": {{ page.title | jsonify }},
   "description": {{ page.description | jsonify }},
   "url": "{{ page.url | absolute_url }}",
+  "mainEntityOfPage": "{{ page.url | absolute_url }}",
   "image": "{{ page.image.path | absolute_url }}",
   "datePublished": "{{ page.date | date_to_xmlschema }}",
   "dateModified": "{{ page.last_modified_at | default: page.date | date_to_xmlschema }}",
@@ -17,7 +18,11 @@ layout: base
     "name": {{ page.author | jsonify }},
     "url": "{{ page.author_url }}"
   },
-  "publisher": { "@id": "{{ '/' | absolute_url }}" }
+  "publisher": { "@id": "{{ '/' | absolute_url }}" }{% if page.sources %},
+  "citation": [
+    {% for source in page.sources %}{ "@type": "CreativeWork", "name": {{ source.title | jsonify }}, "url": {{ source.url | jsonify }} }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]{% endif %}
 }
 </script>
 <script type="application/ld+json">
@@ -61,6 +66,7 @@ layout: base
       <a href="#{{ item.id }}" class="block text-gray-600 hover:text-primary-light">{{ item.title | escape }}</a>
       {% endfor %}
       {% if page.faq %}<a href="#faq" class="block text-gray-600 hover:text-primary-light">FAQ</a>{% endif %}
+      {% if page.sources %}<a href="#sources" class="block text-gray-600 hover:text-primary-light">Sources</a>{% endif %}
     </nav>
   </aside>
 
@@ -118,7 +124,18 @@ layout: base
       </section>
       {% endif %}
 
-      <footer class="{% if page.faq %}mt-8{% else %}mt-12 pt-6 border-t border-gray-200{% endif %} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {% if page.sources %}
+      <section id="sources" class="mt-12">
+        <h2 class="text-2xl font-bold text-primary-dark mb-4">Sources</h2>
+        <ul class="list-disc pl-6 space-y-2 text-gray-700">
+          {% for source in page.sources %}
+          <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">{{ source.title | escape }}</a></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
+
+      <footer class="{% if page.faq or page.sources %}mt-8{% else %}mt-12 pt-6 border-t border-gray-200{% endif %} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <a href="{{ '/docs/#guides' | relative_url }}" class="text-primary-light font-semibold hover:text-primary-dark transition-colors">&larr; Back to Guides</a>
         <p class="text-sm text-gray-700">Something unclear or wrong? Say so in <a href="https://github.com/orgs/usearazzo/discussions" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Discussions</a>.</p>
       </footer>

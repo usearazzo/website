@@ -1,0 +1,49 @@
+---
+layout: none
+---
+{%- assign base = site.url | append: site.baseurl -%}
+{%- assign guides = site.guides | sort: "order", "last" -%}
+# UseArazzo Full LLM Context
+
+> {{ site.description | strip_newlines }}
+> One entry per guide, tutorial, and reference page: the question it answers, a short answer, and related pages. Use the page itself for the full text, examples, and FAQ.
+
+## Guides
+
+Evergreen explanations of APIs, API description formats, and Arazzo documents.
+{% for doc in guides %}{% if doc.answer %}
+### {{ doc.title }}
+- URL: {{ base }}{{ doc.url }}
+- Primary query: {{ doc.answer.query }}
+- Quick answer: {{ doc.answer.text }}
+- Related pages: {% for r in doc.answer.related %}{{ base }}{{ r }}{% unless forloop.last %}, {% endunless %}{% endfor %}
+- Updated: {{ doc.last_modified_at | default: doc.date | date: "%Y-%m-%d" }}
+{% endif %}{% endfor %}
+## Tutorials
+
+One use case and one package each, runnable end to end.
+{% for doc in site.tutorials %}{% if doc.answer %}
+### {{ doc.title }}
+- URL: {{ base }}{{ doc.url }}
+- Primary query: {{ doc.answer.query }}
+- Quick answer: {{ doc.answer.text }}
+- Related pages: {% for r in doc.answer.related %}{{ base }}{{ r }}{% unless forloop.last %}, {% endunless %}{% endfor %}
+- Updated: {{ doc.last_modified_at | default: doc.date | date: "%Y-%m-%d" }}
+{% endif %}{% endfor %}
+## Reference
+
+The public commands, functions, options, and errors of each package, checked against the package source.
+{% assign packages = site.reference | map: "package" | map: "name" | uniq %}{% for name in packages %}{% assign pages = site.reference | where_exp: "r", "r.package.name == name" | sort: "order" %}{% for doc in pages %}{% if doc.answer %}
+### {{ doc.title }}
+- URL: {{ base }}{{ doc.url }}
+- Package: {{ doc.package.name }}
+- Primary query: {{ doc.answer.query }}
+- Quick answer: {{ doc.answer.text }}
+- Related pages: {% for r in doc.answer.related %}{{ base }}{{ r }}{% unless forloop.last %}, {% endunless %}{% endfor %}
+- Updated: {{ doc.last_modified_at | default: doc.date | date: "%Y-%m-%d" }}
+{% endif %}{% endfor %}{% endfor %}
+## Discovery files
+
+- [Short LLM context]({{ base }}/llms.txt): products, compatibility, FAQ, and every page
+- [Sitemap]({{ base }}/sitemap.xml): every public URL on the site
+- [Atom feed]({{ base }}/feed.xml): blog posts, newest first

@@ -10,6 +10,14 @@ package:
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/runner
 nav_title: "Overview"
 order: 1
+answer:
+  query: "How do I run an Arazzo workflow from JavaScript?"
+  text: "Install `@usearazzo/runner`, load the document with `const runner = await ArazzoRunner.load(uri)`, then call `await runner.execute(workflowId, { inputs })`. The result has the workflow's `status`, its `outputs`, and a record of every step in run order. `ArazzoRunner` wires four public building blocks (DocumentRegistry, OpenAPIOperationExecutor, StepExecutor, WorkflowExecutor) that can be swapped one at a time."
+  related:
+    - /runner/
+    - /docs/runner/workflows/
+    - /docs/runner/connecting-to-apis/
+    - /docs/cli/
 toc:
 - id: install
   title: Installation

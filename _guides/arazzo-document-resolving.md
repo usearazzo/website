@@ -4,6 +4,7 @@ description: "Why an Arazzo document is rarely the one file it looks like, and w
 lead: "An Arazzo document looks like one self-contained file. As soon as its inputs use the JSON Schema $ref keyword, it is one file of several, and only bundling makes it a compound document again. What resolving, bundling, and dereferencing each do to those references, why a schema's identity is not its location, and what to expect from a good implementation of each."
 summary: "Why an Arazzo document is rarely the one file it looks like, and what resolving, bundling, and dereferencing each do about it."
 date: 2026-09-22
+last_modified_at: 2026-12-06
 image:
   path: /assets/images/guides/arazzo-document-resolving.png
   webp: /assets/images/guides/arazzo-document-resolving.webp
@@ -11,6 +12,12 @@ image:
   height: 630
   alt: "Three document sheets on the left, the first pointing at the other two with dotted arrows and the third pointing back at itself; an arrow leads to one taller sheet on the right that holds three stacked blocks"
   caption: "Resolving: several files in, one document out, and the loop still there."
+answer:
+  query: "How do I resolve $ref references in an Arazzo document?"
+  text: "Once an Arazzo document's inputs use the JSON Schema `$ref` keyword, it is several files. Three jobs deal with that: resolving computes the set of files the workflow consists of, bundling copies them into one movable file, and dereferencing replaces each reference with its target. A schema's `$id` is its identity, not its location, which every one of the three has to respect."
+  related:
+    - /docs/resolver/
+    - /docs/guides/arazzo-document-parsing/
 toc:
   - id: the-end-result
     title: What a resolved document looks like
@@ -28,6 +35,17 @@ toc:
     title: Where resolving should stop
   - id: next-steps
     title: Next steps
+sources:
+  - title: "Arazzo Specification"
+    url: https://spec.openapis.org/arazzo/latest.html
+  - title: "RFC 3986: Uniform Resource Identifier (URI), Generic Syntax"
+    url: https://datatracker.ietf.org/doc/html/rfc3986
+  - title: "RFC 6901: JavaScript Object Notation (JSON) Pointer"
+    url: https://datatracker.ietf.org/doc/html/rfc6901
+  - title: "JSON Schema 2020-12 Core"
+    url: https://json-schema.org/draft/2020-12/json-schema-core
+  - title: "JSON Schema bundling finally formalised"
+    url: https://json-schema.org/blog/posts/bundling-json-schema-compound-documents
 faq:
   - question: "Is an Arazzo document self-contained?"
     answer: |

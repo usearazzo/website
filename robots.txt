@@ -2,6 +2,82 @@
 layout: none
 ---
 User-agent: *
-Disallow:
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow GPTBot
+User-agent: GPTBot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow ClaudeBot
+User-agent: ClaudeBot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Google-Extended
+User-agent: Google-Extended
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow CCBot
+User-agent: CCBot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Bytespider
+User-agent: Bytespider
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow PerplexityBot
+User-agent: PerplexityBot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Perplexity-User
+User-agent: Perplexity-User
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow OAI-SearchBot
+User-agent: OAI-SearchBot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow ChatGPT-User
+User-agent: ChatGPT-User
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Claude-SearchBot
+User-agent: Claude-SearchBot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Claude-User
+User-agent: Claude-User
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow bingbot
+User-agent: bingbot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Amazonbot
+User-agent: Amazonbot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow coccocbot
+User-agent: coccocbot
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+# Explicitly allow Applebot-Extended
+User-agent: Applebot-Extended
+Allow: /
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 Sitemap: {{ site.url }}{{ site.baseurl }}/sitemap.xml

@@ -8,6 +8,13 @@ package:
   name: "@usearazzo/validator"
   npm: https://www.npmjs.com/package/@usearazzo/validator
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/validator
+answer:
+  query: "How do I validate an Arazzo document in JavaScript?"
+  text: "Install `@usearazzo/validator` and call `validateURI(uri)` for a path or URL, or `validate(textDocument)` for content in memory. Both return Language Server Protocol diagnostics with a range, severity, code, and message. JSON Schema validation is opt-in, and options restrict file and network access for untrusted documents. The reference lists every rule per Arazzo object."
+  related:
+    - /validator/
+    - /docs/cli/
+    - /docs/guides/getting-started/
 toc:
   - id: install
     title: Installation

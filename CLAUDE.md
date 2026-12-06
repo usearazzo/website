@@ -412,6 +412,34 @@ Each product page has a visible FAQ section at the bottom with matching `FAQPage
 ### robots.txt / llms.txt
 Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
 
+### Answer-engine polish (2026-12-06, usearazzo/usearazzo#2 item 13, modelled on vaultaire.app)
+- **`robots.txt` mirrors Vaultaire's**: `User-agent: *` plus the same fifteen named crawlers in the
+  same order (Vaultaire's fourteen plus `Applebot-Extended`), each `Allow: /` with
+  `Content-Signal: search=yes, ai-input=yes, ai-train=yes` (owner chose all yes). No `Disallow`:
+  Vaultaire's `/go/` is their own redirect path. A crawler that matches a named group ignores the
+  `*` group, so any future `Disallow` must be repeated in every named group.
+- **`llms-full.txt` is a quick-answer inventory, not full text** (owner's choice; Vaultaire's is the
+  same shape). One entry per guide, tutorial, and reference page from the page's `answer` front
+  matter (`query`, the question it answers; `text`, a short answer that leads with the answer;
+  `related`, root-relative paths). A docs page without `answer` is left out, so **a new guide,
+  tutorial, or reference page needs an `answer`**, checked against the page like any other copy.
+  `llms.txt` ends with a "Discovery files" section linking it, the sitemap, and the feed.
+- **Guide `sources`** (optional front matter, list of `{title, url}`): primary sources the guide
+  rests on (specifications, RFCs, release notes), rendered as a "Sources" section after the FAQ with
+  a sidebar link, and as `citation` in the TechArticle JSON-LD. Five guides have one; getting
+  started has none. Every URL curl-checked; no tool repositories. A guide `answer` follows the
+  vendor-neutral rule: it names no UseArazzo package (`related` links the reference instead).
+- **Tutorial HowTo**: a toc item with `step: "<one-line instruction>"` becomes a `HowToStep` in a
+  `HowTo` JSON-LD block (`_layouts/tutorial.html`); "The end result" and "Next steps" carry no
+  `step`. Google retired HowTo rich results in 2023, so the Rich Results Test does not show it; it
+  is for other answer engines.
+- TechArticle blocks (guide, tutorial, reference, post layouts) carry `mainEntityOfPage`.
+- `head.html` has `{% feed_meta %}` (the feed's `<link rel="alternate">`).
+- The default `image` in `_config.yml` is a hash with width, height, and alt, so pages without a
+  hero send `og:image:width/height/alt` and `twitter:image:alt`. A page's own `image` hash merges
+  over it key by key, so a hero must set `path`, `width`, `height`, and `alt`, or it inherits the
+  Fork mark's size and alt.
+
 ## Blog
 
 - Posts live in `_posts/` as Markdown with permalink `/blog/:title/` (set via `collections.posts` in `_config.yml`)

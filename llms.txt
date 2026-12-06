@@ -130,3 +130,9 @@ UseArazzo is built end to end on [SpecLynx](https://github.com/speclynx): the se
 - [Toolkit source](https://github.com/usearazzo/arazzo-toolkit)
 - [Discussions](https://github.com/orgs/usearazzo/discussions)
 - [Contact](mailto:{{ site.email }}): {{ site.email }}
+
+## Discovery files
+
+- [Sitemap]({{ site.url }}{{ site.baseurl }}/sitemap.xml): every public URL on the site
+- [Full LLM context]({{ site.url }}{{ site.baseurl }}/llms-full.txt): one entry per guide, tutorial, and reference page, with the question it answers, a short answer, and related pages
+- [Atom feed]({{ site.url }}{{ site.baseurl }}/feed.xml): blog posts, newest first

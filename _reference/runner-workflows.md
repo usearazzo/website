@@ -10,6 +10,13 @@ package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/runner
+answer:
+  query: "How does @usearazzo/runner run an Arazzo workflow?"
+  text: "`execute` runs a workflow's steps in order, evaluates each step's success criteria, and follows its `goto`, `retry`, and `end` actions; it also runs `dependsOn` workflows, sub-workflows, and workflows in other Arazzo documents. Inputs can be checked against the workflow's `inputs` schema, and a run can be cancelled with an AbortSignal. The result's `status` is `completed`, `ended`, `failed`, or `transferred`."
+  related:
+    - /docs/runner/
+    - /docs/runner/errors/
+    - /docs/runner/observability/
 toc:
 - id: workflow-executor
   title: WorkflowExecutor

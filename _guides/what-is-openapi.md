@@ -5,7 +5,7 @@ summary: "What OpenAPI is and what an OpenAPI description holds, shown with one 
 lead: "OpenAPI is a format for writing an HTTP API down in a file that both people and programs can read. This guide explains what is in such a file, takes one real operation apart, and shows the limits of the format."
 order: 3
 date: 2026-11-19
-last_modified_at: 2026-11-26
+last_modified_at: 2026-12-06
 image:
   path: /assets/images/guides/what-is-openapi.png
   webp: /assets/images/guides/what-is-openapi.webp
@@ -13,6 +13,12 @@ image:
   height: 630
   alt: "A sheet of paper headed OpenAPI, with three rows of labelled lines, stands between a rounded square with a command prompt on the left and a solid square with three stacked bars on the right, joined to both by a line"
   caption: "The contract between two programs, written down."
+answer:
+  query: "What is OpenAPI?"
+  text: "OpenAPI is a format for writing an HTTP API down in a file that people and programs can read: its servers, paths, operations, parameters, responses, and data shapes (as JSON Schema). Swagger was the format's first name; Swagger 2.0 and OpenAPI 2.0 are the same format, and from 3.0 on there is only OpenAPI. The guide takes one Petstore operation apart, compares versions 2.0 to 3.2, and shows that one description does not say how calls combine into a workflow."
+  related:
+    - /docs/guides/what-is-an-api/
+    - /docs/guides/what-is-asyncapi/
 toc:
   - id: what-is-openapi
     title: What is OpenAPI?
@@ -32,6 +38,17 @@ toc:
     title: The limits of OpenAPI
   - id: next-steps
     title: Next steps
+sources:
+  - title: "OpenAPI Specification"
+    url: https://spec.openapis.org/oas/latest.html
+  - title: "OpenAPI Specification, Appendix A: Revision History"
+    url: https://spec.openapis.org/oas/latest.html#appendix-a-revision-history
+  - title: "OpenAPI Specification repository"
+    url: https://github.com/OAI/OpenAPI-Specification
+  - title: "JSON Schema 2020-12"
+    url: https://json-schema.org/draft/2020-12
+  - title: "Swagger Petstore OpenAPI description"
+    url: https://petstore3.swagger.io/api/v3/openapi.json
 faq:
   - question: "What does OAS stand for?"
     answer: |

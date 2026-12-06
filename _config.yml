@@ -48,7 +48,13 @@ defaults:
       layout: default
       # Link preview card (LinkedIn, Slack, X, Facebook). Blog posts override this
       # with their own hero image via front matter.
-      image: /assets/images/social/og-default-2026-09.png
+      # A hash, so jekyll-seo-tag also sends og:image:width/height and og:image:alt / twitter:image:alt.
+      # Front matter that sets its own `image` hash merges over these keys.
+      image:
+        path: /assets/images/social/og-default-2026-09.png
+        width: 1200
+        height: 630
+        alt: "The UseArazzo Fork mark, a green tile with one step splitting into two and rejoining, above the words UseArazzo.com"
   - scope:
       path: ""
       type: posts

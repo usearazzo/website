@@ -13,17 +13,27 @@ image:
   caption: "One line does not parse, the caret says where, and the run waits."
 stylesheets:
   - /assets/css/ast-tree.css
+answer:
+  query: "How do I parse and validate an Arazzo runtime expression?"
+  text: "Use `parseRuntimeExpression` from `@usearazzo/parser`: a valid expression such as `$steps.find-pet.outputs.petId` returns a syntax tree, and an invalid one reports where it stops parsing (`maxMatched`). The tutorial checks every step output of a document and prints each invalid expression with a caret. A valid expression can still be wrong where it sits; that is Arazzo document validation, the Validator's job."
+  related:
+    - /docs/parser/
+    - /validator/
 toc:
   - id: the-end-result
     title: The end result
   - id: install
     title: Install the parser
+    step: "Download adopt-a-pet.arazzo.yaml and petstore.openapi.yaml into a new directory, and install the parser and its helper package there with npm."
   - id: parse-one
     title: Parse one expression
+    step: "Call parseRuntimeExpression('$steps.find-pet.outputs.petId') and print result.success and the syntax tree it returns."
   - id: valid-or-not
     title: Tell valid from invalid
+    step: "Write a check function that prints an expression and a caret under result.maxMatched when result.success is false."
   - id: run
     title: Run it on a document
+    step: "Parse the sample document with parseArazzo and source maps, run check on every step output, and print file:line:column for each invalid expression."
   - id: where-parsing-ends
     title: Where parsing ends
   - id: next-steps

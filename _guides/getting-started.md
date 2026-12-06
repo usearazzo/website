@@ -14,6 +14,13 @@ image:
   height: 630
   alt: "The UseArazzo Fork mark on the left, joined by a line to a play button in the middle and an open book on the right"
   caption: "Start here: one workflow, the whole toolkit."
+answer:
+  query: "How do I validate and run an Arazzo workflow?"
+  text: "Run `npx @usearazzo/cli validate <document>` to check an Arazzo document, then `npx @usearazzo/cli run-workflow <document> -w <workflowId> --inputs '<json>'` to run one of its workflows against the live APIs it describes. The guide does both with a sample order workflow against the public Swagger Petstore, shows what validation reports for a broken copy, stops a bad document before the run with `validate ... && run-workflow ...`, and gates CI with the two commands as separate job steps. It needs Node.js 22.15.0 or newer, except 23."
+  related:
+    - /cli/
+    - /docs/cli/
+    - /runner/
 toc:
   - id: validate
     title: 1. Validate a workflow

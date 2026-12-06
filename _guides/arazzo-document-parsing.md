@@ -4,7 +4,7 @@ description: "Why reading an Arazzo document properly is harder than loading YAM
 lead: "An Arazzo document is several languages in one file, and one file in a network of documents. Why reading one properly is harder than loading YAML, what a tool needs from a parser, and what a good result looks like."
 summary: "Why reading an Arazzo document properly is harder than loading YAML, and what a tool should expect from a parser."
 date: 2026-09-03
-last_modified_at: 2026-09-21
+last_modified_at: 2026-12-06
 image:
   path: /assets/images/guides/arazzo-document-parsing.png
   webp: /assets/images/guides/arazzo-document-parsing.webp
@@ -14,6 +14,13 @@ image:
   caption: "Parsing: a document goes in, the gears turn, a tree you can walk comes out."
 stylesheets:
   - /assets/css/ast-tree.css
+answer:
+  query: "How do I parse an Arazzo document?"
+  text: "Loading the YAML is only the first layer: an Arazzo document also holds runtime expressions, criterion conditions, and source descriptions that point at other documents. A good parser keeps source positions, reports problems instead of stopping at the first, parses the runtime expression and condition grammars, leaves JSONPath, XPath, and regular expressions to their own libraries, and walks source descriptions without looping on cycles. The guide shows each problem and what a good parse gives you."
+  related:
+    - /docs/parser/
+    - /docs/tutorials/parse-arazzo-runtime-expressions/
+    - /docs/tutorials/list-arazzo-workflow-dependencies/
 toc:
   - id: the-end-result
     title: What a parsed document looks like
@@ -27,6 +34,23 @@ toc:
     title: Where parsing should stop
   - id: next-steps
     title: Next steps
+sources:
+  - title: "Arazzo Specification 1.1.0"
+    url: https://spec.openapis.org/arazzo/v1.1.0.html
+  - title: "YAML Ain't Markup Language (YAML) version 1.2.2"
+    url: https://yaml.org/spec/1.2.2/
+  - title: "RFC 6901: JavaScript Object Notation (JSON) Pointer"
+    url: https://datatracker.ietf.org/doc/html/rfc6901
+  - title: "RFC 9535: JSONPath, Query Expressions for JSON"
+    url: https://datatracker.ietf.org/doc/html/rfc9535
+  - title: "JSON Schema 2020-12"
+    url: https://json-schema.org/draft/2020-12
+  - title: "Language Server Protocol"
+    url: https://microsoft.github.io/language-server-protocol/
+  - title: "OAI/Arazzo-Specification issue #518"
+    url: https://github.com/OAI/Arazzo-Specification/issues/518
+  - title: "The one Arazzo condition no tool can evaluate safely"
+    url: https://vladimirgorej.com/blog/the-one-arazzo-condition-no-tool-can-evaluate-safely/
 faq:
   - question: "Can Arazzo documents be written in JSON or YAML?"
     answer: |

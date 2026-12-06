@@ -7,6 +7,12 @@ package:
   name: "@usearazzo/resolver"
   npm: https://www.npmjs.com/package/@usearazzo/resolver
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/resolver
+answer:
+  query: "How do I dereference or bundle an Arazzo or OpenAPI document in JavaScript?"
+  text: "Install `@usearazzo/resolver`. Its dereference functions replace every reference with its target, bundle functions copy external references into one file, and resolve functions return the set of documents a document references. Each works on Arazzo and OpenAPI documents, given a path or URL, or an element the parser returned; `toValue`, `toJSON`, and `toYAML` turn the result into plain JavaScript, JSON, or YAML."
+  related:
+    - /docs/guides/arazzo-document-resolving/
+    - /docs/parser/
 toc:
   - id: install
     title: Installation

@@ -11,23 +11,36 @@ image:
   height: 630
   alt: "A rounded-square document node on the left with three lines branching to three nodes; the middle one continues to a fourth node that loops back to the first with a dotted line, and the bottom one is drawn as a dashed outline with a gap in its line"
   caption: "One entry document, everything it reaches, and the one it cannot."
+answer:
+  query: "How do I list the documents an Arazzo workflow depends on?"
+  text: "Parse the entry document with `@usearazzo/parser` and `sourceDescriptions: true`, then walk the parsed source descriptions recursively, noting what each document is (OpenAPI or Arazzo), which ones are shared, and which could not be read. The tutorial builds a short Node.js script that prints the result as a Mermaid graph, with problems on stderr, and has a playground that runs the same walk on any URL."
+  related:
+    - /docs/parser/
+    - /docs/guides/arazzo-document-parsing/
 toc:
   - id: the-end-result
     title: The end result
   - id: install
     title: Install the parser
+    step: "Download onboarding.arazzo.yaml, adopt-a-pet.arazzo.yaml, and petstore.openapi.yaml into a new directory, and install the parser and its helper package there with npm."
   - id: parse
     title: Parse the entry document
+    step: "Save inventory.mjs, which parses the entry document given on the command line with parseArazzo and prints its title and Arazzo version."
   - id: source-descriptions
     title: Follow the source descriptions
+    step: "Pass sourceDescriptions: true in parserOpts so the parser also fetches and parses every document the sourceDescriptions array points at, then loop over the entry document's source descriptions."
   - id: describe
     title: Say what each document is
+    step: "Tell each parsed document apart by its element type (arazzoSpecification1, openApi3_1, swagger) and print its format and version."
   - id: recurse
     title: Walk into workflow documents
+    step: "Walk recursively into every Arazzo source description and print the documents and their links as a Mermaid graph, drawing and walking a shared document only once."
   - id: problems
     title: Report the problems
+    step: "Print each source description's parse errors and warnings to standard error under its name, count the errors, and exit with code 1 when there are any."
   - id: run
     title: Run it
+    step: "Run node inventory.mjs onboarding.arazzo.yaml and paste the Mermaid graph it prints wherever Mermaid renders."
   - id: next-steps
     title: Next steps
 faq:

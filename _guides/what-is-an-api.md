@@ -5,7 +5,7 @@ summary: "What an API is, and what a REST API is, shown with one real call."
 lead: "An API is how one piece of software asks another for something. This guide explains what that means, what makes an API a REST API, and takes one real call apart, piece by piece."
 order: 2
 date: 2026-11-13
-last_modified_at: 2026-11-21
+last_modified_at: 2026-12-06
 image:
   path: /assets/images/guides/what-is-an-api.png
   webp: /assets/images/guides/what-is-an-api.webp
@@ -13,6 +13,12 @@ image:
   height: 630
   alt: "A rounded square with a command prompt on the left and a solid square with three stacked bars on the right, joined by an arrow going out and an arrow coming back, with a dashed vertical line between them"
   caption: "One program asks, the other answers, and a contract sits between them."
+answer:
+  query: "What is an API?"
+  text: "An API (Application Programming Interface) is how one piece of software asks another for something: a request goes out, a response comes back. A REST API uses HTTP as it was designed, with URLs for its resources, HTTP methods, and status codes. The guide takes one real call to the public Swagger Petstore apart, request and response, and shows why an API is a contract."
+  related:
+    - /docs/guides/what-is-openapi/
+    - /docs/guides/what-is-asyncapi/
 toc:
   - id: what-is-an-api
     title: What is an API?
@@ -34,6 +40,15 @@ toc:
     title: Where one call stops
   - id: next-steps
     title: Next steps
+sources:
+  - title: "Roy Fielding, Architectural Styles and the Design of Network-based Software Architectures (2000)"
+    url: https://ics.uci.edu/~fielding/pubs/dissertation/top.htm
+  - title: "RFC 9110: HTTP Semantics"
+    url: https://datatracker.ietf.org/doc/html/rfc9110
+  - title: "OpenAPI Specification"
+    url: https://spec.openapis.org/oas/latest.html
+  - title: "Swagger Petstore OpenAPI description"
+    url: https://petstore3.swagger.io/api/v3/openapi.json
 faq:
   - question: "What does API stand for?"
     answer: |

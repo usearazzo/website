@@ -9,6 +9,7 @@ layout: base
   "headline": {{ page.title | jsonify }},
   "description": {{ page.description | jsonify }},
   "url": "{{ page.url | absolute_url }}",
+  "mainEntityOfPage": "{{ page.url | absolute_url }}",
   "image": "{{ page.image.path | absolute_url }}",
   "datePublished": "{{ page.date | date_to_xmlschema }}",
   "dateModified": "{{ page.last_modified_at | default: page.date | date_to_xmlschema }}",

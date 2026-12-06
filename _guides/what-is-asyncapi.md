@@ -5,7 +5,7 @@ summary: "What AsyncAPI is and what an AsyncAPI document holds, shown with one r
 lead: "AsyncAPI is a format for writing an event-driven API down in a file that both people and programs can read. This guide sends one real message, finds every piece of it in an AsyncAPI document, and shows the limits of the format."
 order: 4
 date: 2026-11-21
-last_modified_at: 2026-11-26
+last_modified_at: 2026-12-06
 image:
   path: /assets/images/guides/what-is-asyncapi.png
   webp: /assets/images/guides/what-is-asyncapi.webp
@@ -13,6 +13,12 @@ image:
   height: 630
   alt: "A sheet of paper headed AsyncAPI, with three rows of labelled lines and arrows, stands in the middle. A rounded square with a signal sign on the left sends an envelope into it, and three envelopes travel on to three solid squares on the right"
   caption: "Nobody asks. One sends, and everyone who listens receives."
+answer:
+  query: "What is AsyncAPI?"
+  text: "AsyncAPI is a format for describing event-driven APIs, the kind that send messages over a broker or protocol such as Kafka, MQTT, or WebSocket. A document lists channels, operations (send or receive), messages, and their schemas. The guide sends one real MQTT message with the AsyncAPI project's Streetlights example, finds each piece of it in the document, and explains how versions 2 and 3 differ."
+  related:
+    - /docs/guides/what-is-openapi/
+    - /docs/guides/what-is-an-api/
 toc:
   - id: what-is-asyncapi
     title: What is AsyncAPI?
@@ -32,6 +38,17 @@ toc:
     title: The limits of AsyncAPI
   - id: next-steps
     title: Next steps
+sources:
+  - title: "AsyncAPI Specification 3.1.0"
+    url: https://www.asyncapi.com/docs/reference/specification/v3.1.0
+  - title: "AsyncAPI specification repository"
+    url: https://github.com/asyncapi/spec
+  - title: "AsyncAPI 3.0.0 Release Notes"
+    url: https://www.asyncapi.com/blog/release-notes-3.0.0
+  - title: "AsyncAPI joins Linux Foundation"
+    url: https://www.asyncapi.com/blog/asyncapi-joins-linux-foundation
+  - title: "Streetlights MQTT example"
+    url: https://github.com/asyncapi/spec/blob/master/examples/streetlights-mqtt-asyncapi.yml
 faq:
   - question: "What does AsyncAPI stand for?"
     answer: |

@@ -10,6 +10,12 @@ package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/runner
+answer:
+  query: "How do I log or trace an Arazzo workflow run?"
+  text: "Pass an `observer` to `ArazzoRunner.load`. It receives typed events for workflows, steps, attempts, criteria with the values they read, and every request with its response (bodies with `captureBodies: true`). `Redactor` masks credentials before events leave the process, and adapters write masked logs (`loggingObserver`), stream events (`eventStream`), or trace runs with OpenTelemetry (`ArazzoRunnerInstrumentation`)."
+  related:
+    - /docs/runner/
+    - /docs/runner/workflows/
 toc:
 - id: observer
   title: The observer

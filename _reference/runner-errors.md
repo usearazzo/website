@@ -10,6 +10,12 @@ package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/runner
+answer:
+  query: "What errors does @usearazzo/runner throw?"
+  text: "A run that fails does not throw: it resolves with `status: 'failed'`. The runner throws only when a run cannot go on. Every error it throws extends `ArazzoRunnerError`, except one your own `inputsValidator` throws, which is rethrown as it is: `ExecutionError`, `ClientError`, `ResolverError`, `CriterionError`, `RuntimeExpressionError`, `InvalidEntryDocumentError`, `DocumentLoadError`, and `InvalidInputsError`. Four of them (`ExecutionError`, `ResolverError`, `CriterionError`, `RuntimeExpressionError`) carry a `reason` code to compare against."
+  related:
+    - /docs/runner/
+    - /docs/runner/workflows/
 toc: []
 ---
 

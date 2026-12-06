@@ -8,6 +8,13 @@ package:
   name: "@usearazzo/cli"
   npm: https://www.npmjs.com/package/@usearazzo/cli
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/cli
+answer:
+  query: "How do I validate an Arazzo document or run a workflow from the command line?"
+  text: "Use `@usearazzo/cli`: `npx @usearazzo/cli validate <document>` checks a file or URL and exits 1 when a problem at or above `--fail-severity` is found; `npx @usearazzo/cli run-workflow <document> -w <workflowId> --inputs <json|file>` runs a workflow and exits 0 when it completed or ended, 1 when it failed, 2 when it could not run. Options cover output formats (stylish, JSON), servers, timeouts, and a configuration file."
+  related:
+    - /cli/
+    - /docs/validator/
+    - /docs/runner/
 toc:
   - id: install
     title: Installation

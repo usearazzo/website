@@ -10,6 +10,13 @@ package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/runner
+answer:
+  query: "How do I set the server or credentials when running an Arazzo workflow?"
+  text: "Pass `executeOptions` to `runner.execute(workflowId, { inputs, executeOptions })`, keyed by the name of each source description: `server` overrides where its requests go, and `securities` gives credentials for the security schemes its OpenAPI document declares. Credentials computed per request go through a `requestInterceptor`, and a custom `httpClient` on `OpenAPIOperationExecutor` replaces the global `fetch`. Arazzo is auth-agnostic, so credentials never live in the Arazzo document."
+  related:
+    - /runner/
+    - /docs/runner/
+    - /docs/cli/
 toc:
 - id: source-options
   title: Options per API

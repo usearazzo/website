@@ -28,6 +28,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/images/favicons/favicon-16x16.png' | relative_url }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ '/apple-touch-icon.png' | relative_url }}">
   <link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
+  {% feed_meta %}
   {%- if page.prism %}
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
   {%- endif %}
