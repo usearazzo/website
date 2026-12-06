@@ -1,5 +1,5 @@
 name: Submit a resource
-description: Suggest an external Arazzo resource for the Ecosystem registry at usearazzo.com/ecosystem/
+description: Suggest an Arazzo resource for the Ecosystem registry at usearazzo.com/ecosystem/
 title: "[resource] "
 body:
   - type: markdown

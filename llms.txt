@@ -113,7 +113,7 @@ UseArazzo is built end to end on [SpecLynx](https://github.com/speclynx): the se
 {% endif %}{% endfor %}{% endunless %}{% endfor %}
 ## Arazzo Ecosystem
 
-- [Arazzo Ecosystem]({{ site.url }}{{ site.baseurl }}/ecosystem/): a registry of Arazzo resources (UseArazzo's own tools are listed under the same rules as everyone else's; its own articles and guides are not): articles, videos, tools, the specification, examples in the wild, and anything else on-topic
+- [Arazzo Ecosystem]({{ site.url }}{{ site.baseurl }}/ecosystem/): a registry of Arazzo resources: articles, videos, tools, the specification, examples in the wild, and anything else on-topic. UseArazzo's own tools are listed under the same rules as everyone else's; its posts, guides, and tutorials are not
 - Section anchors on that page: [#spec]({{ site.url }}{{ site.baseurl }}/ecosystem/#spec), [#tools]({{ site.url }}{{ site.baseurl }}/ecosystem/#tools), [#articles]({{ site.url }}{{ site.baseurl }}/ecosystem/#articles), [#videos]({{ site.url }}{{ site.baseurl }}/ecosystem/#videos), [#examples]({{ site.url }}{{ site.baseurl }}/ecosystem/#examples), [#other]({{ site.url }}{{ site.baseurl }}/ecosystem/#other)
 
 ## Blog

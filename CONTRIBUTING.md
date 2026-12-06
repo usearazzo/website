@@ -30,7 +30,9 @@ Two ways to submit:
    both a person and their organisation, write the person first, joined by a comma:
    `Jane Doe, Acme Inc.`
 4. Drop the `<span class="note">` line if you have nothing to say.
-5. Match the surrounding indentation so the diff stays one clean block.
+5. Match the surrounding indentation so the diff stays one clean block. Links to usearazzo.com
+   pages (UseArazzo's own tools) are the one exception to the snippet: they use `relative_url`
+   and open in the same tab, without `target` or `rel`.
 6. For a YouTube video, add an embedded player as the last line inside the `<li>`, using the
    privacy-enhanced domain and the video's id:
 
@@ -64,7 +66,7 @@ Any vendor is welcome and listing is free. A resource is accepted when it:
 2. is reachable at a stable URL, and
 3. is not a duplicate of something already listed.
 
-UseArazzo's own tools are listed under the same rules as everyone else's. Its own articles, guides, and tutorials are not listed; they have the rest of the site.
+UseArazzo's own tools are listed under the same rules as everyone else's. Its own posts, guides, and tutorials are not listed; they have the rest of the site.
 
 ## Previewing locally
 
