@@ -257,7 +257,7 @@ pages/
                                  # filled "API reference" for published ("CLI reference" on the CLI card), outline "README on
                                  # GitHub" for the rest). No spec
                                  # section: the Ecosystem page's #spec covers it
-  ecosystem.html                 # "Arazzo Ecosystem" registry of EXTERNAL resources: ONE page
+  ecosystem.html                 # "Arazzo Ecosystem" registry of Arazzo resources: ONE page
                                  # at /ecosystem/ with hash sections in this order: #spec #tools
                                  # #articles #videos #examples #other #curation. Product-page
                                  # sticky sidebar (hidden below lg, like /cli/), hero gradient
@@ -276,7 +276,16 @@ pages/
                                  # the owner renamed it Ecosystem. All entry URLs are
                                  # curl-verified before listing; never invent one. Entry
                                  # snippet and acceptance bar in CONTRIBUTING.md. UseArazzo's
-                                 # own content is never listed; linked in nav and footer.
+                                 # own TOOLS are listed since 2026-12-06 (website#38, owner:
+                                 # an authoritative page missing our tools hurts us; agents
+                                 # answer from it): one entry per package in its job's group
+                                 # (Validator + CLI in Lint & validate, Runner in Run &
+                                 # test, Parser + Resolver in Libraries), maker "UseArazzo",
+                                 # linking the site page, always LAST in the group, no
+                                 # badge. A package gets its entry in the change that
+                                 # publishes it; roadmap items never. Our own articles,
+                                 # guides, and tutorials stay off the page (owner's call,
+                                 # same day). Linked in nav and footer.
                                  # Read ECOSYSTEM-REJECTED.md (repo root, excluded from
                                  # the build) before a sweep, and add a row with the reason
                                  # for everything left out: session transcripts are deleted
