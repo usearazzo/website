@@ -52,4 +52,18 @@
   {%- endif %}
   <!-- Site JavaScript -->
   <script src="{{ '/assets/js/main.js' | relative_url }}" defer></script>
+  {%- if jekyll.environment == "production" %}
+  <!-- Analytics: GoatCounter, cookie-free (usearazzo/usearazzo#2). Production builds only.
+       Added after the load event: a plain async tag cost the homepage 0.2 s of LCP in Lighthouse.
+       count.js finds its settings by script[data-goatcounter] and counts as soon as it runs. -->
+  <script>
+    addEventListener('load', function () {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://gc.zgo.at/count.js';
+      s.dataset.goatcounter = 'https://usearazzo.goatcounter.com/count';
+      document.head.appendChild(s);
+    });
+  </script>
+  {%- endif %}
 </head>

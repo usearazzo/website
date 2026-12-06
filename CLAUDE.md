@@ -179,6 +179,14 @@ unbuilt; don't add product pages for roadmap items ahead of the code.
 - `head.html` preconnects to `cdnjs.cloudflare.com` only when Prism loads. (An interim step
   pinned the Tailwind CDN URL to dodge its per-load 302; the static file made that moot.)
 
+### Analytics (2026-12-06, usearazzo/usearazzo#2)
+- **GoatCounter** (`usearazzo.goatcounter.com`), chosen as the simplest free option (Plausible
+  has no free plan). One `async` script at the end of `head.html`, rendered only when
+  `jekyll.environment == "production"` (GitHub Pages builds in production; `jekyll serve` does not
+  count). `/privacy/` describes what it records, taken from GoatCounter's privacy page: totals per
+  page, no cookies, no IP stored. That text assumes the per-pageview option in GoatCounter's
+  settings stays off (its default); turning it on means rewriting the privacy page.
+
 ### Jekyll Plugins
 - `jekyll-feed` — RSS feed
 - `jekyll-sitemap` — sitemap.xml generation
