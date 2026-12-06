@@ -64,8 +64,7 @@ Any vendor is welcome and listing is free. A resource is accepted when it:
 2. is reachable at a stable URL, and
 3. is not a duplicate of something already listed.
 
-UseArazzo's own tools are listed under the same rules as everyone else's, never first and never
-highlighted. Its own articles, guides, and tutorials are not listed; they have the rest of the site.
+UseArazzo's own tools are listed under the same rules as everyone else's. Its own articles, guides, and tutorials are not listed; they have the rest of the site.
 
 ## Previewing locally
 

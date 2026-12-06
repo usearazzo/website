@@ -41,7 +41,7 @@ stylesheets:
     <div class="max-w-6xl px-6 py-12">
       <header>
         <h1 class="text-4xl font-extrabold text-primary-dark mb-3">Arazzo Ecosystem</h1>
-        <p class="text-xl text-gray-600 max-w-3xl">Every <strong>Arazzo resource</strong> worth knowing, in one place: the specification, tools, articles, videos, and examples in the wild.</p>
+        <p class="text-xl text-gray-600 max-w-3xl">Arazzo <strong>tools and resources from across the community</strong>, in one place: the specification, tools, articles, videos, and examples in the wild.</p>
         <p class="text-gray-600 max-w-3xl mt-3">Arazzo is the <a href="https://spec.openapis.org/arazzo/latest.html" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">OpenAPI Initiative's specification</a> for describing multi-step API workflows, and a real ecosystem is forming around it. This page keeps track: hand-curated, reviewed regularly, and open to submissions from any vendor.</p>
         <p class="text-sm text-gray-500 mt-4">
           Last reviewed: 6 December 2026
@@ -289,14 +289,14 @@ stylesheets:
             <span class="note">GitHub Action that validates Arazzo, OpenAPI, Overlay, and AsyncAPI documents in CI with the ROAS crates.</span>
           </li>
           <li>
-            <a href="{{ '/validator/' | relative_url }}">UseArazzo Validator</a>
-            <small>UseArazzo</small>
-            <span class="note">JavaScript library for semantic validation and linting of Arazzo documents, with LSP-compatible diagnostics and opt-in JSON Schema validation.</span>
-          </li>
-          <li>
             <a href="{{ '/cli/' | relative_url }}">UseArazzo CLI</a>
             <small>UseArazzo</small>
             <span class="note">Command line for the toolkit: <code>validate</code> checks a document and <code>run-workflow</code> runs one, with JSON output and exit codes for CI.</span>
+          </li>
+          <li>
+            <a href="{{ '/validator/' | relative_url }}">UseArazzo Validator</a>
+            <small>UseArazzo</small>
+            <span class="note">JavaScript library for semantic validation and linting of Arazzo documents, with LSP-compatible diagnostics and opt-in JSON Schema validation.</span>
           </li>
         </ul>
       </div>
@@ -1204,7 +1204,7 @@ stylesheets:
       <footer class="border-t border-gray-200 pt-8">
         <h2 class="text-lg font-bold text-primary-dark mb-3">Curation policy</h2>
         <p class="text-gray-600 text-sm mb-4 max-w-3xl">
-          Any vendor is welcome; listing here is free, and there is no ranking. The bar for acceptance is that a resource is about Arazzo, reachable at a stable URL, and not a duplicate of something already listed. UseArazzo's own tools are listed under the same rules, never first and never highlighted; its articles and guides are not listed here, they have <a href="{{ '/' | relative_url }}" class="text-primary-light underline hover:no-underline">the rest of this site</a>.
+          Any vendor is welcome; listing here is free, and there is no ranking. The bar for acceptance is that a resource is about Arazzo, reachable at a stable URL, and not a duplicate of something already listed. UseArazzo's own tools are listed under the same rules; its articles and guides are not listed here, they have <a href="{{ '/' | relative_url }}" class="text-primary-light underline hover:no-underline">the rest of this site</a>.
         </p>
         <p class="text-gray-600 text-sm max-w-3xl">
           Two neighbouring lists deserve credit: the OpenAPI Initiative's <a href="https://github.com/OAI/Arazzo-Specification/blob/main/README.md#tooling" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">tooling list in the Arazzo repository</a> and <a href="https://github.com/workflows-guru/awesome-arazzo" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">workflows-guru/awesome-arazzo</a>. This registry complements them rather than competing with them.

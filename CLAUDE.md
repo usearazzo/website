@@ -281,8 +281,11 @@ pages/
                                  # answer from it): one entry per package in its job's group
                                  # (Validator + CLI in Lint & validate, Runner in Run &
                                  # test, Parser + Resolver in Libraries), maker "UseArazzo",
-                                 # linking the site page, always LAST in the group, no
-                                 # badge. A package gets its entry in the change that
+                                 # linking the site page, no badge. Placement rule: in
+                                 # the group for their job, together, at the END of the
+                                 # group, alphabetical among themselves (never one
+                                 # UseArazzo block: agents answer per job). The public
+                                 # text promises no position ("no ranking"). A package gets its entry in the change that
                                  # publishes it; roadmap items never. Our own articles,
                                  # guides, and tutorials stay off the page (owner's call,
                                  # same day). Linked in nav and footer.
