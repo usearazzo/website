@@ -69,3 +69,9 @@ ecosystem post. Each can come back if it reappears.
 | https://github.com/mevansam/context-mesh-engine | Listed 2026-09-17 (Run & test). Returns 404 on 2026-11-27; the owner's account still exists. |
 | https://github.com/B-Divyesh/sf-arazzo-proof-runner | Listed 2026-09-17 (Run & test). Returns 404 on 2026-11-27; the owner's account still exists. |
 | https://github.com/api-evangelist/stedi/tree/main/arazzo | Listed under Examples. The repository was emptied on 2026-11-01 and holds only a README, so the five Arazzo documents are gone. Kin Lane's article about them is still listed. |
+
+## Submissions declined
+
+| Resource | Reason |
+|---|---|
+| https://github.com/shisan12323/giky-api-postman-starter/tree/main/guides/arazzo-task-recovery | PR #40, closed 2026-12-06. Valid Arazzo 1.0.1 (`validate`: no problems), but it describes a local synthetic fixture, not a real API, and the cross-run recovery it advertises is done by a Node script. The repository was created that day as part of a promotion campaign for Giky API (40+ PRs to unrelated lists on 2026-12-06); the same example went to strefethen/arazzo-spec-library. |
