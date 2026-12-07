@@ -529,6 +529,22 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   recorded in `ECOSYSTEM-REJECTED.md`, leaving 194. The post does not say the toolkit is unlisted:
   website#38 proposes listing UseArazzo's own toolkit on the page (AI assistants reading the page
   omit it). Hero is a sibling of the August plants with one dashed empty plot, no Fork mark.
+- The trust post, `_posts/2026-12-07-can-you-trust-a-tool-with-your-api-keys.md`, DRAFTED by AI
+  on 2026-12-07 at the owner's request, not yet reviewed by him and not pushed. A first draft,
+  "What Does a Verified npm Package Actually Prove?", was rejected: it was about npm provenance, and
+  the owner wanted the reader's problem to be "how can I trust this?" with the post convincing them
+  they can trust UseArazzo. The post answers an evaluator's questions one by one (where documents and
+  keys go, open source, signed releases, the SBOM, what is not claimed,
+  reporting), each with something to check. The wrong-commit finding (alpha.44's provenance names
+  `ce4ffb8`, its `gitHead` is `6523cdb`) was a section first and the owner cut it: "completely
+  insignificant to user". Keep pipeline internals out of trust copy. Its core, at the owner's request, is
+  `#how-do-i-verify...`: three steps run as written on 2026-12-07 in an empty directory (`npm pack` plus
+  `gh attestation verify`, `npm install --ignore-scripts` plus `npm audit signatures`, then `npx
+  usearazzo validate`), so no UseArazzo code runs before it is verified. Commands were run 2026-12-07; the `npm audit signatures` and `gh attestation verify`
+  outputs are the `/security/` captures. Title: "Can You Trust a Tool With Your API Keys?" (owner: "holds" suggested a vault, and the toolkit
+  only uses keys). Hero: a shield around a row of workflow steps, a key going into one step (owner: the hero must show trust and security;
+  a first hero of a sealed package and commits was replaced). Prose is
+  the owner's to rewrite; the date and file name are his to set.
 - `pages/blog.html` shows an empty-state card when `site.posts` is empty — keep that branch working when adding the first post (it's an `{% if latest %}...{% else %}...{% endif %}` guard).
 
 ## Docs and guides
