@@ -1,0 +1,9 @@
+---
+layout: none
+permalink: /.well-known/security.txt
+---
+Contact: mailto:{{ site.email }}
+Expires: {{ site.time | date: '%s' | plus: 15552000 | date_to_xmlschema }}
+Preferred-Languages: en
+Canonical: {{ '/.well-known/security.txt' | absolute_url }}
+Policy: {{ '/security/#report' | absolute_url }}

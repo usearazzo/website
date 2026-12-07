@@ -80,6 +80,14 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - The standard is the product: Arazzo implemented exactly as specified, with fixes contributed back to the specification instead of private extensions only our tools can read
 - Portable artifacts: plain Arazzo documents in your repository, API workflows keep working even without the toolkit
 
+## Security and supply chain
+
+- Runs on your machine or CI runner: no account, no hosted service, no telemetry. Network calls go only to the documents you name and the APIs your workflow calls
+- Every package is Apache 2.0, developed in one public repository together with its release pipeline
+- Every release is published by GitHub Actions through npm trusted publishing, with Sigstore-signed provenance at SLSA Build Level 3 (self-assessed) and a signed SPDX 2.3 SBOM per package
+- Verify with `npm audit signatures`, or with `gh attestation verify` pinned to the publish workflow
+- [Security and supply chain]({{ site.url }}{{ site.baseurl }}/security/): what is sent where, what ships with a release, how to verify it, how to report a vulnerability
+
 ## Frequently asked questions
 {% assign home = site.pages | where: "permalink", "/" | first %}{% capture faq_link_prefix %}]({{ site.url }}{{ site.baseurl }}/{% endcapture %}{% for item in home.faq %}
 ### {{ item.question }}

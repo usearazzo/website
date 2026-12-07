@@ -1,0 +1,266 @@
+---
+layout: base
+title: Security and Supply Chain
+description: "What UseArazzo sends over the network, how releases are signed, the SLSA Build Level 3 provenance and SPDX SBOM of every package, and how to verify them."
+permalink: /security/
+---
+
+<div class="flex-1">
+<div class="flex flex-col lg:flex-row w-full max-w-6xl mx-auto">
+  <!-- Sticky Sidebar -->
+  <aside class="page-sidebar lg:w-64 flex-shrink-0">
+    <button type="button" class="page-sidebar-toggle" aria-expanded="false" aria-controls="page-sidebar-nav"><span class="page-sidebar-label"><span>On this page</span><span class="page-sidebar-current" hidden></span></span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
+    <nav id="page-sidebar-nav" class="page-sidebar-nav lg:sticky lg:top-[82px] p-6 space-y-4 text-sm">
+      <div class="font-bold text-primary-dark mb-4">Security</div>
+      <a href="#overview" class="block text-gray-600 hover:text-primary-light">Overview</a>
+      <a href="#data" class="block text-gray-600 hover:text-primary-light">Your Data</a>
+      <a href="#open-source" class="block text-gray-600 hover:text-primary-light">Open Source</a>
+      <a href="#releases" class="block text-gray-600 hover:text-primary-light">How a Release Is Made</a>
+      <a href="#slsa" class="block text-gray-600 hover:text-primary-light">SLSA Build Level 3</a>
+      <a href="#verify" class="block text-gray-600 hover:text-primary-light">Verify a Release</a>
+      <a href="#sbom" class="block text-gray-600 hover:text-primary-light">The SBOM</a>
+      <a href="#report" class="block text-gray-600 hover:text-primary-light">Report a Vulnerability</a>
+    </nav>
+  </aside>
+
+  <!-- Main Content. This page is the single source for the supply chain detail: the toolkit's
+       SECURITY.md links here. The `npm audit signatures` run is real output, captured 2026-12-07. -->
+  <main class="flex-1 min-w-0 max-w-4xl px-6 py-12">
+    <section id="overview" class="mb-16">
+      <h1 class="text-4xl font-extrabold text-primary-dark mb-4">Security and Supply Chain</h1>
+      <p class="text-xl text-gray-600 mb-8">What UseArazzo sends over the network, what ships with every release, and how to verify a package before you install it.</p>
+
+      <div class="flex flex-wrap gap-4 mb-10">
+        <a href="#verify" class="primary-cta text-white font-bold py-3 px-6 rounded inline-block">Verify a release</a>
+        <a href="#report" class="border-2 border-primary-dark text-primary-dark font-bold py-3 px-6 rounded inline-block hover:bg-gray-100 transition-colors">Report a vulnerability</a>
+      </div>
+
+      <dl class="sec-facts">
+        <div class="sec-fact"><dt>Runs</dt><dd>On your machine</dd><dd class="sec-fact-note">no account, no telemetry</dd></div>
+        <div class="sec-fact"><dt>License</dt><dd>Apache 2.0</dd><dd class="sec-fact-note">every package, one public repository</dd></div>
+        <div class="sec-fact"><dt>Provenance</dt><dd>SLSA Build Level 3</dd><dd class="sec-fact-note">signed with Sigstore</dd></div>
+        <div class="sec-fact"><dt>SBOM</dt><dd>SPDX 2.3</dd><dd class="sec-fact-note">signed, one per package</dd></div>
+      </dl>
+    </section>
+
+    <section id="data" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Your Documents Stay in Your Environment</h2>
+      <p class="text-gray-700 mb-6">Every package runs on your own machine or CI runner. There is no UseArazzo account, no hosted service, and no telemetry. The packages make two kinds of network calls, both of them yours.</p>
+      <div class="sec-scroll mb-6">
+      <svg class="en-figure sec-pipeline" viewBox="0 0 760 200" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="en-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6BA543"/></marker></defs>
+        <rect class="en-pill" x="24" y="34" width="150" height="36" rx="18"/>
+        <text class="en-code" x="99" y="56" text-anchor="middle">documents by URL</text>
+        <text class="en-note" x="99" y="92" text-anchor="middle">fetched from where they live</text>
+        <path class="en-edge" d="M178 52 C214 52 214 100 250 100" marker-end="url(#en-arrow)"/>
+        <rect class="en-zone" x="232" y="22" width="320" height="156" rx="12"/>
+        <text class="en-note" x="250" y="46">your machine or CI runner</text>
+        <rect class="en-doc" x="254" y="62" width="150" height="92" rx="8"/>
+        <text class="en-code" x="266" y="86"><tspan class="en-key">arazzo:</tspan> 1.1.0</text>
+        <text class="en-code" x="266" y="106"><tspan class="en-key">workflows:</tspan></text>
+        <text class="en-code" x="276" y="126"><tspan class="en-key">- steps:</tspan> …</text>
+        <path class="en-edge" d="M408 108 H430" marker-end="url(#en-arrow)"/>
+        <rect class="en-ink" x="434" y="90" width="100" height="36" rx="18"/>
+        <text class="en-code en-onink" x="484" y="112" text-anchor="middle">usearazzo</text>
+        <path class="en-edge" d="M538 108 H606" marker-end="url(#en-arrow)"/>
+        <rect class="en-pill" x="610" y="90" width="126" height="36" rx="18"/>
+        <text class="en-code" x="673" y="112" text-anchor="middle">your APIs</text>
+        <text class="en-note" x="673" y="148" text-anchor="middle">nothing else leaves</text>
+      </svg>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <div class="product-card">
+          <h3 class="product-card-title">Documents you name</h3>
+          <p class="product-card-description">An Arazzo document given by URL, and the source descriptions and references it points at, are fetched from where they live. Validating a local document that references only local files makes no network call at all.</p>
+        </div>
+        <div class="product-card">
+          <h3 class="product-card-title">APIs your workflow calls</h3>
+          <p class="product-card-description">Running a workflow sends its requests to the servers of its source descriptions. A credential goes only to the API it belongs to, never to another API in the same workflow.</p>
+        </div>
+      </div>
+      <p class="text-gray-700"><strong>Secrets stay out of the output.</strong> <code class="bg-gray-100 px-1 rounded">run-workflow</code> prints credentials and other secrets as <code class="bg-gray-100 px-1 rounded">REDACTED</code> in every output: stdout, stderr, and report files. The <a href="{{ '/docs/cli/#run-secrets' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a> lists what counts as a secret. In code, the Runner's <a href="{{ '/docs/runner/observability/#redactor' | relative_url }}" class="text-primary-light underline hover:no-underline">redactor</a> does the same for the events an observer receives.</p>
+    </section>
+
+    <section id="open-source" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Open to Audit, Line by Line</h2>
+      <p class="text-gray-700 mb-6">All five packages are licensed under Apache 2.0 and developed in one public repository, <a href="https://github.com/usearazzo/arazzo-toolkit" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">usearazzo/arazzo-toolkit</a>, together with the pipeline that releases them. There is no closed component, so there is no black box and nothing to take on trust. You can read the code before you adopt it and audit any line. If UseArazzo ever went away, you keep every right to run, fork, and maintain the toolkit under the license terms.</p>
+    </section>
+
+    <section id="releases" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">How a Release Is Made</h2>
+      <p class="text-gray-700 mb-6">Every release is built, published, and signed by GitHub Actions. Nobody publishes from a workstation, and the pipeline holds no npm token: it authenticates to npm with <a href="https://docs.npmjs.com/trusted-publishers" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">trusted publishing</a>.</p>
+      <div class="sec-scroll mb-6">
+      <svg class="en-figure sec-pipeline" viewBox="0 0 760 210" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(20,28)">
+          <rect class="en-doc" width="150" height="100" rx="10"/>
+          <text class="en-code en-key" x="14" y="28">release.yml on main</text>
+          <text class="en-code" x="14" y="52">test</text>
+          <text class="en-code" x="14" y="70">bump version</text>
+          <text class="en-code" x="14" y="88">tag, hand over</text>
+          <text class="en-num" x="0" y="130">01</text><text class="en-lbl" x="26" y="130">Tag</text>
+          <text class="en-note" x="0" y="150">no signing rights</text>
+        </g>
+        <path class="en-edge" d="M176 78 H206" marker-end="url(#en-arrow)"/>
+        <g transform="translate(212,28)">
+          <rect class="en-doc" width="150" height="100" rx="10"/>
+          <text class="en-code en-key" x="14" y="28">on the tag</text>
+          <text class="en-code" x="14" y="52">build</text>
+          <text class="en-code" x="14" y="70">npm publish</text>
+          <text class="en-code" x="14" y="88">over OIDC</text>
+          <text class="en-num" x="0" y="130">02</text><text class="en-lbl" x="26" y="130">Publish</text>
+          <text class="en-note" x="0" y="150">no npm token</text>
+        </g>
+        <path class="en-edge" d="M368 78 H398" marker-end="url(#en-arrow)"/>
+        <g transform="translate(404,28)">
+          <rect class="en-doc" width="150" height="100" rx="10"/>
+          <text class="en-code en-key" x="14" y="28">publish.yml</text>
+          <text class="en-code" x="14" y="52">fetch tarball</text>
+          <text class="en-code" x="14" y="70">npm sbom</text>
+          <text class="en-code" x="14" y="88">sign both</text>
+          <text class="en-num" x="0" y="130">03</text><text class="en-lbl" x="26" y="130">Attest</text>
+          <text class="en-note" x="0" y="150">Sigstore, no stored key</text>
+        </g>
+        <path class="en-edge" d="M560 78 H590" marker-end="url(#en-arrow)"/>
+        <g transform="translate(596,28)">
+          <rect class="en-term" width="144" height="100" rx="10"/>
+          <circle class="en-tick" cx="18" cy="26" r="9"/><path class="en-tickmark" d="M13.5 26 l3 3 l5.5 -6"/><text class="en-code en-onterm" x="34" y="30">tarball</text>
+          <circle class="en-tick" cx="18" cy="50" r="9"/><path class="en-tickmark" d="M13.5 50 l3 3 l5.5 -6"/><text class="en-code en-onterm" x="34" y="54">provenance</text>
+          <circle class="en-tick" cx="18" cy="74" r="9"/><path class="en-tickmark" d="M13.5 74 l3 3 l5.5 -6"/><text class="en-code en-onterm" x="34" y="78">SBOM</text>
+          <text class="en-num" x="0" y="130">04</text><text class="en-lbl" x="26" y="130">Verify</text>
+          <text class="en-note" x="0" y="150">by anyone</text>
+        </g>
+      </svg>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left spec-table">
+          <thead>
+            <tr><th>What ships</th><th>Where it lives</th><th>What it tells you</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Registry signature</td><td>npm</td><td>The tarball is the one npm accepted.</td></tr>
+            <tr><td>npm provenance</td><td>npm</td><td>The workflow run that built and published the tarball, and the tagged commit it was built from.</td></tr>
+            <tr><td>Tarball attestation</td><td><a href="https://github.com/usearazzo/arazzo-toolkit/attestations" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">GitHub attestations</a></td><td>The publish workflow, in the run that published the release, attested the exact bytes the registry serves. Verifiable with the GitHub CLI.</td></tr>
+            <tr><td>SPDX 2.3 SBOM</td><td><a href="https://github.com/usearazzo/arazzo-toolkit/attestations" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">GitHub attestations</a> and the <a href="https://github.com/usearazzo/arazzo-toolkit/releases" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">release assets</a></td><td>Every runtime dependency of the package, with its version, checksum, and license.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-gray-700 mt-6">All signatures are made with <a href="https://www.sigstore.dev/" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Sigstore</a>: a short-lived certificate bound to the identity of the workflow, recorded in a public transparency log. No signing key is stored anywhere. Every attestation of the toolkit is listed on the repository's <a href="https://github.com/usearazzo/arazzo-toolkit/attestations" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">attestations page</a>.</p>
+    </section>
+
+    <section id="slsa" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">SLSA Build Level 3</h2>
+      <p class="text-gray-700 mb-6">Releases are built to <a href="https://slsa.dev/spec/v1.2/build-track-basics" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">SLSA v1 Build Level 3</a>. The level is self-assessed, and it rests on four properties of the pipeline.</p>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="product-card">
+          <h3 class="product-card-title">Hosted, isolated builds</h3>
+          <p class="product-card-description">Each job runs on a fresh GitHub-hosted runner that is discarded afterwards.</p>
+        </div>
+        <div class="product-card">
+          <h3 class="product-card-title">Authenticated provenance</h3>
+          <p class="product-card-description">npm writes the provenance in the job that builds and publishes, and Sigstore signs it. No build script writes it. It names the tagged commit the package was built from.</p>
+        </div>
+        <div class="product-card">
+          <h3 class="product-card-title">No npm token, no signing key</h3>
+          <p class="product-card-description">Publishing to npm uses a short-lived OIDC token, and a signing key exists for one signature. The job that tags the release holds a GitHub token and cannot publish or sign.</p>
+        </div>
+        <div class="product-card">
+          <h3 class="product-card-title">A fixed signing workflow</h3>
+          <p class="product-card-description">Publishing and signing run in a reusable workflow, <a href="https://github.com/usearazzo/arazzo-toolkit/blob/main/.github/workflows/publish.yml" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">publish.yml</a>, the route GitHub documents for <a href="https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-and-reusable-workflows-to-achieve-slsa-v1-build-level-3" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Build Level 3</a>. The certificate names that workflow, so you can refuse anything it did not sign.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="verify" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Verify a Release</h2>
+      <h3 class="text-lg font-bold text-primary-dark mb-3">With npm alone</h3>
+      <p class="text-gray-700 mb-4">In an empty directory, install the CLI and ask npm to check every package it brought in:</p>
+      <div class="terminal mb-4">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot terminal-dot-red"></span>
+          <span class="terminal-dot terminal-dot-yellow"></span>
+          <span class="terminal-dot terminal-dot-green"></span>
+          <span class="terminal-title">npm audit signatures</span>
+        </div>
+<pre class="terminal-body" role="region" tabindex="0" aria-label="npm audit signatures run in a project that installs the UseArazzo CLI"><span class="terminal-prompt"><span class="t-dollar">$</span> npm init -y</span>
+<span class="terminal-prompt"><span class="t-dollar">$</span> npm install <span class="t-arg">@usearazzo/cli</span></span>
+<span class="terminal-prompt"><span class="t-dollar">$</span> npm audit signatures</span>
+<span class="t-msg">audited 110 packages in 1s</span>
+
+<span class="t-ok">110 packages have verified registry signatures</span>
+
+<span class="t-ok">50 packages have verified attestations</span></pre>
+      </div>
+      <p class="text-gray-700 mb-8">The first count is the registry signatures: every package is the one npm accepted. The second is provenance: 50 of the 110 packages publish it, and all UseArazzo packages are among them. The command exits with a non-zero code when a signature or an attestation does not verify. It works the same in a project of your own.</p>
+
+      <h3 class="text-lg font-bold text-primary-dark mb-3">With the GitHub CLI</h3>
+      <p class="text-gray-700 mb-4">For one package, with the <a href="https://cli.github.com/" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">GitHub CLI</a>. The first command downloads the tarball, the second verifies that the publish workflow attested those exact bytes:</p>
+      <div class="terminal mb-4">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot terminal-dot-red"></span>
+          <span class="terminal-dot terminal-dot-yellow"></span>
+          <span class="terminal-dot terminal-dot-green"></span>
+          <span class="terminal-title">gh attestation verify</span>
+        </div>
+<pre class="terminal-body" role="region" tabindex="0" aria-label="gh attestation verify run on the published UseArazzo CLI tarball"><span class="terminal-prompt"><span class="t-dollar">$</span> npm pack <span class="t-arg">@usearazzo/cli</span></span>
+<span class="t-msg">usearazzo-cli-1.0.1-alpha.45.tgz</span>
+<span class="terminal-prompt"><span class="t-dollar">$</span> gh attestation verify <span class="t-arg">usearazzo-cli-*.tgz</span> --repo usearazzo/arazzo-toolkit \
+    --signer-workflow usearazzo/arazzo-toolkit/.github/workflows/publish.yml</span>
+<span class="t-msg">Loaded digest sha256:41894beffc26c9ccdec5d094f656bd85feb3599cd16158c3da3910079d0cd287 for file://usearazzo-cli-1.0.1-alpha.45.tgz
+Loaded 1 attestation from GitHub API
+
+The following policy criteria will be enforced:
+- Predicate type must match:................ https://slsa.dev/provenance/v1
+- Source Repository Owner URI must match:... https://github.com/usearazzo
+- Source Repository URI must match:......... https://github.com/usearazzo/arazzo-toolkit
+- Subject Alternative Name must match regex: ^https://github\.com/usearazzo/arazzo-toolkit/\.github/workflows/publish\.yml(@(refs/.*|[0-9a-fA-F]+))?$
+- OIDC Issuer must match:................... https://token.actions.githubusercontent.com
+</span>
+<span class="t-ok">&#10003; Verification succeeded!</span>
+
+<span class="t-msg">The following 1 attestation matched the policy criteria
+
+- Attestation #1
+  - Build repo:..... usearazzo/arazzo-toolkit
+  - Build workflow:. .github/workflows/release.yml@refs/tags/v1.0.1-alpha.45
+  - Signer repo:.... usearazzo/arazzo-toolkit
+  - Signer workflow: .github/workflows/publish.yml@refs/tags/v1.0.1-alpha.45</span></pre>
+      </div>
+      <p class="text-gray-700 mb-4">The last four lines are the answer: the release workflow ran on the release tag, and the publish workflow signed. A tarball that was changed, or one signed by any other workflow, fails here.</p>
+      <p class="text-gray-700">A failed verification exits with a non-zero code, so the same two commands gate an install in CI. The <code class="bg-gray-100 px-1 rounded">attestation</code> command needs GitHub CLI 2.49 or newer.</p>
+    </section>
+
+    <section id="sbom" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">The SBOM</h2>
+      <p class="text-gray-700 mb-4">Each package has its own Software Bill of Materials in SPDX 2.3, written by <code class="bg-gray-100 px-1 rounded">npm sbom</code> for the published package. It lists every runtime dependency with its registry checksum and license, and no development dependencies, so a scanner reports only on what you install.</p>
+      <p class="text-gray-700 mb-4">Download <code class="bg-gray-100 px-1 rounded">usearazzo-&lt;package&gt;-&lt;version&gt;.spdx.json</code> from the <a href="https://github.com/usearazzo/arazzo-toolkit/releases" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">GitHub release</a>, or take it out of the signed attestation. The file on the release page is a plain copy; the attestation is the signed one, and the command succeeds only when its signature checks out:</p>
+      <div class="terminal mb-6">
+        <div class="terminal-titlebar">
+          <span class="terminal-dot terminal-dot-red"></span>
+          <span class="terminal-dot terminal-dot-yellow"></span>
+          <span class="terminal-dot terminal-dot-green"></span>
+          <span class="terminal-title">sbom.spdx.json</span>
+        </div>
+<pre class="terminal-body" role="region" tabindex="0" aria-label="Extracting the signed SBOM of the UseArazzo CLI and counting its packages"><span class="terminal-prompt"><span class="t-dollar">$</span> gh attestation verify <span class="t-arg">usearazzo-cli-*.tgz</span> --repo usearazzo/arazzo-toolkit \
+    --predicate-type https://spdx.dev/Document/v2.3 --format json \
+    | jq '.[0].verificationResult.statement.predicate' > sbom.spdx.json</span>
+<span class="terminal-prompt"><span class="t-dollar">$</span> jq -c '{spdxVersion, name, packages: (.packages | length)}' <span class="t-arg">sbom.spdx.json</span></span>
+<span class="t-msg">{"spdxVersion":"SPDX-2.3","name":"@usearazzo/cli@1.0.1-alpha.45","packages":110}</span></pre>
+      </div>
+      <div class="bg-[#F0F5E7] border-l-4 border-primary-light p-4 rounded-r">
+        <p class="text-gray-700 mb-2"><strong>Three limits are worth knowing.</strong></p>
+        <ul class="list-disc pl-6 space-y-2 text-gray-700">
+          <li><strong>Versions are a snapshot.</strong> The SBOM lists the dependencies as npm resolved them on release day. A later install can resolve newer versions within the same ranges.</li>
+          <li><strong>Browser bundles are not covered.</strong> The bundles in <code class="bg-gray-100 px-1 rounded">dist/</code> embed their dependencies at build time. The SBOM does not list those copies.</li>
+          <li><strong>One field fails a strict schema check.</strong> npm writes the creation time with milliseconds, which the SPDX 2.3 JSON schema does not allow. Scanners read the file all the same.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="report" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Report a Vulnerability</h2>
+      <p class="text-gray-700 mb-6">Please do not open a public issue. Email the details instead. The report is acknowledged, and the reply says how it will be handled. The <a href="https://github.com/usearazzo/arazzo-toolkit/security/policy" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">security policy</a> lists the supported versions.</p>
+      <a href="mailto:info@usearazzo.com?subject=Security%20report" class="primary-cta text-white font-bold py-3 px-6 rounded inline-block">Email info@usearazzo.com</a>
+    </section>
+  </main>
+</div>
+</div>

@@ -1183,3 +1183,38 @@ h4:hover .heading-anchor {
     text-transform: uppercase;
     color: #6B7280;
 }
+
+/* Homepage "Enterprise ready" section: four cards, each led by a small figure drawn in the
+   "What it does" pipeline's palette */
+.en-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 0.75rem; padding: 1.5rem; }
+.en-figure { display: block; width: 100%; height: auto; margin-bottom: 1.25rem; background: #F0F5E7; border-radius: 0.5rem; }
+.en-figure .en-code { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 12.5px; fill: #17210D; }
+.en-figure .en-key { fill: #3A6B1F; }
+.en-figure .en-strong { font-weight: 700; }
+.en-figure .en-note { font-family: inherit; font-size: 12.5px; fill: #4B5563; }
+.en-figure .en-zone { fill: none; stroke: #6BA543; stroke-width: 2; stroke-dasharray: 5 5; }
+.en-figure .en-doc { fill: #FFFFFF; stroke: #C9DDB0; stroke-width: 2; }
+.en-figure .en-chip { fill: #F0F5E7; stroke: #6BA543; stroke-width: 1.5; }
+.en-figure .en-pill { fill: #FFFFFF; stroke: #6BA543; stroke-width: 1.5; }
+.en-figure .en-ink { fill: #17210D; }
+.en-figure .en-onink { fill: #FFFFFF; }
+.en-figure .en-edge { stroke: #6BA543; stroke-width: 2; fill: none; }
+.en-figure .en-rule { stroke: #E5E7EB; stroke-width: 1.5; }
+.en-figure .en-term { fill: #1F2937; }
+.en-figure .en-onterm { fill: #F9FAFB; }
+.en-figure .en-dollar { fill: #A3D977; }
+.en-figure .en-tick { fill: #94C83D; }
+.en-figure .en-tickmark { stroke: #17210D; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.en-figure .en-num { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 12.5px; font-weight: 700; fill: #3A6B1F; }
+.en-figure .en-lbl { font-family: inherit; font-weight: 700; font-size: 16px; fill: #17210D; }
+
+/* Security page: the facts row under the title, and the release pipeline figure, which scrolls
+   sideways inside itself on a phone instead of shrinking to unreadable */
+.sec-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+@media (min-width: 768px) { .sec-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sec-fact { background: #F0F5E7; border-radius: 0.5rem; padding: 1rem; }
+.sec-fact dt { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #4B5563; margin-bottom: 0.25rem; }
+.sec-fact dd { margin: 0; font-weight: 700; color: var(--color-primary-dark); }
+.sec-fact dd.sec-fact-note { font-weight: 400; font-size: 0.875rem; color: #4B5563; margin-top: 0.25rem; }
+.sec-scroll { overflow-x: auto; }
+.sec-pipeline { min-width: 640px; margin-bottom: 0; }

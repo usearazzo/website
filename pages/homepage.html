@@ -33,7 +33,7 @@ faq:
       With credentials you supply per API in `executeOptions`: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. API keys, bearer tokens, basic auth, and OAuth tokens are covered, and a `requestInterceptor` handles computed ones. The Runner runs no OAuth flow. See [Authentication](/docs/runner/connecting-to-apis/#authentication) in the Runner API reference.
   - question: "Do my API keys or data leave my machine?"
     answer: |
-      Only to the APIs your workflow calls. UseArazzo runs on your own machine, with no account and no hosted service in between. A credential is sent only to the API it belongs to, never to another API in the same workflow or to a host that only serves a document.
+      Only to the APIs your workflow calls. UseArazzo runs on your own machine, with no account and no hosted service in between. A credential is sent only to the API it belongs to, never to another API in the same workflow or to a host that only serves a document. Secrets are masked in the CLI's output. The [security page](/security/) covers what is sent where and how to verify a release.
   - question: "Is UseArazzo free and open source?"
     answer: |
       Yes. Every package is free, open source, and licensed under Apache 2.0. All of the source is in the [arazzo-toolkit repository](https://github.com/usearazzo/arazzo-toolkit) on GitHub.
@@ -369,8 +369,105 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
   </div>
 </section>
 
+<!-- Enterprise Section: every claim here is detailed on /security/, the single source; keep the two in step.
+     The four figures are decoration (aria-hidden): each card's text carries the meaning. The terminal lines in the
+     third are real `npm audit signatures` output for a project that installs @usearazzo/cli. -->
+<section id="enterprise" class="section-padding bg-gray-50">
+  <div class="container mx-auto px-4 max-w-6xl">
+    <h2 class="text-3xl font-extrabold text-primary-dark mb-4">Enterprise ready</h2>
+    <p class="text-gray-600 mb-12 max-w-2xl">
+      For teams where security, compliance, and operational independence are not negotiable. Know exactly what runs, verify exactly what shipped, and depend on no vendor's service to keep running.
+    </p>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="en-card">
+        <svg class="en-figure" viewBox="0 0 480 190" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="en-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6BA543"/></marker></defs>
+          <rect class="en-zone" x="20" y="22" width="300" height="146" rx="12"/>
+          <text class="en-note" x="36" y="46">your machine or CI runner</text>
+          <rect class="en-doc" x="36" y="64" width="150" height="84" rx="8"/>
+          <text class="en-code" x="48" y="86"><tspan class="en-key">arazzo:</tspan> 1.1.0</text>
+          <text class="en-code" x="48" y="104"><tspan class="en-key">workflows:</tspan></text>
+          <text class="en-code" x="58" y="122"><tspan class="en-key">- steps:</tspan> …</text>
+          <path class="en-edge" d="M190 106 H212" marker-end="url(#en-arrow)"/>
+          <rect class="en-ink" x="216" y="88" width="90" height="36" rx="18"/>
+          <text class="en-code en-onink" x="261" y="110" text-anchor="middle">usearazzo</text>
+          <path class="en-edge" d="M310 106 H368" marker-end="url(#en-arrow)"/>
+          <rect class="en-pill" x="372" y="88" width="88" height="36" rx="18"/>
+          <text class="en-code" x="416" y="110" text-anchor="middle">your APIs</text>
+          <text class="en-note" x="400" y="146" text-anchor="middle">nothing else leaves</text>
+        </svg>
+        <h3 class="text-lg font-bold text-primary-dark mb-3">Your documents never leave your environment</h3>
+        <p class="text-gray-600">
+          Validation and runs happen on your own machine or CI runner. There is no account, no hosted service, and no telemetry. The only network calls are to the documents you name and the APIs your workflow calls.
+        </p>
+      </div>
+      <div class="en-card">
+        <svg class="en-figure" viewBox="0 0 480 190" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect class="en-doc" x="20" y="22" width="440" height="146" rx="10"/>
+          <text class="en-code en-strong" x="38" y="50">usearazzo/arazzo-toolkit</text>
+          <rect class="en-pill" x="352" y="34" width="92" height="24" rx="12"/>
+          <text class="en-code en-key" x="398" y="50" text-anchor="middle">Apache-2.0</text>
+          <path class="en-rule" d="M20 68 H460"/>
+          <text class="en-code" x="38" y="94"><tspan class="en-key">packages/</tspan></text>
+          <rect class="en-chip" x="130" y="78" width="46" height="24" rx="6"/><text class="en-code" x="153" y="94" text-anchor="middle">cli</text>
+          <rect class="en-chip" x="182" y="78" width="62" height="24" rx="6"/><text class="en-code" x="213" y="94" text-anchor="middle">parser</text>
+          <rect class="en-chip" x="250" y="78" width="76" height="24" rx="6"/><text class="en-code" x="288" y="94" text-anchor="middle">resolver</text>
+          <rect class="en-chip" x="332" y="78" width="62" height="24" rx="6"/><text class="en-code" x="363" y="94" text-anchor="middle">runner</text>
+          <rect class="en-chip" x="130" y="108" width="84" height="24" rx="6"/><text class="en-code" x="172" y="124" text-anchor="middle">validator</text>
+          <text class="en-code" x="38" y="152"><tspan class="en-key">.github/workflows/</tspan>release.yml</text>
+        </svg>
+        <h3 class="text-lg font-bold text-primary-dark mb-3">Open to audit, line by line</h3>
+        <p class="text-gray-600">
+          Every package and the pipeline that releases it are Apache 2.0, in one public repository. No black box and no blind trust: read the code before adopting it and audit any line. If UseArazzo ever went away, you keep every right to run, fork, and maintain it.
+        </p>
+      </div>
+      <div class="en-card">
+        <svg class="en-figure" viewBox="0 0 480 190" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect class="en-term" x="20" y="22" width="440" height="146" rx="10"/>
+          <circle cx="40" cy="42" r="5" fill="#4B5563"/><circle cx="58" cy="42" r="5" fill="#4B5563"/><circle cx="76" cy="42" r="5" fill="#4B5563"/>
+          <text class="en-code en-onterm" x="38" y="82"><tspan class="en-dollar">$</tspan> npm audit signatures</text>
+          <circle class="en-tick" cx="44" cy="110" r="9"/><path class="en-tickmark" d="M39.5 110 l3 3 l5.5 -6"/><text class="en-code en-onterm" x="62" y="114">110 packages have verified registry signatures</text>
+          <circle class="en-tick" cx="44" cy="138" r="9"/><path class="en-tickmark" d="M39.5 138 l3 3 l5.5 -6"/><text class="en-code en-onterm" x="62" y="142">50 packages have verified attestations</text>
+        </svg>
+        <h3 class="text-lg font-bold text-primary-dark mb-3">Signed releases for regulated supply chains</h3>
+        <p class="text-gray-600">
+          Every release is built and signed by GitHub Actions, with no stored npm token and no person holding a signing key. Each package carries Sigstore-signed provenance at SLSA Build Level 3 and a signed SPDX Software Bill of Materials. One command verifies what is installed.
+        </p>
+      </div>
+      <div class="en-card">
+        <svg class="en-figure" viewBox="0 0 480 190" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <rect class="en-doc" x="20" y="38" width="190" height="114" rx="8"/>
+          <text class="en-code" x="34" y="64"><tspan class="en-key">arazzo:</tspan> 1.1.0</text>
+          <text class="en-code" x="34" y="84"><tspan class="en-key">sourceDescriptions:</tspan> …</text>
+          <text class="en-code" x="34" y="104"><tspan class="en-key">workflows:</tspan></text>
+          <text class="en-code" x="44" y="124"><tspan class="en-key">- workflowId:</tspan> order</text>
+          <path class="en-edge" d="M214 95 C262 95 262 46 306 46" marker-end="url(#en-arrow)"/>
+          <path class="en-edge" d="M214 95 H306" marker-end="url(#en-arrow)"/>
+          <path class="en-edge" d="M214 95 C262 95 262 144 306 144" marker-end="url(#en-arrow)"/>
+          <rect class="en-ink" x="310" y="28" width="150" height="36" rx="18"/>
+          <text class="en-code en-onink" x="385" y="50" text-anchor="middle">UseArazzo</text>
+          <rect class="en-pill" x="310" y="77" width="150" height="36" rx="18"/>
+          <text class="en-code" x="385" y="99" text-anchor="middle">any Arazzo tool</text>
+          <rect class="en-pill" x="310" y="126" width="150" height="36" rx="18"/>
+          <text class="en-code" x="385" y="148" text-anchor="middle">your own code</text>
+        </svg>
+        <h3 class="text-lg font-bold text-primary-dark mb-3">An open standard, no lock-in</h3>
+        <p class="text-gray-600">
+          Workflows are plain Arazzo documents, an OpenAPI Initiative standard, kept in your own repository. They stay portable, vendor-neutral files you can read, validate, and run anywhere, even if you leave UseArazzo.
+        </p>
+      </div>
+    </div>
+    <p class="mt-10">
+      <a href="{{ '/security/' | relative_url }}" class="primary-cta inline-flex items-center gap-2 text-white font-semibold py-2 px-4 rounded">
+        Security and supply chain
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+      </a>
+    </p>
+  </div>
+</section>
+
 <!-- Roadmap Section -->
-<section id="roadmap" class="section-padding bg-gray-50">
+<section id="roadmap" class="section-padding bg-white">
   <div class="container mx-auto px-4 max-w-6xl">
     <h2 class="text-3xl font-extrabold text-primary-dark mb-4">On the roadmap</h2>
     <p class="text-gray-600 mb-12 max-w-2xl">
@@ -414,7 +511,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
 </section>
 
 <!-- Community Section -->
-<section id="community" class="section-padding bg-white">
+<section id="community" class="section-padding bg-gray-50">
   <div class="container mx-auto px-4 max-w-6xl">
     <h2 class="text-3xl font-extrabold text-primary-dark mb-12">Community</h2>
     <div class="grid md:grid-cols-2 gap-12">
@@ -451,7 +548,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
 <!-- FAQ Section: questions and answers come from the `faq` front matter, which also feeds the
      FAQPage JSON-LD below and llms.txt, so the three cannot drift -->
 {% capture link_prefix %}]({{ '/' | relative_url }}{% endcapture %}
-<section id="faq" class="section-padding bg-gray-50">
+<section id="faq" class="section-padding bg-white">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="home-faq">
       <div class="home-faq-intro">
