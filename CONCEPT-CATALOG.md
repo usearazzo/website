@@ -315,12 +315,11 @@ drafting.
    (toolkit#85) and build only on what exists. It may be one tutorial or
    two (logger, then OpenTelemetry); decide when planning it.
 
-**Tutorial: validating inputs (owner, 2026-12-08).** Recorded as the
-owner said it; the reading here is an interpretation: checking the inputs
+**Tutorial: validating inputs (owner, 2026-12-08).** Checking the inputs
 given to a workflow against the JSON Schema in its `inputs` before the
-run starts, which `run-workflow` does since toolkit#420. Confirm the
-scope with the owner before planning, and give it a headline that passes
-the search test.
+run starts, which `run-workflow` does since toolkit#420 (scope confirmed
+by the owner the same day). Give it a headline that passes the search
+test.
 
 **Backlog / candidate topics:**
 - **"Build Your Own Arazzo Runner" series** — the guide-stage (pre-publish)
