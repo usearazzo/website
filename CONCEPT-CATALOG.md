@@ -78,6 +78,12 @@ neighbouring questions.
 When a rung lands, point the previous guide's closing section and Next
 steps at it.
 
+**Owner, 2026-12-08:** rungs 3 and 4 are both wanted next. Rung 3 also
+tells how API workflows used to be done before a format existed (scripts,
+chained collections, and the like), so the landscape piece in the backlog
+below folds into it as a section instead of standing alone. Rung 4 is the
+guide about Arazzo API workflows.
+
 **Side rung (owner, 2026-11-21):** "What Is AsyncAPI?"
 (`_guides/what-is-asyncapi.md`, DRAFTED 2026-11-21, `order: 4`). It stands
 beside rung 2, not on the main line: OpenAPI is the API you ask, AsyncAPI
@@ -300,7 +306,21 @@ drafting.
 3. **Guide, after the OpenTelemetry adapter ships.** The problem-space
    reading: observability for API workflows (what to log, events versus
    traces, keeping credentials out of telemetry). It waits for the adapter
-   so it can show spans instead of describing them.
+   so it can show spans instead of describing them. Asked for again by
+   the owner on 2026-12-08.
+4. **Tutorial: a concrete logger and an OpenTelemetry integration**
+   (owner, 2026-12-08). One use case, verb-first: wire a real logger to
+   the runner's events, then send the same run to OpenTelemetry and read
+   it as a trace. Check first what the package ships for this
+   (toolkit#85) and build only on what exists. It may be one tutorial or
+   two (logger, then OpenTelemetry); decide when planning it.
+
+**Tutorial: validating inputs (owner, 2026-12-08).** Recorded as the
+owner said it; the reading here is an interpretation: checking the inputs
+given to a workflow against the JSON Schema in its `inputs` before the
+run starts, which `run-workflow` does since toolkit#420. Confirm the
+scope with the owner before planning, and give it a headline that passes
+the search test.
 
 **Backlog / candidate topics:**
 - **"Build Your Own Arazzo Runner" series** — the guide-stage (pre-publish)
@@ -361,10 +381,41 @@ that exist.
 
 ---
 
+## Security and Trust
+
+**Status:** Live. The `/security/` page and the homepage "Enterprise
+ready" section went up 2026-12-07, with the first post, "Can You Trust a
+Tool With Your API Keys?".
+
+**Why it matters:** A workflow runner reads API descriptions and calls
+APIs with the reader's credentials. Someone evaluating it for a team, or
+approving it, asks where documents and keys go and whether the package
+is the code they read, before any feature matters.
+
+**What it covers:** What a tool sends over the network; open source as
+auditability; signed releases, provenance, and SBOMs, and how a reader
+verifies them; keeping credentials out of output.
+
+**How it connects to UseArazzo:** The toolkit has checkable answers to
+each question, on one page. Content here is written for the reader's
+question, not the release pipeline: the owner cut a section on pipeline
+internals from the first post as insignificant to the reader.
+
+**Backlog / candidate topics:**
+- **Guide about security (owner, 2026-12-08).** Evergreen and
+  vendor-neutral like every guide: the problem space of trusting a tool
+  that calls your APIs (what to ask, how to verify an npm package before
+  running it, what provenance and an SBOM do and do not tell you).
+  UseArazzo only in Next steps. Needs a search-phrase title.
+
+---
+
 ## CLI (cross-cutting)
 
-**Status:** Published 2026-10-10 as an alpha with one command, `validate`
-(wraps the Validator). `run-workflow` and `run-operation` wait for the Runner; Discovery commands are an idea (toolkit #84).
+**Status:** Published 2026-10-10 as an alpha with `validate` (wraps the
+Validator). `run-workflow` (wraps the Runner) shipped 2026-12-05,
+toolkit#414. `run-operation` and the Discovery commands are ideas
+(toolkit #84).
 Reference at `/docs/cli/`, release post `2026-10-10-arazzo-cli-on-npm`, Explainer
 `validate-arazzo-documents-from-the-command-line`.
 
@@ -372,9 +423,9 @@ Reference at `/docs/cli/`, release post `2026-10-10-arazzo-cli-on-npm`, Explaine
 the concept that ties Parsing, Validating, and Running together for
 someone who just wants a command line, not a library.
 
-**What it covers:** `validate` today; `run-workflow`, `run-operation`, and
-the discovery commands planned (toolkit #84), built on the Validator and
-Runner libraries underneath.
+**What it covers:** `validate` and `run-workflow` today; `run-operation`
+and the discovery commands planned (toolkit #84), built on the Validator
+and Runner libraries underneath.
 
 **How it connects to UseArazzo:** Genuinely "Built With" the other two
 products, unlike Validator or Runner's pages (where that framing was
@@ -383,3 +434,8 @@ backwards).
 **Backlog / candidate topics:** "Validate Arazzo workflows in CI" (a
 tutorial: GitHub Actions step, `--fail-severity`, JSON report as an
 artifact) is the obvious first one now that `validate` is real.
+
+**Blog post: the Runner in the CLI (owner, 2026-12-08).** `run-workflow`
+has no post of its own yet. Run a workflow from the command line with no
+code. Needs a problem-first angle before drafting; it is not a feature
+tour of the flags.
