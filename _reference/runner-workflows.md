@@ -5,7 +5,7 @@ permalink: /docs/runner/workflows/
 nav_title: Running workflows
 order: 2
 date: 2026-10-25
-last_modified_at: 2026-12-05
+last_modified_at: 2026-12-09
 package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -259,8 +259,6 @@ class MySchemaValidator implements SchemaValidator {
 
 **Known limits.** The schema the validator sees is the `inputs` schema after the runner dereferences it, which is not always the schema as written ([toolkit#406](https://github.com/usearazzo/arazzo-toolkit/issues/406)):
 
-- An `inputs` schema that references a schema in an OpenAPI 3.1 document which has references of its own cannot be validated today. It throws `invalid-inputs-schema`; run it with `validateInputs: false`.
-- Keywords written beside a reference replace the same keywords of the referenced schema, so validation can be more lenient than the schema reads. A `required` beside a reference drops the `required` of the schema behind it.
 - A schema that refers back into itself is checked down to where it repeats, and not below.
 - A schema referenced from an OpenAPI 3.0 or 2.0 document is read as JSON Schema 2020-12. `nullable` is not understood, so `null` fails a `type: string` that allows it, and a boolean `exclusiveMinimum` or `exclusiveMaximum` makes the schema unusable.
 - With the bundled validator, a reference left in the schema relative to an absolute `$id` in it is retrieved by the hyperjump library itself, outside the runner's [retrieval options](/docs/runner/#document-retrieval).
