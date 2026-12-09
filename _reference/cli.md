@@ -3,7 +3,7 @@ title: "Arazzo CLI Reference: @usearazzo/cli"
 description: "Validate Arazzo documents and run their workflows from the terminal and CI. Every command, option, output, exit code, and setting of @usearazzo/cli."
 lead: "Validate Arazzo documents and run their workflows against live APIs, from your terminal or CI pipeline. Every command, option, output format, exit code, and configuration setting of @usearazzo/cli."
 date: 2026-10-10
-last_modified_at: 2026-12-05
+last_modified_at: 2026-12-09
 package:
   name: "@usearazzo/cli"
   npm: https://www.npmjs.com/package/@usearazzo/cli
@@ -459,6 +459,7 @@ Servers, server variables, and credentials can also be set per source descriptio
 | `--timeout <ms>` | none | Stop the run, loading included, after this many milliseconds. |
 | `--max-steps <n>` | `1000` | Stop the run after this many step attempts, retries included. |
 | `--verbose` | | Show the request and response of each step, the actions not taken, and the output values. In the JSON result, add the requests and responses. |
+| `--no-progress` | | Do not show the [line of the step in flight](#run-progress) on a terminal. `USEARAZZO_PROGRESS=false` does the same. |
 | `--no-mask-secrets` | | Print credentials and other [secrets](#run-secrets) as they are, for debugging on your own machine. |
 | `--json` | | Print the Runner's result as one JSON document at the end, instead of the progress. |
 | `-r, --reporter <name=file>` | | Also write a report to a file: `stylish` or `json`. Repeatable. |
@@ -513,6 +514,27 @@ $ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
 ```
 
 `-r, --reporter <name=file>` writes a report to a file as well, while stdout keeps its own output. `stylish` writes the progress, `json` the result. Give it once per file, for example `-r json=result.json` to keep the result as a build artifact. A report file may not be the document, the inputs file, or a configuration file, and two reporters may not share one. A report that cannot be written gets one warning on stderr, `Warning: failed to write <path>: ...`, and is skipped: the run, the other reports, and the exit code are unaffected. A run that does not finish, stopped by Ctrl-C, `--timeout`, or an error, leaves no JSON report.
+
+### The step in flight {#run-progress}
+
+A step prints once it settles, so a slow request or a retry's wait would leave the terminal silent. While the run goes on, stderr shows one more line for what is in flight. It is redrawn in place, steps aside for every other line printed, and is gone once the run ends:
+
+```text
+⠋ Loading https://usearazzo.com/petstore-order.arazzo.yaml
+⠋ Step placeOrder  POST /store/order  3 s
+⠋ Step placeOrder  attempt 2 in 7 s
+⠋ Step placeOrder  attempt 2  POST /store/order
+⠋ Step prepareOrder › loginUser  GET /user/login
+```
+
+It names the document that loads, or the step with its request and the seconds it has run, from 1 s on. A step that waits out a retry's `retryAfter` counts down to its next attempt. A step that runs a workflow, or that a retry runs before the next attempt, is followed by the steps within it, joined with `›`. A document that loads within a step, such as an API description fetched for its first request, shows as `loading` with the step.
+
+The line is for a person at a terminal, never part of the report:
+
+- It is written to stderr only, so `> run.log` and `--json | jq` get the report and nothing else. It shows with `--json` too.
+- It is not drawn when stderr is not a terminal, in CI (the `CI` environment variable is set), or with `TERM=dumb`.
+- `--no-progress` or `USEARAZZO_PROGRESS=false` turn it off. `--no-color` and `NO_COLOR` leave it uncoloured.
+- [Secrets](#run-secrets) are masked in it as in the rest of the output.
 
 ### Secrets {#run-secrets}
 
