@@ -415,8 +415,9 @@ internals from the first post as insignificant to the reader.
 Validator). `run-workflow` (wraps the Runner) shipped 2026-12-05,
 toolkit#414. `run-operation` and the Discovery commands are ideas
 (toolkit #84).
-Reference at `/docs/cli/`, release post `2026-10-10-arazzo-cli-on-npm`, Explainer
-`validate-arazzo-documents-from-the-command-line`.
+Reference at `/docs/cli/`, release post `2026-10-10-arazzo-cli-on-npm`, Explainers
+`validate-arazzo-documents-from-the-command-line` and
+`run-arazzo-workflows-from-the-command-line` (2026-12-10).
 
 **Why it matters:** It's the one-command-across-the-toolchain story, and
 the concept that ties Parsing, Validating, and Running together for
@@ -435,6 +436,7 @@ tutorial: GitHub Actions step, `--fail-severity`, JSON report as an
 artifact) is the obvious first one now that `validate` is real.
 
 **Blog post: the Runner in the CLI (owner, 2026-12-08).** `run-workflow`
-has no post of its own yet. Run a workflow from the command line with no
-code. Needs a problem-first angle before drafting; it is not a feature
-tour of the flags.
+got its post on 2026-12-10, drafted by AI and published the same day: `run-arazzo-workflows-from-the-command-line`. Angle: a workflow
+that validates is not a workflow that works, and only the API can tell
+the two apart. Every command takes one of the two canonical samples by
+URL, so it runs as pasted. Not a feature tour of the flags.

@@ -545,6 +545,19 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   only uses keys). Hero: a shield around a row of workflow steps, a key going into one step (owner: the hero must show trust and security;
   a first hero of a sealed package and commits was replaced). Prose is
   the owner's to rewrite; the date and file name are his to set.
+- The Runner-gets-a-CLI post, `_posts/2026-12-10-run-arazzo-workflows-from-the-command-line.md`, DRAFTED by AI
+  on 2026-12-10 at the owner's request, reviewed with the clarity skill, published the same day. The sequel to the
+  2026-10-11 validator post. Angle (the catalog asked for problem first, no flag tour): a valid
+  workflow is not yet a working one, and only the API can tell. **Examples in a post must be
+  executable as pasted** (owner, 2026-12-10): a first draft carried its own 41-line workflow the
+  reader had to save (a `201` criterion where the Petstore answers `200`), and the owner pointed at
+  the canonical samples instead. So every command takes one of the two root files by URL: validate
+  and run the fixed one, run the broken one (fails at step 5, `got 400`), `--verbose` shows the
+  request that sent the unparsed expression as the order id, `validate` names line 132, and
+  `validate && run-workflow` stops before any order is placed. Every output was captured 2026-12-10
+  from the npm copy (1.0.1-alpha.47) in an empty directory. Hero: the validator-in-a-terminal
+  sibling, three steps in the window, two checked and one with a play triangle. The LinkedIn
+  variant with the wordmark is in the owner's Downloads, not in the repo.
 - `pages/blog.html` shows an empty-state card when `site.posts` is empty — keep that branch working when adding the first post (it's an `{% if latest %}...{% else %}...{% endif %}` guard).
 
 ## Docs and guides
