@@ -17,9 +17,9 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 
 | Document | Versions | Validate | Run |
 | --- | --- | --- | --- |
-| Workflow Document: Arazzo | 1.0.0, 1.0.1, 1.1.0 | yes | yes |
+| Workflow Document: Arazzo | 1.1.0, 1.0.1, 1.0.0 | yes | yes |
 | Source Description: OpenAPI | 3.2.x, 3.1.x, 3.0.x, 2.0 | yes | yes |
-| Source Description: Arazzo | 1.0.0, 1.0.1, 1.1.0 | yes | yes |
+| Source Description: Arazzo | 1.1.0, 1.0.1, 1.0.0 | yes | yes |
 | Source Description: AsyncAPI | any | no | no |
 
 ## Products
@@ -34,7 +34,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - `run-workflow <document> -w <workflowId> --inputs <json|file>` (wraps @usearazzo/runner): runs one workflow against its APIs and reports each step with its criteria, then a summary; inputs as inline JSON or a JSON or YAML file, checked against the workflow's inputs schema; `--server` to point a source description at another server; `--verbose` adds requests and responses; `--json` prints the run result as JSON; `--reporter json=<file>` also writes it to a file; secrets masked in every output; exits 0 when the workflow completed or an end action ended it, 1 when it failed, 2 when it could not run
 - A configuration file (`usearazzo.config.{js,mjs,cjs}`, `.usearazzo.{yaml,yml,json}`, or `usearazzo.{yaml,yml,json}`) holds validation settings (`languageService`) and run options (`runner`); a JavaScript configuration can read secrets from the environment
 - Sample workflows to try it on: https://usearazzo.com/petstore-order.arazzo.yaml (runs against the public Swagger Petstore) and https://usearazzo.com/petstore-order-broken.arazzo.yaml (the same workflow with one error and one warning)
-- Supports Arazzo 1.0.0, 1.0.1, and 1.1.0
+- Supports Arazzo 1.1.0, 1.0.1, and 1.0.0
 - Free, open source (Apache 2.0)
 
 ### Validator
@@ -44,7 +44,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - [@usearazzo/validator API reference]({{ site.url }}{{ site.baseurl }}/docs/validator/): every function, option, diagnostic, error, and rule, checked against the package source
 - Used from JavaScript or TypeScript with `validateURI(uri)` (a path or URL) or `validate(textDocument)` (content in memory); both return Language Server Protocol diagnostics. From a terminal or CI, the same checks run through `npx @usearazzo/cli validate <document>`
 - Opt-in JSON Schema (AJV) validation
-- Supports Arazzo 1.0.0, 1.0.1, and 1.1.0
+- Supports Arazzo 1.1.0, 1.0.1, and 1.0.0
 - Pre-1.0, on npm as an alpha: `npm install @usearazzo/validator`
 - Free, open source (Apache 2.0)
 
@@ -62,7 +62,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - Server selection or override per call, with no silent fallback: a server matching nothing declared is never swapped for the first declared one
 - Workflow-level successActions/failureActions replace a step's wholesale; workflow-level parameters merge, keyed by the (name, in) pair
 - Pre-1.0, on npm as an alpha: `npm install @usearazzo/runner`. Used from JavaScript or TypeScript: `ArazzoRunner.load(uri)` then `runner.execute(workflowId, { inputs })`; from a terminal or CI with no code through `npx @usearazzo/cli run-workflow`. The four building blocks it wires (DocumentRegistry, OpenAPIOperationExecutor, StepExecutor, WorkflowExecutor) stay public for swapping one
-- Supports Arazzo 1.0.0/1.0.1/1.1.0 workflows; OpenAPI 3.2.x/3.1.x/3.0.x/2.0 source descriptions
+- Supports Arazzo 1.1.0/1.0.1/1.0.0 workflows; OpenAPI 3.2.x/3.1.x/3.0.x/2.0 source descriptions
 - Free, open source (Apache 2.0)
 
 ### Lower-level packages

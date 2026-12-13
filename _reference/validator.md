@@ -892,8 +892,8 @@ JSON Schemas under `workflow.inputs` and `components.inputs`.
 
 ## Supported versions {#versions}
 
-- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
-- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
 - [Arazzo 1.1.0](https://spec.openapis.org/arazzo/v1.1.0)
+- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
+- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
 
 Both JSON and YAML are accepted for every version. The format is detected from the content, not the file extension.

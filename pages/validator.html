@@ -25,7 +25,7 @@ faq:
       Yes. Every problem is a Language Server Protocol diagnostic with a range, a severity, a code, and a message, the shape editors already render. `validate` takes a `TextDocument`, so it fits a language server that already holds the open buffer.
   - question: "Which Arazzo versions does the UseArazzo Validator support?"
     answer: |
-      Arazzo 1.0.0, 1.0.1, and 1.1.0.
+      Arazzo 1.1.0, 1.0.1, and 1.0.0.
   - question: "Is the UseArazzo Validator safe to run on documents I don't fully trust?"
     answer: |
       By default it reads only local `.json`, `.yaml`, and `.yml` files, and fetches the source descriptions a document names. For untrusted input, set `fileAllowList: []` and `sourceDescriptionsResolution: false`, or [confine reads to one directory](/docs/validator/#untrusted-directory).
@@ -106,7 +106,7 @@ faq:
 
       <p class="text-gray-700 mb-2">Supported versions:</p>
       <ul class="text-gray-700 space-y-1 mb-6 ml-4">
-        <li>&#10003; Arazzo 1.0.0, 1.0.1, 1.1.0</li>
+        <li>&#10003; Arazzo 1.1.0, 1.0.1, 1.0.0</li>
       </ul>
     </section>
 

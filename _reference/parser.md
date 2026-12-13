@@ -10,7 +10,7 @@ package:
   github: https://github.com/usearazzo/arazzo-toolkit/tree/main/packages/parser
 answer:
   query: "How do I parse an Arazzo document in JavaScript?"
-  text: "Install `@usearazzo/parser` and call `parseArazzo(source)` with a file path, URL, string, or object; it returns an ApiDOM tree with optional source maps, in strict or tolerant mode, and can follow source descriptions. `parseOpenAPI` parses the OpenAPI documents its source descriptions point at, and `parseRuntimeExpression` and `parseCriterionCondition` parse the expression and condition languages embedded in it. It supports Arazzo 1.0.0, 1.0.1, and 1.1.0."
+  text: "Install `@usearazzo/parser` and call `parseArazzo(source)` with a file path, URL, string, or object; it returns an ApiDOM tree with optional source maps, in strict or tolerant mode, and can follow source descriptions. `parseOpenAPI` parses the OpenAPI documents its source descriptions point at, and `parseRuntimeExpression` and `parseCriterionCondition` parse the expression and condition languages embedded in it. It supports Arazzo 1.1.0, 1.0.1, and 1.0.0."
   related:
     - /docs/guides/arazzo-document-parsing/
     - /docs/tutorials/parse-arazzo-runtime-expressions/
