@@ -380,6 +380,71 @@ that exist.
 
 ---
 
+## OpenAPI 3.2 source descriptions (cross-cutting)
+
+**Status:** Live. OpenAPI 3.2.x source descriptions parse, resolve,
+validate, and run since 1.0.1-alpha.48 (toolkit#463, 2026-12-13). The
+compatibility table, the Parser, Resolver, and Runner references, and
+`llms.txt` say so; three dated posts that said otherwise carry update
+notes.
+
+**Why it matters:** OpenAPI 3.2 is the first release in years that changes
+what an API call can be, not just how it is described: a `QUERY` method and
+arbitrary methods under `additionalOperations`, a whole query string as one
+`in: querystring` value, responses that arrive as a stream (JSON Lines,
+NDJSON, JSON text sequences, Server-Sent Events), and security schemes
+named by URI. Arazzo 1.1.0 already speaks part of it (`in: querystring`),
+so anyone running workflows against a 3.2 API hits these first. Few tools
+handle them yet, which makes this an early, underserved angle rather than
+a rehash.
+
+**What it covers:** What each 3.2 change means for a workflow step: how a
+`QUERY` or custom-method step is located and sent; how a `querystring`
+value is serialized (form data by its Encoding Objects, JSON
+percent-encoded as one value) and why its name in the step need not match
+the operation's; reading a streamed response as the array of its items and
+writing criteria and outputs against it; credentials for a scheme an
+OpenAPI 3.2 security requirement names by URI; `$self` as the base for
+relative references.
+
+**How it connects to UseArazzo:** Every package touches it (parser and
+resolver read 3.2, the Runner executes it, the Validator checks the Arazzo
+side), so content here shows the whole toolkit on one current topic. The
+honest limits are part of the story: streamed responses are read whole,
+not item by item, and the request builder underneath needed local patches
+to send `querystring` parameters and parse streamed bodies.
+
+**Search terms to test before titling:** "openapi 3.2 query method",
+"openapi 3.2 querystring", "openapi 3.2 streaming" / "itemSchema",
+"openapi server-sent events", "arazzo openapi 3.2". Check them with the
+keyword step in `content-strategy` before committing to a headline.
+
+**Backlog / candidate topics:**
+- **Field notes post, close to the release.** What it took to run Arazzo
+  against OpenAPI 3.2: the gaps found on the way (the request builder
+  could not send a querystring or parse a stream; a security requirement
+  keyed by a URI was never resolved, now fixed upstream in ApiDOM 7.5.0;
+  the 3.2 text shows no example of such a key), what ships, and what does
+  not yet (live streaming, AsyncAPI). Prose by the owner, per the
+  `content-strategy` scope rule.
+- **Guide: "What OpenAPI 3.2 changes for API workflows".** The
+  problem-space reading, one section per change, each ending in what a
+  workflow author writes differently. Links the `what-is-openapi` guide's
+  3.2 row (`QUERY` method, streamed answers).
+- **Tutorial: assert on a streamed response.** One use case, runner only:
+  a step against a Server-Sent Events or JSON Lines endpoint, criteria
+  (`$response.body#/0/data`, a `jsonpath` filter over the events) and
+  outputs read from the items. Needs a public or containerized endpoint
+  that streams; find one before planning.
+- **Tutorial or guide section: search with `QUERY` and `querystring`.**
+  A step that sends a structured query in the body (`QUERY`) versus one
+  that sends it as the whole query string, and when each fits.
+- **Reference-adjacent explainer: credentials for URI-named security
+  schemes.** Short, for the few documents that use them: the requirement
+  key is the credential's name, written exactly as the document writes it.
+
+---
+
 ## Security and Trust
 
 **Status:** Live. The `/security/` page and the homepage "Enterprise
