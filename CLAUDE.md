@@ -960,8 +960,9 @@ This is real, currently-shipping (or currently-not-shipping) software. When upda
   (`usearazzo/.github/profile/README.md`). Current facts (2026-09-03): Arazzo 1.0.0, 1.0.1, and
   1.1.0 workflow documents validate and run. Arazzo documents as source descriptions validate and
   run (the Runner has supported `$sourceDescriptions.<name>.<workflowId>` cross-document
-  references since arazzo-toolkit#73). OpenAPI 2.0, 3.0.x, 3.1.x source descriptions validate and
-  run. OpenAPI 3.2.x and AsyncAPI source descriptions do neither, and both get an explicit
+  references since arazzo-toolkit#73). OpenAPI 3.2.x, 3.1.x, 3.0.x, and 2.0 source descriptions
+  validate and run (3.2.x since arazzo-toolkit#463, 2026-12-13; the compatibility tables list
+  OpenAPI versions newest first). AsyncAPI source descriptions do neither, and get an explicit
   "no / no" row so the gap is stated rather than implied. The "Supported versions" lists on `/validator/` and
   `/runner/`, the Validator FAQ (visible and JSON-LD), and every toolkit package README must list
   the same Arazzo versions. Compatibility changes are pushed directly to `main` in all repos.
