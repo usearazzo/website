@@ -3,6 +3,7 @@ title: "@usearazzo/parser Is on npm. Here Is What It Took"
 description: "The first UseArazzo package is published, as an alpha. Why the parser went out before the Validator and the Runner, what writing its docs turned up, and what alpha means here."
 date: 2026-09-08
 last_modified_at: 2026-12-13
+update_summary: "OpenAPI 3.2 documents now parse, since 1.0.1-alpha.48. The note under [What alpha means here](#what-alpha-means-here) has the details."
 image:
   path: /assets/images/blog/arazzo-parser-on-npm.png
   webp: /assets/images/blog/arazzo-parser-on-npm.webp

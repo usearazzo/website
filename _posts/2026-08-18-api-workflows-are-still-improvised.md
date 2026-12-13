@@ -4,6 +4,7 @@ seo_title: "API Workflows Are Still Improvised"
 description: "OpenAPI describes endpoints, not the order you call them in. Arazzo fixes that on paper. UseArazzo is building the tooling that makes it real, in the open."
 date: 2026-08-18
 last_modified_at: 2026-12-13
+update_summary: "OpenAPI 3.2 source descriptions now validate and run, since 1.0.1-alpha.48. The note under [A word of honesty before you click](#a-word-of-honesty-before-you-click) has the details."
 image:
   path: /assets/images/blog/api-workflows-are-still-improvised.png
   webp: /assets/images/blog/api-workflows-are-still-improvised.webp

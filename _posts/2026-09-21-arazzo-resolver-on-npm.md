@@ -3,6 +3,7 @@ title: "@usearazzo/resolver Is on npm. Here Is What It Took"
 description: "The second UseArazzo package is published, as an alpha. Why resolving references is three jobs, why a schema's identity is not its location, and the ten fixes it took in the layer underneath."
 date: 2026-09-21
 last_modified_at: 2026-12-13
+update_summary: "OpenAPI 3.2 documents now resolve, dereference, and bundle, since 1.0.1-alpha.48. The note under [What alpha means here](#what-alpha-means-here) has the details."
 image:
   path: /assets/images/blog/arazzo-resolver-on-npm.png
   webp: /assets/images/blog/arazzo-resolver-on-npm.webp
