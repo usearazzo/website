@@ -3,6 +3,7 @@ title: "API Workflows Are Still Improvised. Here Is What We Are Doing About It"
 seo_title: "API Workflows Are Still Improvised"
 description: "OpenAPI describes endpoints, not the order you call them in. Arazzo fixes that on paper. UseArazzo is building the tooling that makes it real, in the open."
 date: 2026-08-18
+last_modified_at: 2026-12-13
 image:
   path: /assets/images/blog/api-workflows-are-still-improvised.png
   webp: /assets/images/blog/api-workflows-are-still-improvised.webp
@@ -114,6 +115,8 @@ This is raw. Heavy development, pre-1.0, nothing published to npm yet, APIs chan
 I'm announcing it anyway. Everything is built in the open, and I'd rather have you watching, questioning, and shaping it from day one than unveil a polished black box a year from now.
 
 Today the toolkit validates and runs Arazzo 1.0.0, 1.0.1, and 1.1.0 workflows against OpenAPI 2.0, 3.0.x, and 3.1.x source descriptions. AsyncAPI isn't supported yet. The [compatibility table]({{ '/#compatibility' | relative_url }}) on the homepage is where we keep that current, and every product page tells you exactly where that piece stands, including what doesn't exist yet. No smoke, no mirrors.
+
+*Update, 13 December 2026: OpenAPI 3.2.x source descriptions validate and run too, since 1.0.1-alpha.48. AsyncAPI still isn't supported.*
 
 ## Where it's headed
 

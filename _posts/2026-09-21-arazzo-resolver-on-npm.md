@@ -2,6 +2,7 @@
 title: "@usearazzo/resolver Is on npm. Here Is What It Took"
 description: "The second UseArazzo package is published, as an alpha. Why resolving references is three jobs, why a schema's identity is not its location, and the ten fixes it took in the layer underneath."
 date: 2026-09-21
+last_modified_at: 2026-12-13
 image:
   path: /assets/images/blog/arazzo-resolver-on-npm.png
   webp: /assets/images/blog/arazzo-resolver-on-npm.webp
@@ -80,6 +81,8 @@ Alpha means the API can still move before 1.0. Concretely:
 - A dereferenced result is not a tree. Each reference site gets its own top-level element, but everything beneath it is shared, so treat it as a graph. A change made under one reference site shows up under the others.
 - Option names follow ApiDOM's: `resolve`, `parse`, `dereference`, `bundle`. The Runner is the only consumer so far, so they may still move as other tools start using the package.
 - The same versions as the parser: Arazzo 1.0.0, 1.0.1, and 1.1.0, with OpenAPI 2.0, 3.0.x, and 3.1.x. OpenAPI 3.2 and AsyncAPI are not supported yet.
+
+  *Update, 13 December 2026: OpenAPI 3.2.x documents resolve, dereference, and bundle since 1.0.1-alpha.48, with relative references resolved against `$self`. AsyncAPI is still not supported. The [compatibility table]({{ '/#compatibility' | relative_url }}) has every version.*
 
 The feedback I want most is the same as before, from people building their own Arazzo tooling: what did you have to work around, and what did you need that is not there? [Discussions](https://github.com/orgs/usearazzo/discussions) is the place, and the [monorepo](https://github.com/usearazzo/arazzo-toolkit) is where the issues go.
 

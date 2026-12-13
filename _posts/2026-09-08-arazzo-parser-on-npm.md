@@ -2,6 +2,7 @@
 title: "@usearazzo/parser Is on npm. Here Is What It Took"
 description: "The first UseArazzo package is published, as an alpha. Why the parser went out before the Validator and the Runner, what writing its docs turned up, and what alpha means here."
 date: 2026-09-08
+last_modified_at: 2026-12-13
 image:
   path: /assets/images/blog/arazzo-parser-on-npm.png
   webp: /assets/images/blog/arazzo-parser-on-npm.webp
@@ -60,6 +61,8 @@ Alpha means the API can still move before 1.0. Concretely:
 - Option names under `parse.parserOpts` may change as the Validator starts consuming the package and wants things the Runner did not.
 - The documents come back as [SpecLynx ApiDOM](https://github.com/speclynx/apidom), which I also maintain. That is a dependency you are taking on, and it is not going anywhere.
 - Arazzo 1.0.0, 1.0.1, and 1.1.0 documents parse. OpenAPI 2.0, 3.0.x, and 3.1.x source descriptions parse. OpenAPI 3.2 and AsyncAPI source descriptions do not yet.
+
+  *Update, 13 December 2026: OpenAPI 3.2.x documents parse since 1.0.1-alpha.48, as source descriptions and through `parseOpenAPI`. AsyncAPI still does not. The [compatibility table]({{ '/#compatibility' | relative_url }}) has every version.*
 
 The feedback I want most is from people building their own Arazzo tooling: what did you have to work around, and what did you need that is not there? [Discussions](https://github.com/orgs/usearazzo/discussions) is the place, and the [monorepo](https://github.com/usearazzo/arazzo-toolkit) is where the issues go.
 
