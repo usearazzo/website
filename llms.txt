@@ -18,8 +18,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 | Document | Versions | Validate | Run |
 | --- | --- | --- | --- |
 | Workflow Document: Arazzo | 1.0.0, 1.0.1, 1.1.0 | yes | yes |
-| Source Description: OpenAPI | 2.0, 3.0.x, 3.1.x | yes | yes |
-| Source Description: OpenAPI | 3.2.x | no | no |
+| Source Description: OpenAPI | 3.2.x, 3.1.x, 3.0.x, 2.0 | yes | yes |
 | Source Description: Arazzo | 1.0.0, 1.0.1, 1.1.0 | yes | yes |
 | Source Description: AsyncAPI | any | no | no |
 
@@ -63,7 +62,7 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - Server selection or override per call, with no silent fallback: a server matching nothing declared is never swapped for the first declared one
 - Workflow-level successActions/failureActions replace a step's wholesale; workflow-level parameters merge, keyed by the (name, in) pair
 - Pre-1.0, on npm as an alpha: `npm install @usearazzo/runner`. Used from JavaScript or TypeScript: `ArazzoRunner.load(uri)` then `runner.execute(workflowId, { inputs })`; from a terminal or CI with no code through `npx @usearazzo/cli run-workflow`. The four building blocks it wires (DocumentRegistry, OpenAPIOperationExecutor, StepExecutor, WorkflowExecutor) stay public for swapping one
-- Supports Arazzo 1.0.0/1.0.1/1.1.0 workflows; OpenAPI 2.0/3.0.x/3.1.x source descriptions
+- Supports Arazzo 1.0.0/1.0.1/1.1.0 workflows; OpenAPI 3.2.x/3.1.x/3.0.x/2.0 source descriptions
 - Free, open source (Apache 2.0)
 
 ### Lower-level packages

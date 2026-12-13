@@ -526,17 +526,18 @@ An Arazzo document from the registry also answers `resolveSourceDescriptionURI(n
 
 Arazzo documents:
 
-- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
-- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
 - [Arazzo 1.1.0](https://spec.openapis.org/arazzo/v1.1.0)
+- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
+- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
 
 OpenAPI documents, as source descriptions:
 
-- [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
-- [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4)
+- [OpenAPI 3.2.x](https://spec.openapis.org/oas/v3.2.0)
 - [OpenAPI 3.1.x](https://spec.openapis.org/oas/v3.1.2)
+- [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4)
+- [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
 
-Arazzo documents are also accepted as source descriptions, for [workflows in other documents](/docs/runner/workflows/#cross-document). OpenAPI 3.2 and AsyncAPI source descriptions are not supported yet.
+Arazzo documents are also accepted as source descriptions, for [workflows in other documents](/docs/runner/workflows/#cross-document). AsyncAPI source descriptions are not supported yet.
 
 <!-- Old links into the single-page reference: send an anchor that moved to its new page -->
 <script>

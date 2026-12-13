@@ -466,13 +466,13 @@ The targets of external Reference Objects are hoisted into the matching section.
 
 | Document | An external target lands in | The reference becomes |
 |---|---|---|
-| OpenAPI 3.1.x | The matching `components` field. Path Items go to `components.pathItems`. | `#/components/parameters/limit` |
+| OpenAPI 3.2.x and 3.1.x | The matching `components` field. Path Items go to `components.pathItems`. | `#/components/parameters/limit` |
 | OpenAPI 3.0.x | The matching `components` field. External Path Items are inlined, as 3.0 has no `components.pathItems`. | `#/components/parameters/limit` |
 | OpenAPI 2.0 | The root `parameters`, `responses`, or `definitions`. | `#/parameters/limit` |
 
 External schemas depend on the version:
 
-- **OpenAPI 3.1.x.** Schemas are full JSON Schema. A hoisted schema gains an `$id` and its `$ref` stays as written, as in Arazzo.
+- **OpenAPI 3.2.x and 3.1.x.** Schemas are full JSON Schema. A hoisted schema gains an `$id` and its `$ref` stays as written, as in Arazzo.
 - **OpenAPI 3.0.x and 2.0.** A schema reference is an ordinary Reference Object. It is rewritten to `#/components/schemas/<name>` or `#/definitions/<name>`.
 
 ```js
@@ -652,14 +652,17 @@ For cloning and walking the tree, see [Working with the tree](/docs/parser/#apid
 
 Arazzo documents:
 
-- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
-- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
 - [Arazzo 1.1.0](https://spec.openapis.org/arazzo/v1.1.0)
+- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
+- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
 
 OpenAPI documents, as source descriptions or on their own:
 
-- [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
-- [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4)
+- [OpenAPI 3.2.x](https://spec.openapis.org/oas/v3.2.0)
 - [OpenAPI 3.1.x](https://spec.openapis.org/oas/v3.1.2)
+- [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4)
+- [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
+
+An OpenAPI 3.2 document's relative references resolve against its `$self` when it has one, itself resolved against the URL the document was read from.
 
 Both JSON and YAML are accepted for every version. The format is detected from the content, not the file extension.

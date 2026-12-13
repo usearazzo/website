@@ -422,6 +422,8 @@ A step whose criteria go unmet is a normal outcome, `successful: false`, not a t
 
 Pass `workflowId`, the id of the workflow the step belongs to, and every error the step raises carries it next to `stepId`: step ids are only unique within a workflow. `WorkflowExecutor` always passes it.
 
+A `jsonpath` criterion is an RFC 9535 query, and its `match()` and `search()` functions take I-Regexp patterns, as the RFC requires. `^` and `$` match themselves, and `match()` already matches the whole string, so `match(@, 'ab.*')` does what `search(@, '^ab')` meant. A pattern outside I-Regexp, such as `\d` or `(?:a)`, matches nothing; write `[0-9]` and plain groups instead.
+
 Parameter and payload values may be literals, since the specification types them `Any`.
 
 A step that calls a workflow is not an operation step, and `execute` throws on it. `WorkflowExecutor` runs those itself, through `evaluateCriteria`, `selectActions` and `actionContext`, which are public for that reason. `evaluateCriteria` resolves to the `successCriteria` records; `selectActions` resolves to `{ matchedActions, actionCriteria }`; `actionContext(context, stepId, outputs)` returns the context with `$steps.<stepId>.outputs` replaced by `outputs`, which is what [action parameters](#action-parameters) resolve against. Both take the same optional `workflowId` as `execute`. `forDocument(document)` returns a sibling executor bound to another Arazzo document.
@@ -606,6 +608,8 @@ Inheritance copies declarations, not values. A workflow parameter with the value
 For a step that calls an operation, a parameter's `in` must be `path`, `query`, `header`, `cookie`, or `querystring`. Any other location throws `ResolverError` with `reason: 'invalid-location'` before any request is sent. That includes `body`, which Arazzo 1.0.0 listed and 1.0.1 removed: it is rejected in every version. A payload belongs in the step's `requestBody`, which reaches an OpenAPI 2.0 operation's body parameter too.
 
 A step's parameters are sent even when the operation does not declare them. Header, query, and cookie parameters are delivered, including an `Authorization` header, which OpenAPI 3 cannot declare. A header replaces any value the request would otherwise carry, such as the default `Accept`. Header and cookie values are serialized the way a declared parameter without `style` or `explode` would be, so an array is sent as `a,b` and an object as `k,v,k2,v2`. Cookie values are percent-encoded, and a `null` value sends nothing. A path parameter fills a matching `{name}` in the operation's path, and throws a `ClientError` when the path has none.
+
+A `querystring` parameter is the whole query string, OpenAPI 3.2's `in: querystring`. It reaches the one the operation declares in that location whatever its name, since an operation has at most one and Arazzo names it freely. A string is sent as written for `application/x-www-form-urlencoded`, and percent-encoded as one value for any other media type, such as `application/json`. An object is encoded by the declared media type: form fields by their Encoding Objects, one item at a time for an array, and JSON as JSON. An operation that declares no querystring, as no OpenAPI 2.0 or 3.0 operation can, gets a string as written; an object there throws a `ClientError`, and so do two querystring parameters for one operation.
 
 Steps that call a workflow inherit both too. Their parameters are inputs, with no `in`, so the name alone decides what overrides what. An inherited parameter that does carry an `in` arrives as an input under its bare name.
 

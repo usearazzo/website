@@ -93,7 +93,7 @@ executor.execute(locator: { document; jsonPointer; sourceDescription? }, options
 
 Runs one OpenAPI operation and returns its response. It knows nothing about Arazzo: it does not find operations or resolve expressions. Given the operation's document and JSON Pointer, it:
 
-1. **builds** the HTTP request: parameter serialization (`style`, `explode`), security, and the server, for OpenAPI 2.0 through 3.1;
+1. **builds** the HTTP request: parameter serialization (`style`, `explode`), security, and the server, for OpenAPI 2.0 through 3.2, including 3.2's `query` method and the methods under `additionalOperations`;
 2. **sends** it through the HTTP client (global `fetch` by default);
 3. **reads** the `Response` by its content type into an `OpenAPIOperationResponse`, which is what `$response.*` and criteria see.
 
@@ -116,7 +116,7 @@ Runs one OpenAPI operation and returns its response. It knows nothing about Araz
 | `step` | The Arazzo step the request is for, `{ stepId, workflowId? }`, handed to the interceptors. The step executor sets it. |
 | `signal` | An `AbortSignal`. |
 
-The response has `status`, `statusText`, `ok`, `url`, `headers`, and `body`. `body` is the content parsed by its media type, which is what `$response.body` reads. The content itself is read with `text()`, `blob()`, and `bytes()`, named after the `fetch` `Response` methods but synchronous. They return empty values when the response has no body, as with `204` or `304`. `bytes()` and `blob()` always return the bytes the server sent, in any charset. Header values stay strings, as the server sent them. A repeated header, `Set-Cookie` included, is joined with `", "`. `response.request` is the request **as it was sent**: final URL, method, headers, and body. That is what `$url`, `$method`, and `$request.*` read.
+The response has `status`, `statusText`, `ok`, `url`, `headers`, and `body`. `body` is the content parsed by its media type, which is what `$response.body` reads. A sequential media type, as OpenAPI 3.2 calls it, is read whole into the array of its items: one JSON value per line for JSON Lines and NDJSON (`application/jsonl`, `application/x-ndjson`), one per record for a JSON text sequence (`application/json-seq`, `+json-seq`), and one object per Server-Sent Event for `text/event-stream`, with `data` and, when sent, `event`, `id` and `retry`. A record that is not valid JSON is skipped. The response is read once it is complete, not item by item. The content itself is read with `text()`, `blob()`, and `bytes()`, named after the `fetch` `Response` methods but synchronous. They return empty values when the response has no body, as with `204` or `304`. `bytes()` and `blob()` always return the bytes the server sent, in any charset. Header values stay strings, as the server sent them. A repeated header, `Set-Cookie` included, is joined with `", "`. `response.request` is the request **as it was sent**: final URL, method, headers, and body. That is what `$url`, `$method`, and `$request.*` read.
 
 `requestContentType` is matched against the operation's declared media types ignoring case and parameters, and a declared range covers a concrete type: `application/json; charset=utf-8` matches `application/json` and `*/*`. The form types, `application/x-www-form-urlencoded` and `multipart/form-data`, must be declared exactly, since they decide how the body is encoded. A media type that matches nothing throws a `ClientError` instead of sending a wrongly encoded body. Swagger 2.0, which has no request body object, takes the body as its `body` or `formData` parameter.
 
@@ -201,7 +201,7 @@ Credentials for an API never reach document retrieval. Documents behind a token 
 
 #### securities {#securities}
 
-`securities` is an execute option: `{ authorized: { <scheme name>: <credential> } }`. The names are the ones under `components.securitySchemes` in the API's OpenAPI document (`securityDefinitions` in OpenAPI 2.0). In a workflow, it goes in the API's entry of [`executeOptions`](#source-options):
+`securities` is an execute option: `{ authorized: { <scheme name>: <credential> } }`. The names are the keys of the operation's security requirements: the ones under `components.securitySchemes` in the API's OpenAPI document (`securityDefinitions` in OpenAPI 2.0), or, in OpenAPI 3.2, the URI a requirement names a Security Scheme Object by, such as `auth.yaml#/components/securitySchemes/apiKey`, written exactly as the document writes it. A scheme defined as a Reference Object, or in another document through such a URI, is followed. In a workflow, it goes in the API's entry of [`executeOptions`](#source-options):
 
 ```js
 await runner.execute('buyPet', {
@@ -233,7 +233,7 @@ The form of a credential depends on its scheme:
 
 Each credential is applied only to the operations that require its scheme. An operation with `security: []` gets none.
 
-Nothing checks a credential against its scheme. A mistyped scheme name sends the request without the credential, a wrong form sends a broken one, and either way the API answers `401`.
+A credential for a requirement whose scheme the document does not declare, or whose OpenAPI 3.2 URI resolves to no Security Scheme Object, throws a `ClientError` before anything is sent. A requirement like that without a credential is left out, since `security` lists alternatives and another may apply. Nothing else checks a credential against its scheme: a scheme name no requirement uses sends the request without the credential, a wrong form sends a broken one, and either way the API answers `401`.
 
 #### requestInterceptor {#request-interceptor}
 

@@ -401,7 +401,7 @@ Each parsed document lands in the ApiDOM namespace for its type:
 | Arazzo 1.x | [@speclynx/apidom-ns-arazzo-1](https://github.com/speclynx/apidom/tree/main/packages/apidom-ns-arazzo-1) |
 | OpenAPI 2.0 | [@speclynx/apidom-ns-openapi-2](https://github.com/speclynx/apidom/tree/main/packages/apidom-ns-openapi-2) |
 | OpenAPI 3.0.x | [@speclynx/apidom-ns-openapi-3-0](https://github.com/speclynx/apidom/tree/main/packages/apidom-ns-openapi-3-0) |
-| OpenAPI 3.1.x | [@speclynx/apidom-ns-openapi-3-1](https://github.com/speclynx/apidom/tree/main/packages/apidom-ns-openapi-3-1) |
+| OpenAPI 3.1.x and 3.2.x | [@speclynx/apidom-ns-openapi-3-1](https://github.com/speclynx/apidom/tree/main/packages/apidom-ns-openapi-3-1) |
 
 Source description members carry the `source-description` class and their `name` and `type` in metadata:
 
@@ -485,7 +485,7 @@ Problems while parsing source descriptions never throw. They become annotation e
 
 | Class | Meaning | Examples |
 |---|---|---|
-| `error` | That source description could not be parsed. | File not found, unparseable document, a format with no parser yet ([OpenAPI 3.2.x, AsyncAPI](#versions)), depth limit reached, relative URL under an inline parent. |
+| `error` | That source description could not be parsed. | File not found, unparseable document, a format with no parser yet ([AsyncAPI](#versions)), depth limit reached, relative URL under an inline parent. |
 | `warning` | Parsed, with something to know. | A cycle was cut, or the declared `type` does not match the document found. |
 | `info` | Nothing went wrong. | A shared document was reused instead of parsed again. |
 
@@ -654,15 +654,16 @@ The [SpecLynx ApiDOM](https://github.com/speclynx/apidom) repository documents t
 
 Arazzo documents:
 
-- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
-- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
 - [Arazzo 1.1.0](https://spec.openapis.org/arazzo/v1.1.0)
+- [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
+- [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
 
 OpenAPI documents, as source descriptions or through `parseOpenAPI`:
 
-- [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
-- [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4)
+- [OpenAPI 3.2.x](https://spec.openapis.org/oas/v3.2.0)
 - [OpenAPI 3.1.x](https://spec.openapis.org/oas/v3.1.2)
+- [OpenAPI 3.0.x](https://spec.openapis.org/oas/v3.0.4)
+- [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
 
 Both JSON and YAML are accepted for every version. The format is detected from the content, not the file extension.
 
@@ -673,9 +674,6 @@ How versions are read:
 - Fields the parser does not know, from a future release or an `x-` extension, are kept as ordinary members with their positions. They are never dropped.
 - A `2.0.0` document is refused with a `ParseError`.
 
-Not parsed yet, as source descriptions:
-
-- OpenAPI 3.2.x
-- AsyncAPI, which Arazzo 1.1.0 allows as `type: asyncapi`
+Not parsed yet, as a source description: AsyncAPI, which Arazzo 1.1.0 allows as `type: asyncapi`.
 
 The main document still parses. The source description gets its own result with no `api` and an `error` annotation: `Could not find a parser that can parse the file "..."`. See [Annotations](#annotations).

@@ -103,7 +103,6 @@ try {
 | `missing-location` | `MissingLocation` | A parameter of a step that calls an operation has no `in`. |
 | `malformed-location` | `MalformedLocation` | A parameter's `in` is not a string. |
 | `invalid-location` | `InvalidLocation` | A parameter's `in` is not `path`, `query`, `header`, `cookie`, or `querystring`. |
-| `ambiguous-delivery` | `AmbiguousDelivery` | A parameter cannot be delivered unambiguously at its location. |
 | `malformed-request-body` | `MalformedRequestBody` | `requestBody` is present but is not a map. |
 | `malformed-replacements` | `MalformedReplacements` | `requestBody.replacements` is present but is not a list. |
 | `unsupported-target` | `UnsupportedTarget` | A `replacements` target is not a JSON Pointer. |
