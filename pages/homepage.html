@@ -158,24 +158,45 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
 </section>
 
 <!-- Problem Framing Section -->
-<section class="py-12 md:py-16 bg-gray-50">
+<section class="py-12 md:py-16 bg-white">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="max-w-2xl">
       <h2 class="text-3xl font-extrabold text-primary-dark mb-4">Why API workflows still get improvised</h2>
-      <p class="text-gray-600 mb-4">A single API call is a solved problem. OpenAPI describes it, generators wrap it, and every HTTP client can make it. The order you call the endpoints in, what you carry from one response into the next request, and how you know you are done have no such home. That part lives in scripts, in tribal knowledge, and in agents that work out the call order at runtime. If you maintain an API, test one, or build agents on top of one, you have written that glue yourself. It is rarely reviewed, rarely versioned alongside the API it drives, and it breaks quietly when the API changes. Improvisation is exactly what you don't want in production.</p>
+      <p class="text-gray-600 mb-4">Making one API call is easy. OpenAPI describes it, and your tools do the rest.</p>
+      <p class="text-gray-600 mb-4">Real tasks take several calls. To refund a customer, you find the order, look up its payment, and issue the refund. Something has to know which call comes first, what to pass to the next one, and when the job is done.</p>
+      <p class="text-gray-600 mb-4">Today that knowledge sits in a script, in someone's head, or in an AI agent that works it out again on every run. It is rarely reviewed, and when the API changes, it breaks quietly.</p>
       <p><a href="{{ '/blog/api-workflows-are-still-improvised/' | relative_url }}" class="text-primary-light underline hover:no-underline">Read why it still happens &rarr;</a></p>
     </div>
   </div>
 </section>
 
-<!-- What It Does Section -->
-<section id="what-it-does" class="section-padding bg-white">
+<!-- Features Section: twelve cards, each leading to the page that shows the feature (content: _data/features.yml,
+     shared with the footer; styles: .feat-* in main.css) -->
+<section id="features" aria-label="Features" class="py-12 md:py-16 bg-gray-50">
   <div class="container mx-auto px-4 max-w-6xl">
-    <h2 class="text-3xl font-extrabold text-primary-dark mb-4">What it does</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for feature in site.data.features %}
+      <div class="feat-card">
+        <svg class="feat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ feature.icon }}"/></svg>
+        <div class="feat-body">
+          <h3 class="text-lg font-bold text-primary-dark mb-2">{{ feature.title }}</h3>
+          <p class="text-gray-600 mb-4">{{ feature.text }}</p>
+          <a href="{{ feature.url | relative_url }}" class="feat-link text-primary-light underline hover:no-underline">Learn more<span class="sr-only"> about {{ feature.title }}</span> &rarr;</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="section-padding bg-white">
+  <div class="container mx-auto px-4 max-w-6xl">
+    <h2 class="text-3xl font-extrabold text-primary-dark mb-4">How it works</h2>
     <p class="text-gray-600 mb-12 max-w-2xl">
       Plenty of tools will tell you whether an Arazzo document is well formed. Far fewer will run it. UseArazzo does both, and tells you what happened.
     </p>
-    <!-- Pipeline diagram: inline SVG so the text stays real (styles: #what-it-does .pl-* in main.css).
+    <!-- Pipeline diagram: inline SVG so the text stays real (styles: #how-it-works .pl-* in main.css).
          The card contents mirror the getting started guide's sample and its run. A stacked variant
          renders below lg. -->
     <div class="hidden lg:block mb-10">
@@ -188,7 +209,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
       <circle cx="420" cy="90" r="120" fill="#E3EFCF" opacity=".6" filter="url(#pl-glow)"/>
       <circle cx="1020" cy="90" r="110" fill="#E3EFCF" opacity=".45" filter="url(#pl-glow)"/>
       <g transform="translate(0,10)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.0.1</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> authentic…</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> loginUser</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> findAvail…</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.1.0</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> authentic…</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> loginUser</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> findAvail…</text>
         <text class="pl-num" x="0" y="172">01</text>
         <text class="pl-lbl" x="28" y="172">Describe</text>
         <text class="pl-cap" x="0" y="194">an Arazzo document in your repository</text>
@@ -221,7 +242,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
       <title id="pl-title-narrow">The UseArazzo pipeline: an Arazzo document is described once, validated with every violation located, run step by step against live APIs, and read back as a trace of each step with the outputs and final status.</title>
       <defs><marker id="pl-arrow-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6BA543"/></marker></defs>
       <g transform="translate(2,6)">
-        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.0.1</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> authentic…</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> loginUser</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> findAvail…</text>
+        <rect class="pl-card" width="200" height="140" rx="10"/><text class="pl-code" x="14" y="28"><tspan class="pl-key">arazzo:</tspan> 1.1.0</text><text class="pl-code" x="14" y="45"><tspan class="pl-key">workflows:</tspan></text><text class="pl-code" x="27.24" y="62"><tspan class="pl-key">- workflowId:</tspan> authentic…</text><text class="pl-code" x="40.48" y="79"><tspan class="pl-key">steps:</tspan></text><text class="pl-code" x="53.72" y="96"><tspan class="pl-key">- stepId:</tspan> loginUser</text><text class="pl-code" x="53.72" y="113"><tspan class="pl-key">- stepId:</tspan> findAvail…</text>
         <text class="pl-num" x="0" y="172">01</text>
         <text class="pl-lbl" x="28" y="172">Describe</text>
         <text class="pl-cap" x="0" y="194">an Arazzo document in your repository</text>
@@ -250,28 +271,6 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
     </svg>
     </div>
     <a href="{{ '/docs/guides/getting-started/' | relative_url }}" class="nav-cta text-white font-bold py-3 px-6 rounded inline-block">Get started</a>
-  </div>
-</section>
-
-<!-- Why UseArazzo Pillars Section -->
-<section class="section-padding bg-white border-t border-gray-100">
-  <div class="container mx-auto px-4 max-w-6xl">
-    <h2 class="text-3xl font-extrabold text-primary-dark mb-12">Why UseArazzo</h2>
-    <div class="grid md:grid-cols-3 gap-8">
-      <div class="bg-gray-50 rounded-lg p-8 border-t-4 border-primary-dark">
-        <h3 class="text-lg font-bold text-primary-dark mb-3">Deterministic execution</h3>
-        <p class="text-gray-600">A workflow that ran yesterday runs the same today. Agents can choose which workflow to run, not improvise the steps inside it.</p>
-      </div>
-      <div class="bg-gray-50 rounded-lg p-8 border-t-4 border-primary-light">
-        <h3 class="text-lg font-bold text-primary-dark mb-3">The standard is the product</h3>
-        <p class="text-gray-600">UseArazzo implements Arazzo exactly as the specification defines it. When something needs fixing, the fix goes upstream into the specification, not into private extensions that only one tool can read.</p>
-        <p class="mt-4"><a href="{{ '/about/#track-record' | relative_url }}" class="text-primary-light underline hover:no-underline">See the upstream contributions &rarr;</a></p>
-      </div>
-      <div class="bg-gray-50 rounded-lg p-8 border-t-4 border-primary-dark">
-        <h3 class="text-lg font-bold text-primary-dark mb-3">Portable artifacts</h3>
-        <p class="text-gray-600">Plain Arazzo documents in your repository, driven from the command line, your own code, your CI pipeline, or an agent. If you stop using the toolkit, your API workflows keep working.</p>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -460,59 +459,15 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
   </div>
 </section>
 
-<!-- Roadmap Section -->
-<section id="roadmap" class="section-padding bg-white">
-  <div class="container mx-auto px-4 max-w-6xl">
-    <h2 class="text-3xl font-extrabold text-primary-dark mb-4">On the roadmap</h2>
-    <p class="text-gray-600 mb-12 max-w-2xl">
-      None of this is built yet. It's where the toolkit is headed, published here so you can tell what exists today from what doesn't.
-    </p>
-    <div class="rounded-lg border border-gray-200 divide-y divide-gray-200 overflow-hidden shadow-sm">
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">Language Service</h3>
-        <p class="text-gray-600 flex-1">An LSP-compatible library bringing Arazzo intelligence to any editor or tool: validation, completion, hover, go-to-definition, and find references.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">Editor</h3>
-        <p class="text-gray-600 flex-1">A browser-based editor for authoring and validating Arazzo workflows with real-time feedback.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">VS Code Extension</h3>
-        <p class="text-gray-600 flex-1">Arazzo authoring inside VS Code: real-time validation, semantic linting, autocompletion, and live preview.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">GitHub Actions</h3>
-        <p class="text-gray-600 flex-1">Validation and run results reported where the work happens: violations annotated on the diff, the step-by-step run trace rendered into the job summary, and the check status driven by step outcomes rather than a single pass or fail.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">Agent Skills</h3>
-        <p class="text-gray-600 flex-1">A set of task-shaped skills teaching agents to work the toolchain: authoring workflows from an API description, validating and fixing them, and reading a run trace when a step fails.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">MCP Server</h3>
-        <p class="text-gray-600 flex-1">A generic <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Model Context Protocol</a> server exposing validation and execution over any Arazzo document, so agents can check and run workflows with no build step.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">MCP Compiler</h3>
-        <p class="text-gray-600 flex-1">Compiles a specific workflow into a dedicated MCP server: one typed tool per workflow, with real input schemas, for production agent deployments.</p>
-      </div>
-      <div class="flex flex-wrap md:flex-nowrap items-baseline gap-x-6 gap-y-1 px-6 py-5 bg-white">
-        <h3 class="w-44 flex-shrink-0 font-bold text-primary-dark">Arazzo Transformers</h3>
-        <p class="text-gray-600 flex-1">Explicit, versioned transformations for reshaping data between steps, declared as ordinary API calls the toolchain can validate rather than arbitrary code that needs a sandbox to run.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- Community Section -->
-<section id="community" class="section-padding bg-gray-50">
+<section id="community" class="section-padding bg-white">
   <div class="container mx-auto px-4 max-w-6xl">
     <h2 class="text-3xl font-extrabold text-primary-dark mb-12">Community</h2>
     <div class="grid md:grid-cols-2 gap-12">
       <div class="flex flex-col">
         <h3 class="text-base uppercase tracking-wider text-gray-500 mb-4">Built in the open</h3>
         <p class="text-gray-600 mb-8 flex-1">
-          Every part of UseArazzo is open source under Apache 2.0, and it runs on your machine. Contributions, issues, and questions are welcome.
+          Every part of UseArazzo is open source under Apache 2.0, and it runs on your machine. Contributions, issues, and questions are welcome. To find out what is planned next, <a href="https://github.com/usearazzo#on-the-roadmap" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">see the roadmap</a>.
         </p>
         <div class="flex flex-wrap gap-3">
           <a href="https://github.com/usearazzo/arazzo-toolkit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white border border-gray-300 text-primary-dark font-semibold py-2 px-4 rounded hover:bg-gray-100 transition-colors">
@@ -542,7 +497,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
 <!-- FAQ Section: questions and answers come from the `faq` front matter, which also feeds the
      FAQPage JSON-LD below and llms.txt, so the three cannot drift -->
 {% capture link_prefix %}]({{ '/' | relative_url }}{% endcapture %}
-<section id="faq" class="section-padding bg-white">
+<section id="faq" class="section-padding bg-gray-50">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="home-faq">
       <div class="home-faq-intro">
@@ -575,7 +530,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
   "name": "How to validate and run an Arazzo workflow with UseArazzo",
   "description": "Describe an API workflow as an Arazzo document, validate it, run it against live APIs, and read the trace of each step.",
   "step": [
-    { "@type": "HowToStep", "position": 1, "name": "Describe", "text": "Write the workflow as an Arazzo document and keep it in your repository.", "url": {{ '/#what-it-does' | absolute_url | jsonify }} },
+    { "@type": "HowToStep", "position": 1, "name": "Describe", "text": "Write the workflow as an Arazzo document and keep it in your repository.", "url": {{ '/#how-it-works' | absolute_url | jsonify }} },
     { "@type": "HowToStep", "position": 2, "name": "Validate", "text": "Run npx @usearazzo/cli validate on the document. Every violation is reported with its location.", "url": {{ '/cli/' | absolute_url | jsonify }} },
     { "@type": "HowToStep", "position": 3, "name": "Run", "text": "Run npx @usearazzo/cli run-workflow on the document, or call ArazzoRunner from @usearazzo/runner in code. Each step runs against live APIs.", "url": {{ '/runner/' | absolute_url | jsonify }} },
     { "@type": "HowToStep", "position": 4, "name": "Read the trace", "text": "Read the result: each step in run order, the workflow outputs, and the final status.", "url": {{ '/docs/runner/workflows/#result' | absolute_url | jsonify }} }

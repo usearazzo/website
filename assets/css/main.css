@@ -450,26 +450,26 @@ h4:hover .heading-anchor {
     color: #E5E7EB;
 }
 
-/* Homepage "What it does" pipeline diagram (inline SVG, wide and stacked variants) */
-#what-it-does .pl-card { fill: #FFFFFF; stroke: #C9DDB0; stroke-width: 2; }
-#what-it-does .pl-code { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 11px; fill: #17210D; }
-#what-it-does .pl-key { fill: #3A6B1F; }
-#what-it-does .pl-strong { font-weight: 700; }
-#what-it-does .pl-good { font-weight: 700; fill: #3A6B1F; }
-#what-it-does .pl-bad { font-weight: 700; fill: #B91C1C; }
-#what-it-does .pl-badline { fill: #FEE2E2; }
-#what-it-does .pl-badpill { fill: #FFFFFF; stroke: #DC2626; stroke-width: 1.5; }
-#what-it-does .pl-step { fill: #F0F5E7; stroke: #6BA543; stroke-width: 1.5; }
-#what-it-does .pl-api { fill: #17210D; }
-#what-it-does .pl-api + .pl-code { fill: #FFFFFF; }
-#what-it-does .pl-rail { stroke: #6BA543; stroke-width: 2; stroke-dasharray: 3 4; fill: none; }
-#what-it-does .pl-edge { stroke: #6BA543; stroke-width: 2; fill: none; }
-#what-it-does .pl-rule { stroke: #E5E7EB; stroke-width: 1.5; }
-#what-it-does .pl-tick { fill: #94C83D; }
-#what-it-does .pl-tickmark { stroke: #17210D; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-#what-it-does .pl-num { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 13px; font-weight: 700; fill: #3A6B1F; }
-#what-it-does .pl-lbl { font-family: inherit; font-weight: 700; font-size: 18px; fill: #17210D; }
-#what-it-does .pl-cap { font-family: inherit; font-size: 13.5px; fill: #4B5563; }
+/* Homepage "How it works" pipeline diagram (inline SVG, wide and stacked variants) */
+#how-it-works .pl-card { fill: #FFFFFF; stroke: #C9DDB0; stroke-width: 2; }
+#how-it-works .pl-code { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 11px; fill: #17210D; }
+#how-it-works .pl-key { fill: #3A6B1F; }
+#how-it-works .pl-strong { font-weight: 700; }
+#how-it-works .pl-good { font-weight: 700; fill: #3A6B1F; }
+#how-it-works .pl-bad { font-weight: 700; fill: #B91C1C; }
+#how-it-works .pl-badline { fill: #FEE2E2; }
+#how-it-works .pl-badpill { fill: #FFFFFF; stroke: #DC2626; stroke-width: 1.5; }
+#how-it-works .pl-step { fill: #F0F5E7; stroke: #6BA543; stroke-width: 1.5; }
+#how-it-works .pl-api { fill: #17210D; }
+#how-it-works .pl-api + .pl-code { fill: #FFFFFF; }
+#how-it-works .pl-rail { stroke: #6BA543; stroke-width: 2; stroke-dasharray: 3 4; fill: none; }
+#how-it-works .pl-edge { stroke: #6BA543; stroke-width: 2; fill: none; }
+#how-it-works .pl-rule { stroke: #E5E7EB; stroke-width: 1.5; }
+#how-it-works .pl-tick { fill: #94C83D; }
+#how-it-works .pl-tickmark { stroke: #17210D; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#how-it-works .pl-num { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 13px; font-weight: 700; fill: #3A6B1F; }
+#how-it-works .pl-lbl { font-family: inherit; font-weight: 700; font-size: 18px; fill: #17210D; }
+#how-it-works .pl-cap { font-family: inherit; font-size: 13.5px; fill: #4B5563; }
 
 /* Typewriter demo (ported from speclynx.com's hero). Long lines wrap instead of scrolling. While
    animating, the panel holds a fixed height so the page does not jump as runs are typed and
@@ -1184,8 +1184,16 @@ h4:hover .heading-anchor {
     color: #6B7280;
 }
 
+/* Homepage feature cards: icon on the left, a dark green corner at the top right, link pinned to the bottom of the card */
+.feat-card { position: relative; overflow: hidden; display: flex; gap: 1rem; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 0.75rem; padding: 1.5rem; }
+.feat-card::after { content: ""; position: absolute; top: 0; right: 0; width: 1.75rem; height: 1.75rem; background: var(--color-primary-light); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.feat-icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--color-primary-light); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.feat-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.feat-body code { font-size: 0.875em; background: #F0F5E7; padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+.feat-link { margin-top: auto; align-self: flex-start; }
+
 /* Homepage "Enterprise ready" section: four cards, each led by a small figure drawn in the
-   "What it does" pipeline's palette */
+   "How it works" pipeline's palette */
 .en-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 0.75rem; padding: 1.5rem; }
 .en-figure { display: block; width: 100%; height: auto; margin-bottom: 1.25rem; background: #F0F5E7; border-radius: 0.5rem; }
 .en-figure .en-code { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 12.5px; fill: #17210D; }

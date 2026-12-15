@@ -1,16 +1,26 @@
 <footer class="py-10 text-gray-400 text-sm footer-background-color">
   <div class="container mx-auto px-4 max-w-6xl">
-    <!-- Main footer grid -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-8">
-      <!-- Logo & tagline -->
-      <div class="col-span-2 md:col-span-1">
-        <a href="{{ '/' | relative_url }}" class="flex items-center mb-2">
-          <img src="{{ '/assets/images/logos/usearazzo-logo-light-ui.svg' | relative_url }}" alt="UseArazzo logo" aria-hidden="true" class="w-8 h-8 mr-2 opacity-90">
-          <span class="text-lg font-bold text-white">UseArazzo</span>
-        </a>
-        <p class="text-gray-400 text-sm mb-4">{{ site.tagline }}</p>
-      </div>
+    <!-- Logo & tagline -->
+    <div class="mb-8">
+      <a href="{{ '/' | relative_url }}" class="flex items-center mb-2">
+        <img src="{{ '/assets/images/logos/usearazzo-logo-light-ui.svg' | relative_url }}" alt="UseArazzo logo" aria-hidden="true" class="w-8 h-8 mr-2 opacity-90">
+        <span class="text-lg font-bold text-white">UseArazzo</span>
+      </a>
+      <p class="text-gray-400 text-sm">{{ site.tagline }}</p>
+    </div>
 
+    <!-- Features (_data/features.yml, shared with the homepage cards) -->
+    <div class="border-b border-gray-700 pb-8 mb-8">
+      <p class="text-white font-semibold mb-4">Features</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-2">
+        {% for feature in site.data.features %}
+        <li><a href="{{ feature.url | relative_url }}" class="hover:text-white transition-colors">{{ feature.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Main footer grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
       <!-- Products -->
       <div>
         <p class="text-white font-semibold mb-4">Products</p>
