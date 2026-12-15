@@ -459,8 +459,59 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
   </div>
 </section>
 
+<!-- Independent coverage: other people's published results and words, linked to the source. Not testimonials
+     (website#42 tracks those). The scores are dated and leave out the suite's contested cases; recheck them
+     against the live page whenever the suite reruns. The quotes are verbatim;
+     the second is cut before "not the project to pin a pipeline to", so its attribution must keep saying it predates the npm release. -->
+<section id="coverage" class="py-12 md:py-16 bg-[#F0F5E7]">
+  <div class="container mx-auto px-4 max-w-6xl">
+    <h2 class="text-3xl font-extrabold text-primary-dark mb-4">Tested and reviewed by others</h2>
+    <p class="text-gray-600 mb-8 max-w-2xl">
+      Independent results and reviews, each linked to its source.
+    </p>
+    <div class="ext-card ext-results">
+      <div>
+        <h3 class="font-bold text-primary-dark mb-2">Arazzo Conformance</h3>
+        <p class="ext-note mb-3">A public test suite that checks how Arazzo tools validate documents and run workflows.</p>
+        <p class="ext-source">API Evangelist, November 2026<br><a href="https://arazzo-conformance.apievangelist.com/" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">See the full results</a></p>
+      </div>
+      <div class="ext-stats">
+        <div>
+          <p class="ext-score">14 <span>of 14</span></p>
+          <svg class="ext-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#DCE8CB"/><rect width="100.0" height="2" fill="#6BA543"/></svg>
+          <p class="ext-note"><strong class="text-primary-dark">Runner:</strong> workflows run correctly</p>
+        </div>
+        <div>
+          <p class="ext-score">104 <span>of 127</span></p>
+          <svg class="ext-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#DCE8CB"/><rect width="81.9" height="2" fill="#6BA543"/></svg>
+          <p class="ext-note"><strong class="text-primary-dark">Validator:</strong> documents judged correctly, the most of any tool in the test</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-6">
+      <figure class="ext-card ext-quote-card">
+        <div class="ext-mark" aria-hidden="true">&ldquo;</div>
+        <blockquote cite="https://apichangelog.substack.com/p/three-open-source-engines-for-running-arazzo-workflows" class="ext-quote"><p><i>From the twenty or so available Arazzo runners in October 2026, I picked the three that looked more robust and promising.</i></p></blockquote>
+        <figcaption class="ext-source"><strong class="text-primary-dark">Bruno Pedro</strong>, The API Changelog<br>On picking the UseArazzo Runner as one of the three, October 2026<br><a href="https://apichangelog.substack.com/p/three-open-source-engines-for-running-arazzo-workflows" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">Three Open-Source Engines for Running Arazzo Workflows</a></figcaption>
+      </figure>
+      <figure class="ext-card ext-quote-card">
+        <div class="ext-mark" aria-hidden="true">&ldquo;</div>
+        <blockquote cite="https://apievangelist.com/2026/08/21/i-counted-the-arazzo-runners-by-reading-readmes/" class="ext-quote"><p><i>This is the project to watch in this tier […]</i></p></blockquote>
+        <figcaption class="ext-source"><strong class="text-primary-dark">Kin Lane</strong>, API Evangelist<br>On the toolkit before its first npm release, August 2026<br><a href="https://apievangelist.com/2026/08/21/i-counted-the-arazzo-runners-by-reading-readmes/" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">I Counted the Arazzo Runners by Reading READMEs</a></figcaption>
+      </figure>
+    </div>
+    <div class="ext-card ext-listing">
+      <div>
+        <h3 class="font-bold text-primary-dark mb-1">Listed in The API Landscape</h3>
+        <p class="ext-note">Under Orchestration and API specification tools, in the map of the API industry by apidays and Platformable.</p>
+      </div>
+      <p class="ext-source"><a href="https://apilandscape.apiscene.io/" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">See the landscape</a></p>
+    </div>
+  </div>
+</section>
+
 <!-- Community Section -->
-<section id="community" class="section-padding bg-white">
+<section id="community" class="section-padding bg-gray-50">
   <div class="container mx-auto px-4 max-w-6xl">
     <h2 class="text-3xl font-extrabold text-primary-dark mb-12">Community</h2>
     <div class="grid md:grid-cols-2 gap-12">
@@ -497,7 +548,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
 <!-- FAQ Section: questions and answers come from the `faq` front matter, which also feeds the
      FAQPage JSON-LD below and llms.txt, so the three cannot drift -->
 {% capture link_prefix %}]({{ '/' | relative_url }}{% endcapture %}
-<section id="faq" class="section-padding bg-gray-50">
+<section id="faq" class="section-padding bg-white">
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="home-faq">
       <div class="home-faq-intro">
