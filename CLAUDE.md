@@ -558,6 +558,20 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   from the npm copy (1.0.1-alpha.47) in an empty directory. Hero: the validator-in-a-terminal
   sibling, three steps in the window, two checked and one with a play triangle. The LinkedIn
   variant with the wordmark is in the owner's Downloads, not in the repo.
+- The OpenAPI 3.2 post, `_posts/2026-12-15-can-your-arazzo-workflows-run-against-openapi-3-2.md`, DRAFTED by AI
+  on 2026-12-15 at the owner's request (problem first), not yet reviewed by him and not pushed. Angle: a
+  tool that reads a 3.2 description is not yet a tool that can call the API. It added two static samples
+  under the post's own path, `assets/blog/<slug>/` (owner, 2026-12-15: a post's samples are hosted on the
+  site but nested under the post, not at the root; first use of `assets/blog/`): `echo.openapi.yaml` (OpenAPI 3.2.0, four operations of the public httpbingo.org:
+  `query`, `PURGE` under `additionalOperations`, an `in: querystring` parameter, a `text/event-stream`
+  response with `itemSchema`) and `echo.arazzo.yaml` (Arazzo 1.1.0, workflow `tourOpenAPI32`, source
+  description by relative URL). Outputs were captured 2026-12-15 from the npm copy (1.0.1-alpha.48), with
+  `npx` in an empty directory against the live URLs, once the samples were pushed (`54ae996`). The "before" excerpts are real runs of 1.0.1-alpha.47
+  on the same files: `listPets` sent `GET /get` with no query string and got `200`, `PURGE` stopped the
+  run (`Invalid operation pointer`, exit 2), the event stream came back as `<binary body>`; `QUERY`
+  already worked there. Run against a local test server the same day, all holding: a JSON `querystring` percent-encoded as one value, `operationPath` to `/paths/{path}/additionalOperations/{method}`, JSON Lines / NDJSON / JSON text sequences read as arrays, a credential keyed by a security requirement's URI (given in `.usearazzo.yaml`, masked in output), and an OpenAPI `$self` as the base of a relative `$ref`. A clarity review-mode pass was applied (the echo service returns no pets, so the post must not speak of a list; the `QUERY` section was folded into the run section). Also run: `validate` fetches the source description (seen in a local server's log) but no rule reads it, so the post must not say the Validator "never opens" it (toolkit#463's description says so and is wrong); `openapi: 3.2.1` passes the same; a step naming its querystring
+  parameter differently sends the same request. The stream limit in the post links OAI/Arazzo-Specification#684 (filed 2026-12-15 for the post: Arazzo 1.1.0 does not say what `$response.body` is for a sequential media type or when a step on an open-ended stream completes; the step `timeout` only fails a step) and toolkit#464. Owner's cuts that day: no AsyncAPI mention, no "none of its rules look inside it yet" about the Validator (softens the position). Hero (owner's brief, after a first hero of four glyph tiles was rejected as bad): the Fork mark, a play
+  button, and a document sheet reading "OpenAPI 3.2", on the getting started hero's shape.
 - `pages/blog.html` shows an empty-state card when `site.posts` is empty — keep that branch working when adding the first post (it's an `{% if latest %}...{% else %}...{% endif %}` guard).
 
 ## Docs and guides
