@@ -73,11 +73,13 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 - [@usearazzo/resolver API reference]({{ site.url }}{{ site.baseurl }}/docs/resolver/): every function, option, result shape, and error, checked against the package source
 - Both are free, open source (Apache 2.0)
 
-## Why UseArazzo
+## Features
 
-- Deterministic execution: a workflow that ran yesterday runs the same today
-- The standard is the product: Arazzo implemented exactly as specified, with fixes contributed back to the specification instead of private extensions only our tools can read
-- Portable artifacts: plain Arazzo documents in your repository, API workflows keep working even without the toolkit
+{% for feature in site.data.features -%}
+- [{{ feature.title }}]({{ feature.url | absolute_url }}): {{ feature.text | strip_html }}
+{% endfor -%}
+- Portable workflows: plain Arazzo documents in your repository, so API workflows keep working even without the toolkit
+- No private extensions: Arazzo implemented as specified, with fixes contributed back to the specification
 
 ## Security and supply chain
 
