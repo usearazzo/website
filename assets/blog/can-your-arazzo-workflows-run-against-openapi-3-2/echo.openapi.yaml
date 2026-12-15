@@ -1,0 +1,102 @@
+openapi: 3.2.0
+info:
+  title: Echo API
+  version: 1.0.0
+  summary: Four operations of httpbingo.org, described with OpenAPI 3.2
+  description: >-
+    httpbingo.org is a public service that answers every request with a
+    description of what it received. This document describes four of its
+    operations with the parts of OpenAPI 3.2 that change what an API call
+    can be: the QUERY method, a method under additionalOperations, a
+    querystring parameter, and a streamed response.
+servers:
+  - url: https://httpbingo.org
+paths:
+  /anything:
+    query:
+      operationId: searchPets
+      summary: Search with a query in the request body
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: The request as the service received it
+          content:
+            application/json:
+              schema:
+                type: object
+    additionalOperations:
+      PURGE:
+        operationId: purgeCache
+        summary: A method OpenAPI has no field for
+        responses:
+          "200":
+            description: The request as the service received it
+            content:
+              application/json:
+                schema:
+                  type: object
+  /get:
+    get:
+      operationId: listPets
+      summary: Filter with the whole query string as one value
+      parameters:
+        - name: filter
+          in: querystring
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: string
+      responses:
+        "200":
+          description: The request as the service received it
+          content:
+            application/json:
+              schema:
+                type: object
+  /sse:
+    get:
+      operationId: watchPets
+      summary: A response that arrives as a stream of events
+      parameters:
+        - name: count
+          in: query
+          description: How many events to send
+          schema:
+            type: integer
+        - name: duration
+          in: query
+          description: How long the stream lasts, such as 1s
+          schema:
+            type: string
+      responses:
+        "200":
+          description: A stream of Server-Sent Events
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                properties:
+                  event:
+                    type: string
+                  data:
+                    type: string
+                    contentMediaType: application/json

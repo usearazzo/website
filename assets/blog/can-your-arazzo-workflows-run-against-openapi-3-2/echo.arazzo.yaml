@@ -1,0 +1,75 @@
+arazzo: "1.1.0"
+info:
+  title: OpenAPI 3.2 Tour
+  version: "1.0.0"
+  summary: Four steps, one for each OpenAPI 3.2 feature a workflow can meet
+  description: >-
+    Calls four operations of httpbingo.org, a public service that answers
+    every request with a description of what it received. Each operation
+    uses one part of OpenAPI 3.2.
+sourceDescriptions:
+  - name: echoAPI
+    url: ./echo.openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: tourOpenAPI32
+    summary: Call four OpenAPI 3.2 operations of a public echo service
+    description: >-
+      Send a QUERY request, send a PURGE request, send a whole query string
+      as one parameter, and read a stream of Server-Sent Events.
+    steps:
+      - stepId: searchPets
+        description: A QUERY request carries the search in its body
+        operationId: searchPets
+        requestBody:
+          contentType: application/json
+          payload:
+            status: available
+            tags:
+              - small
+              - friendly
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/method == 'QUERY'
+          - condition: $response.body#/json/status == 'available'
+      - stepId: purgeCache
+        description: PURGE lives under additionalOperations
+        operationId: purgeCache
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/method == 'PURGE'
+      - stepId: listPets
+        description: The whole query string is one parameter
+        operationId: listPets
+        parameters:
+          - name: filter
+            in: querystring
+            value:
+              status: available
+              tags:
+                - small
+                - friendly
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/args/status/0 == 'available'
+          - condition: $response.body#/args/tags/1 == 'friendly'
+      - stepId: watchPets
+        description: The answer is a stream of Server-Sent Events
+        operationId: watchPets
+        parameters:
+          - name: count
+            in: query
+            value: 3
+          - name: duration
+            in: query
+            value: 1s
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/2/event == 'ping'
+          - context: $response.body
+            condition: $[?@.event == 'ping']
+            type: jsonpath
+        outputs:
+          lastEvent: $response.body#/2/data
+    outputs:
+      lastEvent: $steps.watchPets.outputs.lastEvent
