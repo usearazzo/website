@@ -39,6 +39,9 @@ collections:
   reference:
     output: true
     permalink: /docs/:title/
+  compare:
+    output: true
+    permalink: /compare/:title/
 
 # Default front matter
 defaults:
@@ -88,6 +91,11 @@ defaults:
     values:
       prism: true
       layout: reference
+  - scope:
+      path: ""
+      type: compare
+    values:
+      layout: compare
 
 # Exclude from processing
 exclude:

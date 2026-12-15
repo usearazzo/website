@@ -1,0 +1,125 @@
+---
+layout: base
+---
+{% comment %}
+  One comparison, /compare/usearazzo-vs-<tool>/. Front matter: tool (id in _data/compare.yml), name,
+  summary (card text on /compare/), lead, checked (date the facts were last checked), better_fit (Markdown items:
+  when to pick the other tool), rows ({feature, hint, us, them}; us and them
+  are "yes", "no", or a short text), tag (card label), bottom_line ({us, them, both}), faq, sources ({title, url}).
+  The Markdown body comes after the results.
+{% endcomment %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ '/' | absolute_url }}" },
+    { "@type": "ListItem", "position": 2, "name": "Compare", "item": "{{ '/compare/' | absolute_url }}" },
+    { "@type": "ListItem", "position": 3, "name": {{ page.title | jsonify }}, "item": "{{ page.url | absolute_url }}" }
+  ]
+}
+</script>
+
+<div class="flex-1">
+<div class="flex flex-col lg:flex-row w-full max-w-6xl mx-auto">
+  <aside class="page-sidebar lg:w-64 flex-shrink-0">
+    <button type="button" class="page-sidebar-toggle" aria-expanded="false" aria-controls="page-sidebar-nav"><span class="page-sidebar-label"><span>On this page</span><span class="page-sidebar-current" hidden></span></span><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg></button>
+    <nav id="page-sidebar-nav" class="page-sidebar-nav lg:sticky lg:top-[82px] p-6 space-y-4 text-sm">
+      <div class="font-bold text-primary-dark mb-4">UseArazzo vs {{ page.name }}</div>
+      <a href="#overview" class="block text-gray-600 hover:text-primary-light">Overview</a>
+      <a href="#features" class="block text-gray-600 hover:text-primary-light">Side by Side</a>
+      <a href="#results" class="block text-gray-600 hover:text-primary-light">Independent Results</a>
+      <a href="#details" class="block text-gray-600 hover:text-primary-light">The Main Differences</a>
+      <a href="#better-fit" class="block text-gray-600 hover:text-primary-light">Where {{ page.name }} Fits Better</a>
+      <a href="#bottom-line" class="block text-gray-600 hover:text-primary-light">Bottom Line</a>
+      <a href="#sources" class="block text-gray-600 hover:text-primary-light">Sources</a>
+      <a href="#faq" class="block text-gray-600 hover:text-primary-light">FAQ</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 max-w-4xl px-6 py-12">
+    <nav aria-label="Breadcrumb" class="text-sm text-gray-600 mb-6"><a href="{{ '/' | relative_url }}" class="hover:text-primary-light">Home</a> / <a href="{{ '/compare/' | relative_url }}" class="hover:text-primary-light">Compare</a> / <span aria-current="page">UseArazzo vs {{ page.name }}</span></nav>
+
+    <section id="overview" class="mb-16">
+      <h1 class="text-4xl font-extrabold text-primary-dark mb-4">UseArazzo vs {{ page.name }}</h1>
+      <p class="text-xl text-gray-600">{{ page.lead | markdownify | remove: "<p>" | remove: "</p>" | strip }}</p>
+    </section>
+
+    <section id="features" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Side by Side</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left spec-table compare-features">
+          <thead><tr><th scope="col">Feature</th><th scope="col">UseArazzo</th><th scope="col">{{ page.name }}</th></tr></thead>
+          <tbody class="bg-white text-gray-700">
+            {% for row in page.rows %}
+            <tr><th scope="row">{% include compare-feature.html row=row %}</th><td class="compare-us-cell">{% include compare-cell.html value=row.us %}</td><td>{% include compare-cell.html value=row.them %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-gray-600 mt-4">Checked on {{ page.checked | date: "%-d %B %Y" }} against the documentation of both projects. The "Catches" rows were tested by running the current release of each tool on one workflow with one mistake at a time.</p>
+    </section>
+
+    <section id="results" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Independent Results, {{ site.data.compare.suite.month }}</h2>
+      <p class="text-gray-700 mb-6">API Evangelist tested both tools in {{ site.data.compare.suite.month }} with Arazzo Conformance, a public test suite. Each tool got the same valid and invalid documents, and the suite counted how many it judged correctly. For tools that run workflows, it then ran whole workflows against a mock API and checked every request.</p>
+      {% include compare-results.html tool=page.tool %}
+    </section>
+
+    <section id="details" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">The Main Differences</h2>
+      <div class="post-content">
+        {{ content }}
+      </div>
+    </section>
+
+    <section id="better-fit" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Where {{ page.name }} Is the Better Fit</h2>
+      <p class="text-gray-700 mb-3">Choose {{ page.name }} if:</p>
+      <ul class="list-disc pl-5 space-y-2 text-gray-700">{% for item in page.better_fit %}<li>{{ item | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
+    </section>
+
+    <section id="bottom-line" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Bottom Line</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="verdict-card verdict-us">
+          <p class="verdict-label">Pick</p>
+          <h3 class="verdict-name">UseArazzo</h3>
+          <p>{{ page.bottom_line.us }}</p>
+        </div>
+        <div class="verdict-card">
+          <p class="verdict-label">Pick</p>
+          <h3 class="verdict-name">{{ page.name }}</h3>
+          <p>{{ page.bottom_line.them }}</p>
+        </div>
+      </div>
+      {% if page.bottom_line.both %}<p class="verdict-both"><strong>Or use both.</strong> {{ page.bottom_line.both }}</p>{% endif %}
+    </section>
+
+    {% include compare-cta.html %}
+
+    <section id="sources" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">Sources</h2>
+      <ul class="sources-list">
+          <li><a href="{{ site.data.compare.suite.url }}" target="_blank" rel="noopener noreferrer">Arazzo Conformance, by API Evangelist</a><span>arazzo-conformance.apievangelist.com</span></li>
+          {% for source in page.sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a><span>{{ source.url | remove: "https://" | split: "/" | first }}</span></li>
+          {% endfor %}
+      </ul>
+      <p class="text-sm text-gray-600 mt-4">Last checked on {{ page.checked | date: "%-d %B %Y" }}. Something wrong or out of date? <a href="https://github.com/usearazzo/website/issues" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Open an issue</a> and it will be corrected.</p>
+    </section>
+
+    {% include faq.html class="mb-16" %}
+    {% include faq-schema.html %}
+
+    <section id="more" class="mb-16">
+      <h2 class="text-2xl font-bold text-primary-dark mb-4">More Comparisons</h2>
+      <ul class="grid sm:grid-cols-2 gap-4">
+        {% assign others = site.compare | sort: "order" %}{% for other in others %}{% unless other.url == page.url %}<li class="more-card card-clickable"><a href="{{ other.url | relative_url }}" class="card-clickable-link">UseArazzo vs {{ other.name }}</a><span>{{ other.tag }}</span></li>
+        {% endunless %}{% endfor %}<li class="more-card card-clickable sm:col-span-2"><a href="{{ '/compare/' | relative_url }}" class="card-clickable-link">UseArazzo vs. The Rest</a><span>All tools in one table</span></li>
+      </ul>
+    </section>
+
+    <p class="text-sm text-gray-600 italic">Product names belong to their owners. UseArazzo is not affiliated with or endorsed by {{ page.owner }} or API Evangelist.</p>
+  </main>
+</div>
+</div>

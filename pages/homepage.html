@@ -45,7 +45,7 @@ faq:
       Yes. `npx @usearazzo/cli validate --json` prints problems as JSON and sets an exit code, so an agent can check and fix a workflow it wrote. `npx @usearazzo/cli run-workflow --json` prints the result of a run the same way, every step included. A workflow runs exactly as written, so an agent chooses which workflow to run instead of improvising the calls. There is no MCP server today.
   - question: "How is UseArazzo different from other Arazzo tools?"
     answer: |
-      UseArazzo is built from small parts that also work alone. The Runner runs a whole workflow, a single step, or a single OpenAPI operation, and its HTTP stack can be replaced. Problems and step traces come back as data. It follows the Arazzo specification as closely as it can, with no private extensions. The [Arazzo Ecosystem](/ecosystem/#tools) page lists Arazzo tools from across the community, UseArazzo's included.
+      UseArazzo is built from small parts that also work alone. The Runner runs a whole workflow, a single step, or a single OpenAPI operation, and its HTTP stack can be replaced. Problems and step traces come back as data. It follows the Arazzo specification as closely as it can, with no private extensions. The [comparison pages](/compare/) put it next to other tools, with independent test results. The [Arazzo Ecosystem](/ecosystem/#tools) page lists Arazzo tools from across the community, UseArazzo's included.
 ---
 
 <main>
@@ -176,12 +176,12 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
   <div class="container mx-auto px-4 max-w-6xl">
     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
       {% for feature in site.data.features %}
-      <div class="feat-card">
+      <div class="feat-card card-clickable">
         <svg class="feat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ feature.icon }}"/></svg>
         <div class="feat-body">
           <h3 class="text-lg font-bold text-primary-dark mb-2">{{ feature.title }}</h3>
           <p class="text-gray-600 mb-4">{{ feature.text }}</p>
-          <a href="{{ feature.url | relative_url }}" class="feat-link text-primary-light underline hover:no-underline">Learn more<span class="sr-only"> about {{ feature.title }}</span> &rarr;</a>
+          <a href="{{ feature.url | relative_url }}" class="feat-link card-clickable-link text-primary-light underline">Learn more<span class="sr-only"> about {{ feature.title }}</span> &rarr;</a>
         </div>
       </div>
       {% endfor %}
@@ -465,47 +465,31 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
      the second is cut before "not the project to pin a pipeline to", so its attribution must keep saying it predates the npm release. -->
 <section id="coverage" class="py-12 md:py-16 bg-[#F0F5E7]">
   <div class="container mx-auto px-4 max-w-6xl">
-    <h2 class="text-3xl font-extrabold text-primary-dark mb-4">Tested and reviewed by others</h2>
-    <p class="text-gray-600 mb-8 max-w-2xl">
-      Independent results and reviews, each linked to its source.
-    </p>
-    <div class="ext-card ext-results">
-      <div>
-        <h3 class="font-bold text-primary-dark mb-2">Arazzo Conformance</h3>
-        <p class="ext-note mb-3">A public test suite that checks how Arazzo tools validate documents and run workflows.</p>
-        <p class="ext-source">API Evangelist, November 2026<br><a href="https://arazzo-conformance.apievangelist.com/" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">See the full results</a></p>
-      </div>
-      <div class="ext-stats">
-        <div>
-          <p class="ext-score">14 <span>of 14</span></p>
-          <svg class="ext-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#DCE8CB"/><rect width="100.0" height="2" fill="#6BA543"/></svg>
-          <p class="ext-note"><strong class="text-primary-dark">Runner:</strong> workflows run correctly</p>
-        </div>
-        <div>
-          <p class="ext-score">104 <span>of 127</span></p>
-          <svg class="ext-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#DCE8CB"/><rect width="81.9" height="2" fill="#6BA543"/></svg>
-          <p class="ext-note"><strong class="text-primary-dark">Validator:</strong> documents judged correctly, the most of any tool in the test</p>
-        </div>
-      </div>
-    </div>
+    <h2 class="text-3xl font-extrabold text-primary-dark mb-8">Tested and reviewed by others</h2>
     <div class="grid md:grid-cols-2 gap-6">
-      <figure class="ext-card ext-quote-card">
-        <div class="ext-mark" aria-hidden="true">&ldquo;</div>
-        <blockquote cite="https://apichangelog.substack.com/p/three-open-source-engines-for-running-arazzo-workflows" class="ext-quote"><p><i>From the twenty or so available Arazzo runners in October 2026, I picked the three that looked more robust and promising.</i></p></blockquote>
-        <figcaption class="ext-source"><strong class="text-primary-dark">Bruno Pedro</strong>, The API Changelog<br>On picking the UseArazzo Runner as one of the three, October 2026<br><a href="https://apichangelog.substack.com/p/three-open-source-engines-for-running-arazzo-workflows" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">Three Open-Source Engines for Running Arazzo Workflows</a></figcaption>
-      </figure>
-      <figure class="ext-card ext-quote-card">
-        <div class="ext-mark" aria-hidden="true">&ldquo;</div>
-        <blockquote cite="https://apievangelist.com/2026/08/21/i-counted-the-arazzo-runners-by-reading-readmes/" class="ext-quote"><p><i>This is the project to watch in this tier […]</i></p></blockquote>
-        <figcaption class="ext-source"><strong class="text-primary-dark">Kin Lane</strong>, API Evangelist<br>On the toolkit before its first npm release, August 2026<br><a href="https://apievangelist.com/2026/08/21/i-counted-the-arazzo-runners-by-reading-readmes/" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">I Counted the Arazzo Runners by Reading READMEs</a></figcaption>
-      </figure>
-    </div>
-    <div class="ext-card ext-listing">
-      <div>
-        <h3 class="font-bold text-primary-dark mb-1">Listed in The API Landscape</h3>
-        <p class="ext-note">Under Orchestration and API specification tools, in the map of the API industry by apidays and Platformable.</p>
+      <div class="ext-card card-clickable">
+        <p class="ext-label">Independent test</p>
+        <div class="ext-main ext-stats">
+          <p><strong class="ext-score">14 of 14</strong><svg class="ext-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#DCE8CB"/><rect width="100" height="2" fill="#6BA543"/></svg>workflows run correctly</p>
+          <p><strong class="ext-score">104 of 127</strong><svg class="ext-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#DCE8CB"/><rect width="81.9" height="2" fill="#6BA543"/></svg>documents judged correctly, the most in that test</p>
+        </div>
+        <p class="ext-source"><strong class="text-primary-dark">API Evangelist</strong>, Arazzo Conformance test suite, November 2026<br><a href="{{ '/compare/' | relative_url }}" class="card-clickable-link text-primary-light underline">Compare the tools &rarr;</a></p>
       </div>
-      <p class="ext-source"><a href="https://apilandscape.apiscene.io/" class="text-primary-light underline hover:no-underline" target="_blank" rel="noopener noreferrer">See the landscape</a></p>
+      <figure class="ext-card card-clickable">
+        <p class="ext-label">Review</p>
+        <blockquote cite="https://apichangelog.substack.com/p/three-open-source-engines-for-running-arazzo-workflows" class="ext-main"><p><i>&ldquo;From the twenty or so available Arazzo runners in October 2026, I picked the three that looked more robust and promising.&rdquo;</i></p></blockquote>
+        <figcaption class="ext-source"><strong class="text-primary-dark">Bruno Pedro</strong>, on choosing the UseArazzo Runner, October 2026<br><a href="https://apichangelog.substack.com/p/three-open-source-engines-for-running-arazzo-workflows" class="card-clickable-link text-primary-light underline" target="_blank" rel="noopener noreferrer">Three Open-Source Engines for Running Arazzo Workflows &rarr;</a></figcaption>
+      </figure>
+      <figure class="ext-card card-clickable">
+        <p class="ext-label">Review</p>
+        <blockquote cite="https://apievangelist.com/2026/08/21/i-counted-the-arazzo-runners-by-reading-readmes/" class="ext-main"><p><i>&ldquo;This is the project to watch in this tier […]&rdquo;</i></p></blockquote>
+        <figcaption class="ext-source"><strong class="text-primary-dark">Kin Lane</strong>, on the toolkit before its first npm release, August 2026<br><a href="https://apievangelist.com/2026/08/21/i-counted-the-arazzo-runners-by-reading-readmes/" class="card-clickable-link text-primary-light underline" target="_blank" rel="noopener noreferrer">I Counted the Arazzo Runners by Reading READMEs &rarr;</a></figcaption>
+      </figure>
+      <div class="ext-card card-clickable">
+        <p class="ext-label">Listing</p>
+        <p class="ext-main">In The API Landscape, under Orchestration and API specification tools.</p>
+        <p class="ext-source"><strong class="text-primary-dark">apidays and Platformable</strong>, map of the API industry<br><a href="https://apilandscape.apiscene.io/" class="card-clickable-link text-primary-light underline" target="_blank" rel="noopener noreferrer">See the landscape &rarr;</a></p>
+      </div>
     </div>
   </div>
 </section>

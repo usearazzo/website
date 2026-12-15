@@ -1,0 +1,1 @@
+{% comment %}Row header of a feature table: the feature, and one line saying what it means. Parameter: row.{% endcomment %}{{ include.row.feature | markdownify | remove: "<p>" | remove: "</p>" | strip }}<span class="compare-hint">{{ include.row.hint | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span>

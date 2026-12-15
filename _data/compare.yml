@@ -1,0 +1,113 @@
+# Published results of the Arazzo Conformance suite by API Evangelist (Kin Lane), used by /compare/,
+# its subpages, and nothing else. Copy numbers only from the suite's own docs/data/*.json, contested
+# cases left out; never from a local rerun. When the suite publishes a new run, update everything here.
+#   v10 / v11   documents judged correctly, Arazzo 1.0.1 and 1.1.0
+#   total       documents judged correctly, both versions together
+#   rank        UseArazzo's own, by total (the suite publishes no ranking); equal totals share a rank
+#   runs        workflows run correctly (no key: the tool does not run workflows)
+#   note        shown under the table on the pages that show the tool
+suite:
+  month: November 2026
+  url: https://arazzo-conformance.apievangelist.com/
+  repo: https://github.com/api-evangelist/arazzo-conformance
+  validation_date: 15 November 2026
+  execution_date: 11 November 2026
+  v10_cases: 44
+  v11_cases: 83
+  total_cases: 127
+  run_cases: 14
+tools:
+  - id: usearazzo
+    name: UseArazzo
+    rank: 1
+    total: 104
+    tested: "Validator 1.0.1-alpha.32, Runner 1.0.1-alpha.29"
+    v10: 38
+    v11: 66
+    runs: 14
+    note: "UseArazzo was tested with JSON Schema validation switched on (`--json-schema-validation`). It is off by default."
+  - id: redocly
+    name: Redocly CLI
+    rank: 2
+    total: 78
+    tested: "lint 2.78.0, respect 2.77.0"
+    v10: 28
+    v11: 50
+    runs: 14
+  - id: jentic
+    name: Jentic
+    rank: 3
+    total: 72
+    tested: "Arazzo Validator 1.0.0-alpha.33, Arazzo Runner 0.9.6"
+    v10: 38
+    v11: 34
+    runs: 12
+    note: "Jentic's Validator and Runner are separate projects. The Validator lists support for Arazzo 1.0.x only."
+  - id: speakeasy
+    name: Speakeasy openapi
+    rank: 4
+    total: 38
+    tested: "build of 2 November 2026"
+    v10: 36
+    declined: true
+    note: "The Speakeasy build in the test declined Arazzo 1.1 documents. Releases since then support them, so its 1.1.0 result is out of date."
+  - id: spectral
+    name: Spectral
+    rank: 4
+    total: 38
+    tested: "6.17.1"
+    v10: 36
+    declined: true
+  - id: libopenapi
+    name: libopenapi
+    rank: 4
+    total: 38
+    tested: "0.42.5"
+    v10: 36
+    declined: true
+    runs: 12
+    note: "libopenapi is a Go library. The suite calls it through a small program of its own, which also sends the HTTP requests."
+# Feature matrix on /compare/. Values: yes, no, or a short text (partial support). Checked 2026-12-15:
+# the "Catches" rows by running each tool on one mistake at a time, the rest in each project's docs.
+# Cells follow the order of `tools` above.
+matrix:
+  - feature: "Validates Arazzo 1.1 documents"
+    hint: "The current version of Arazzo"
+    cells: ["yes", "yes", "no", "yes", "no", "no"]
+  - feature: "Validates Arazzo 1.0 documents"
+    hint: "Checks a document against the specification"
+    cells: ["yes", "yes", "yes", "yes", "yes", "yes"]
+  - feature: "Runs workflows"
+    hint: "Sends the requests and checks each step"
+    cells: ["yes", "yes", "yes", "no", "no", "yes"]
+  - feature: "Runs Arazzo 1.1 workflows"
+    hint: "Except steps that use AsyncAPI"
+    cells: ["yes", "Some features", "Not documented", "no", "no", "Some features"]
+  - feature: "Runs workflows from your own code"
+    hint: "As a library, not only as a command"
+    cells: ["yes", "no", "yes", "no", "no", "yes"]
+  - feature: "Command line tool"
+    hint: "Works in a terminal and in CI, without code"
+    cells: ["yes", "yes", "yes", "yes", "yes", "no"]
+  - feature: "Traces runs with OpenTelemetry"
+    hint: "A span for each workflow and each step"
+    cells: ["yes", "no", "no", "no", "no", "no"]
+  - feature: "Catches a typo in an expression's syntax"
+    hint: "`.output.` instead of `.outputs.`"
+    cells: ["yes", "no", "yes", "In 1.1 documents", "no", "no"]
+  - feature: "Catches a mistyped step name in an expression"
+    hint: "`$steps.placeOrdr`, when the step is called `placeOrder`"
+    cells: ["no", "yes", "no", "yes", "yes", "no"]
+  - feature: "Catches a mistyped operationId"
+    hint: "An operation that the OpenAPI description does not have"
+    cells: ["no", "yes", "no", "yes", "no", "no"]
+  - feature: "Checks responses against the OpenAPI description"
+    hint: "On top of the workflow's own criteria"
+    cells: ["no", "yes", "no", "no", "no", "no"]
+  # UseArazzo and Jentic: a validation provider (validatorProviders) in JavaScript, run on 2026-12-15
+  - feature: "Custom rules"
+    hint: "Add checks of your own"
+    cells: ["yes", "yes", "yes", "no", "yes", "no"]
+  - feature: "Written in"
+    hint: "The language of the project"
+    cells: ["TypeScript", "TypeScript", "TypeScript, Python", "Go", "TypeScript", "Go"]

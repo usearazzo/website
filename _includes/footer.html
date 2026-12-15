@@ -19,6 +19,16 @@
       </ul>
     </div>
 
+    <!-- Compare (_compare/, one link per page) -->
+    <div class="border-b border-gray-700 pb-8 mb-8">
+      <p class="text-white font-semibold mb-4">Compare</p>
+      <ul class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-2">
+        {% assign footer_compare = site.compare | sort: "order" %}{% for item in footer_compare %}
+        <li><a href="{{ item.url | relative_url }}" class="hover:text-white transition-colors">UseArazzo vs {{ item.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
     <!-- Main footer grid -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
       <!-- Products -->

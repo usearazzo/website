@@ -1,0 +1,93 @@
+---
+layout: base
+title: "Arazzo Tools Compared: Validators and Runners"
+description: "How UseArazzo compares with Redocly CLI, Spectral, Speakeasy, libopenapi, and Jentic, with independent test results and advice on when to choose each."
+permalink: /compare/
+stylesheets:
+  - /assets/css/docs.css
+---
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ '/' | absolute_url }}" },
+    { "@type": "ListItem", "position": 2, "name": "Compare", "item": "{{ '/compare/' | absolute_url }}" }
+  ]
+}
+</script>
+
+<main class="flex-1">
+  <section class="docs-hero">
+    <div class="container mx-auto px-4 max-w-6xl py-12 md:py-16">
+      <h1 class="text-4xl font-extrabold text-primary-dark mb-4">UseArazzo vs. The Rest</h1>
+      <p class="text-xl text-gray-600 max-w-3xl">Most of these tools treat Arazzo as one format among several. UseArazzo is built for Arazzo alone: it validates your workflows and runs them, Arazzo 1.1 included, from a terminal or your own code. See how it compares, or <a href="{{ '/docs/guides/getting-started/' | relative_url }}" class="text-primary-light underline hover:no-underline">start with a first workflow</a>.</p>
+    </div>
+  </section>
+
+  <section id="comparisons" class="py-12 md:py-16 bg-white">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <h2 class="text-3xl font-extrabold text-primary-dark mb-8">Tool by tool</h2>
+      <div class="docs-grid">
+        {% assign comparisons = site.compare | sort: "order" %}{% for item in comparisons %}
+        <div class="docs-card card-clickable">
+          <div class="docs-card-body">
+            <h3 class="text-xl font-bold text-primary-dark">UseArazzo vs {{ item.name }}</h3>
+            <p class="text-sm text-gray-600 mb-3">{{ item.tag }}</p>
+            <p class="text-gray-600 mb-4">{{ item.summary }}</p>
+            <p class="mt-auto"><a href="{{ item.url | relative_url }}" class="card-clickable-link text-primary-light underline">See the comparison<span class="sr-only"> with {{ item.name }}</span> &rarr;</a></p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="pb-12 md:pb-16 bg-white">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <h2 class="text-3xl font-extrabold text-primary-dark mb-8">Feature by feature</h2>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm text-left spec-table compare-matrix">
+          <thead><tr><th scope="col">Feature</th>{% for tool in site.data.compare.tools %}<th scope="col">{{ tool.name }}</th>{% endfor %}</tr></thead>
+          <tbody class="bg-white text-gray-700">
+            {% for row in site.data.compare.matrix %}
+            <tr><th scope="row">{% include compare-feature.html row=row %}</th>{% for cell in row.cells %}<td{% if forloop.first %} class="compare-us-cell"{% endif %}>{% include compare-cell.html value=cell %}</td>{% endfor %}</tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-gray-600 max-w-3xl">Checked on 15 December 2026 in each project's documentation. The "Catches" rows were tested by running the current release of each tool on a workflow with that one mistake. Jentic's column covers its Validator and its Python Runner. libopenapi validates Arazzo 1.1 through a separate project, libopenapi-validator. No tool here runs AsyncAPI steps.</p>
+    </div>
+  </section>
+
+  <section id="results" class="docs-band-tint py-12 md:py-16">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <h2 class="text-3xl font-extrabold text-primary-dark mb-4">Independent results, {{ site.data.compare.suite.month }}</h2>
+      <p class="text-gray-600 mb-8 max-w-3xl">In {{ site.data.compare.suite.month }}, API Evangelist tested these Arazzo tools with Arazzo Conformance, a public test suite. Each tool got the same valid and invalid documents, and the suite counted how many it judged correctly. It then ran whole workflows against a mock API and checked every request.</p>
+      {% assign us = site.data.compare.tools | where: "id", "usearazzo" | first %}{% assign suite = site.data.compare.suite %}
+      <div class="ext-card mb-8">
+        <div class="ext-stats">
+          <p class="text-gray-700"><strong class="ext-score">{{ us.total }} of {{ suite.total_cases }}</strong><strong class="text-primary-dark">First for validation, {{ suite.month }}:</strong> UseArazzo judged more documents correctly than any other tool in the test</p>
+          <p class="text-gray-700"><strong class="ext-score">{{ us.runs }} of {{ suite.run_cases }}</strong><strong class="text-primary-dark">Joint first for running, {{ suite.month }}:</strong> UseArazzo ran every scored workflow correctly, as did Redocly CLI</p>
+        </div>
+      </div>
+      {% include compare-results.html %}
+    </div>
+  </section>
+
+  <section id="method" class="py-12 md:py-16 bg-white">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <h2 class="text-3xl font-extrabold text-primary-dark mb-4">How these pages are made</h2>
+      <ul class="list-disc pl-5 space-y-2 text-gray-600 max-w-3xl mb-6">
+        <li>Every score comes from API Evangelist's published results. UseArazzo does not choose the cases, and publishes no scores of its own.</li>
+        <li>Features come from each project's own documentation, linked on the page, or from running the tool.</li>
+        <li>The advice on which tool to choose is UseArazzo's own.</li>
+        <li>Mistakes get corrected: <a href="https://github.com/usearazzo/website/issues" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">open an issue</a>.</li>
+      </ul>
+      <p class="text-gray-600 max-w-3xl mb-6">Looking for other kinds of Arazzo tools, such as editors and generators? The <a href="{{ '/ecosystem/#tools' | relative_url }}" class="text-primary-light underline hover:no-underline">Arazzo Ecosystem</a> page lists them.</p>
+      {% include compare-cta.html %}
+      <p class="text-sm text-gray-600 italic">Product names belong to their owners. UseArazzo is not affiliated with or endorsed by them or by API Evangelist.</p>
+    </div>
+  </section>
+</main>

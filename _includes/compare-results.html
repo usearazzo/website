@@ -1,0 +1,39 @@
+{% comment %}
+  The Arazzo Conformance results as a table, from _data/compare.yml.
+  Parameter: tool (optional), the id of one tool to show beside UseArazzo; without it, every tool.
+{% endcomment %}{% assign suite = site.data.compare.suite %}
+<p class="text-gray-700 mb-4"><strong>These are the results of {{ suite.month }}, for the versions in the last column.</strong> New releases have come out since, of UseArazzo and of other tools, so a test today would give different numbers, and the order may have changed.</p>
+<div class="overflow-x-auto mb-4">
+  <table class="w-full text-sm text-left spec-table compare-results">
+    <thead>
+      <tr>
+        {% unless include.tool %}<th scope="col">Rank</th>{% endunless %}
+        <th scope="col">Tool</th>
+        <th scope="col">Validation</th>
+        <th scope="col">1.1.0</th>
+        <th scope="col">1.0.1</th>
+        <th scope="col">Execution</th>
+        <th scope="col">Version</th>
+      </tr>
+    </thead>
+    <tbody class="bg-white text-gray-700">
+      {% for tool in site.data.compare.tools %}{% if include.tool == nil or tool.id == include.tool or tool.id == "usearazzo" %}
+      <tr{% if tool.id == "usearazzo" %} class="compare-us"{% endif %}>
+        {% unless include.tool %}<td class="compare-rank">{{ tool.rank }}</td>{% endunless %}
+        <th scope="row">{{ tool.name }}</th>
+        <td><strong>{{ tool.total }}</strong> of {{ suite.total_cases }}<svg class="ext-bar compare-bar" viewBox="0 0 100 2" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="2" fill="#E5E7EB"/><rect width="{{ tool.total | times: 100.0 | divided_by: suite.total_cases | round: 1 }}" height="2" fill="{% if tool.id == "usearazzo" %}#3A6B1F{% else %}#6BA543{% endif %}"/></svg></td>
+        <td>{% if tool.declined %}Declined{% else %}{{ tool.v11 }} of {{ suite.v11_cases }}{% endif %}</td>
+        <td>{{ tool.v10 }} of {{ suite.v10_cases }}</td>
+        <td>{% if tool.runs %}{{ tool.runs }} of {{ suite.run_cases }}{% else %}Validates only{% endif %}</td>
+        <td>{{ tool.tested }}</td>
+      </tr>
+      {% endif %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-sm text-gray-600 mb-3"><strong>Validation</strong> is the number of documents judged correctly, then split by Arazzo version: 1.1.0 and 1.0.1. <strong>Execution</strong> is the number of workflows run correctly.{% assign shown = site.data.compare.tools | where: "id", include.tool | first %}{% if include.tool == nil or shown.declined %} <strong>Declined</strong> means the tool did not accept documents of that version.{% endif %}</p>
+<p class="text-sm text-gray-600 mb-3">Source: <a href="{{ suite.url }}" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">Arazzo Conformance</a> by API Evangelist (Kin Lane). Documents tested on {{ suite.validation_date }}, workflows on {{ suite.execution_date }}. Cases the suite marks as contested are not counted.{% unless include.tool %} The ranking is UseArazzo's own, by the number of documents judged correctly. Equal scores share a rank, and a declined document does not count as correct.{% endunless %}</p>
+<ul class="text-sm text-gray-600 list-disc pl-5 space-y-1">
+  {% for tool in site.data.compare.tools %}{% if tool.note %}{% if include.tool == nil or tool.id == include.tool or tool.id == "usearazzo" %}<li>{{ tool.note | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>
+  {% endif %}{% endif %}{% endfor %}
+</ul>
