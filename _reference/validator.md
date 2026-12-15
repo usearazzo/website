@@ -3,7 +3,7 @@ title: "Arazzo Validator API Reference: @usearazzo/validator"
 description: "Validate and lint Arazzo documents in JavaScript, with LSP diagnostics. Every function, option, error, and rule of @usearazzo/validator."
 lead: "Validate and lint Arazzo documents in JavaScript, and get Language Server Protocol diagnostics back. Every function, option, diagnostic, error, and rule of @usearazzo/validator."
 date: 2026-10-03
-last_modified_at: 2026-12-05
+last_modified_at: 2026-12-15
 package:
   name: "@usearazzo/validator"
   npm: https://www.npmjs.com/package/@usearazzo/validator
@@ -619,6 +619,7 @@ The document root.
 | **9060201**<br><code class="rule-name">ARAZZO_<wbr>PARAMETER_<wbr>FIELD_<wbr>IN_<wbr>EQUALS</code> | <span class="badge badge-error">Error</span> | in must be one of: \'path\', \'query\', \'header\', \'cookie\' |
 | **9060300**<br><code class="rule-name">ARAZZO_<wbr>PARAMETER_<wbr>FIELD_<wbr>VALUE_<wbr>REQUIRED</code> | <span class="badge badge-error">Error</span> | should always have a \'value\' |
 | **9060301**<br><code class="rule-name">ARAZZO_<wbr>PARAMETER_<wbr>FIELD_<wbr>VALUE_<wbr>RUNTIME_<wbr>EXPRESSION</code> | <span class="badge badge-error">Error</span> | Parameter value starting with \"$\" must be a valid Arazzo Runtime Expression. |
+| **9060400**<br><code class="rule-name">ARAZZO_<wbr>PARAMETER_<wbr>FIELD_<wbr>REFERENCE_<wbr>NOT_<wbr>ALLOWED</code> | <span class="badge badge-error">Error</span> | \'reference\' is not allowed in \'components.parameters\', each entry must be a full Parameter Object |
 {: .rules-table}
 
 </div>
@@ -649,6 +650,7 @@ The document root.
 | **9070700**<br><code class="rule-name">ARAZZO_<wbr>SUCCESS_<wbr>ACTION_<wbr>FIELD_<wbr>PARAMETERS_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | parameters must be an array of Parameter or Reusable Objects | <span class="badge badge-version">1.1.0</span> |
 | **9070701**<br><code class="rule-name">ARAZZO_<wbr>SUCCESS_<wbr>ACTION_<wbr>FIELD_<wbr>PARAMETERS_<wbr>ONLY_<wbr>WORKFLOW_<wbr>ID</code> | <span class="badge badge-warning">Warning</span> | parameters only applies when workflowId is set | <span class="badge badge-version">1.1.0</span> |
 | **9070702**<br><code class="rule-name">ARAZZO_<wbr>SUCCESS_<wbr>ACTION_<wbr>FIELD_<wbr>PARAMETERS_<wbr>NO_<wbr>IN</code> | <span class="badge badge-error">Error</span> | parameters must not use the in field | <span class="badge badge-version">1.1.0</span> |
+| **9070800**<br><code class="rule-name">ARAZZO_<wbr>SUCCESS_<wbr>ACTION_<wbr>FIELD_<wbr>REFERENCE_<wbr>NOT_<wbr>ALLOWED</code> | <span class="badge badge-error">Error</span> | \'reference\' is not allowed in \'components.successActions\', each entry must be a full Success Action Object |  |
 {: .rules-table}
 
 </div>
@@ -685,6 +687,7 @@ The document root.
 | **9081000**<br><code class="rule-name">ARAZZO_<wbr>FAILURE_<wbr>ACTION_<wbr>FIELD_<wbr>PARAMETERS_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | parameters must be an array of Parameter or Reusable Objects | <span class="badge badge-version">1.1.0</span> |
 | **9081001**<br><code class="rule-name">ARAZZO_<wbr>FAILURE_<wbr>ACTION_<wbr>FIELD_<wbr>PARAMETERS_<wbr>ONLY_<wbr>WORKFLOW_<wbr>ID</code> | <span class="badge badge-warning">Warning</span> | parameters only applies when workflowId is set | <span class="badge badge-version">1.1.0</span> |
 | **9081002**<br><code class="rule-name">ARAZZO_<wbr>FAILURE_<wbr>ACTION_<wbr>FIELD_<wbr>PARAMETERS_<wbr>NO_<wbr>IN</code> | <span class="badge badge-error">Error</span> | parameters must not use the in field | <span class="badge badge-version">1.1.0</span> |
+| **9081100**<br><code class="rule-name">ARAZZO_<wbr>FAILURE_<wbr>ACTION_<wbr>FIELD_<wbr>REFERENCE_<wbr>NOT_<wbr>ALLOWED</code> | <span class="badge badge-error">Error</span> | \'reference\' is not allowed in \'components.failureActions\', each entry must be a full Failure Action Object |  |
 {: .rules-table}
 
 </div>
@@ -721,7 +724,6 @@ The document root.
 | **15000**<br><code class="rule-name">NOT_<wbr>ALLOWED_<wbr>FIELDS</code> | <span class="badge badge-error">Error</span> | Object includes not allowed fields |
 | **9140100**<br><code class="rule-name">ARAZZO_<wbr>REUSABLE_<wbr>FIELD_<wbr>REFERENCE_<wbr>REQUIRED</code> | <span class="badge badge-error">Error</span> | should always have a \'reference\' |
 | **9140101**<br><code class="rule-name">ARAZZO_<wbr>REUSABLE_<wbr>FIELD_<wbr>REFERENCE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | reference must be a string (Runtime Expression) |
-| **9140200**<br><code class="rule-name">ARAZZO_<wbr>REUSABLE_<wbr>FIELD_<wbr>VALUE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | value must be a string |
 {: .rules-table}
 
 </div>
@@ -755,7 +757,7 @@ The document root.
 | **9110101**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>TYPE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | type must be a string |  |
 | **9110102**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>TYPE_<wbr>EQUALS</code> | <span class="badge badge-error">Error</span> | type must be one of: \'jsonpath\', \'xpath\' | <span class="badge badge-version">1.0.x</span> |
 | **9110102**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>TYPE_<wbr>EQUALS</code> | <span class="badge badge-error">Error</span> | type must be one of: \'jsonpath\', \'xpath\', \'jsonpointer\' | <span class="badge badge-version">1.1.0</span> |
-| **9110200**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>VERSION_<wbr>REQUIRED</code> | <span class="badge badge-error">Error</span> | should always have a \'version\' | <span class="badge badge-version">1.0.x</span> |
+| **9110200**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>VERSION_<wbr>REQUIRED</code> | <span class="badge badge-error">Error</span> | should always have a \'version\' |  |
 | **9110201**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>VERSION_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | version must be a string |  |
 | **9110300**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>VERSION_<wbr>EQUALS_<wbr>JSONPATH</code> | <span class="badge badge-error">Error</span> | when type is \'jsonpath\', version must be one of: \'rfc9535\', \'draft-goessner-dispatch-jsonpath-00\' |  |
 | **9110301**<br><code class="rule-name">ARAZZO_<wbr>EXPRESSION_<wbr>TYPE_<wbr>FIELD_<wbr>VERSION_<wbr>EQUALS_<wbr>XPATH</code> | <span class="badge badge-error">Error</span> | when type is \'xpath\', version must be one of: \'xpath-10\', \'xpath-20\', \'xpath-30\', \'xpath-31\' |  |
