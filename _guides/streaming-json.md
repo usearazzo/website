@@ -821,7 +821,22 @@ Run the workflow from the last section. One tool that can do it is the UseArazzo
 npx @usearazzo/cli run-workflow {{ site.url }}/assets/guides/streaming-json/chat.arazzo.yaml -w readChat
 ```
 
-It reads each stream as an array, so all five steps pass.
+It reads each stream as an array, so all five steps pass. The output ends like this:
+
+```text
+✔ Step ask  POST /chat  (11 ms)
+  │ success criteria  ✔ $statusCode == 200
+  │                   ✔ $response.body#/0/event == 'text'
+  │                   ✔ $response.body#/3/event == 'done'
+
+Summary
+  Workflow  readChat completed
+  Server    http://localhost:3000
+  Steps     5 passed, 5 total
+  Criteria  11 passed, 11 total
+  Time      256 ms
+  Outputs   lastEvent
+```
 
 From here:
 
