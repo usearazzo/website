@@ -431,7 +431,7 @@ keyword step in `content-strategy` before committing to a headline.
   problem-space reading, one section per change, each ending in what a
   workflow author writes differently. Links the `what-is-openapi` guide's
   3.2 row (`QUERY` method, streamed answers).
-- **DRAFTED 2026-12-16 as a guide, "Streaming JSON"** (`_guides/streaming-json.md`):
+- **PUBLISHED 2026-12-20 as a guide, "Streaming JSON"** (`_guides/streaming-json.md`):
   JSON Lines, NDJSON, JSON text sequences, and Server-Sent Events, the
   formats themselves, vendor-neutral. The tutorial below links back to it.
 - **Tutorial: assert on a streamed response.** One use case, runner only:

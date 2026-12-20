@@ -788,7 +788,15 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   `readEvents` is printed in full. Owner's choices that day: the opening keeps "four formats", both the JSON
   text sequences reader and `readEvents` stay printed, the errors section lives inside `#chat` (its
   `#errors` anchor kept), and the title names all four formats while `seo_title` names three to fit 70
-  characters. `POST /chat` takes `?fail=2` (an `error` event) and `?cut=2` (the stream ends mid-event). IANA had neither
+  characters. `POST /chat` takes `?fail=2` (an `error` event) and `?cut=2` (the stream ends mid-event). Published 2026-12-20 (`edbb396`,
+  `f167e9d`), then re-tested from the live site: fresh download, all 22 outputs on both Node versions, every
+  link 200, Nu checker clean (run locally with `vnu-jar`, both online checkers were down), Lighthouse 99 / 100 /
+  100 / 92 mobile. It is a 27 minute read by the layout's count, which includes code; the owner accepted that.
+  A second reader agent on the two rewritten sections added the raw `error` event, the status check, the
+  `data: {}` note, and browser code (`AbortController`, `getReader()`), both run in Node, not in a browser.
+- **Lighthouse SEO is 92 on every page, on purpose** (owner, 2026-12-20: "keep it"). The only failed audit is
+  `robots-txt`: Lighthouse does not know `Content-Signal` and counts each line as an unknown directive.
+  vaultaire.app scores the same 92 for the same reason (measured that day). Do not remove the lines to get 100. IANA had neither
   `application/jsonl` nor `application/x-ndjson` that day. Its `#arazzo` section (owner asked
   2026-12-20 for a tie to Arazzo) says a stream reaches a workflow as an array of items if the tool follows
   OpenAPI 3.2's wording, that Arazzo 1.1 leaves this open (OAI/Arazzo-Specification#684), and that an endless
