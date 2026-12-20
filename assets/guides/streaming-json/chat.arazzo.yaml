@@ -1,0 +1,58 @@
+arazzo: 1.1.0
+info:
+  title: Read a Streamed Chat Answer
+  version: 1.0.0
+  summary: Five steps, one for each streaming format and one chat over POST
+  description: >-
+    Calls the chat endpoints of server.mjs and checks the second piece of
+    the answer in each format. Start server.mjs before you run it.
+sourceDescriptions:
+  - name: chatAPI
+    url: ./chat.openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: readChat
+    summary: Read one chat answer in four streaming formats and over POST
+    description: >-
+      Every step reads the same three pieces. The criteria address them by
+      position, as if the stream were an array.
+    steps:
+      - stepId: jsonLines
+        description: The answer as JSON Lines
+        operationId: chatAsJSONLines
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/1/text == ' is'
+      - stepId: ndjson
+        description: The answer as NDJSON
+        operationId: chatAsNDJSON
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/1/text == ' is'
+      - stepId: sequence
+        description: The answer as a JSON text sequence
+        operationId: chatAsJSONTextSequence
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/1/text == ' is'
+      - stepId: events
+        description: The answer as Server-Sent Events
+        operationId: chatAsEvents
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/1/data == '{"text":" is"}'
+        outputs:
+          lastEvent: $response.body#/2
+      - stepId: ask
+        description: A question over POST, answered with named events
+        operationId: askChat
+        requestBody:
+          contentType: application/json
+          payload:
+            question: Is the café open?
+        successCriteria:
+          - condition: $statusCode == 200
+          - condition: $response.body#/0/event == 'text'
+          - condition: $response.body#/3/event == 'done'
+    outputs:
+      lastEvent: $steps.events.outputs.lastEvent

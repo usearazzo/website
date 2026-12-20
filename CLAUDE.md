@@ -775,6 +775,26 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   The owner is one of the AsyncAPI specification's maintainers (3.1.0 release notes); the page does
   not say so. The OpenAPI guide links to it from `#limits`, Next steps, and the REST FAQ answer; guide
   1 links from its event-driven bullet.
+- **The "Streaming JSON" guide** (`_guides/streaming-json.md`, `order: 5`, drafted by AI 2026-12-16 at
+  the owner's request; prose is the owner's). JSON Lines, NDJSON, JSON text sequences, and Server-Sent
+  Events, organised around one question: where does one item end? Vendor-neutral; UseArazzo appears only
+  in Next steps. Its samples (`assets/guides/streaming-json/`: `server.mjs`, `readers.mjs`, `read.mjs`,
+  `naive.mjs`, `resume.mjs`, `chat.mjs`; the server's `POST /chat` and `chat.mjs` back the `#chat` section, added 2026-12-20 because the owner was building a chat and the guide had no working example) produce every output on the page except the two opening ones, which come
+  from Claude's and Ollama's documentation. Run 2026-12-16 on Node 22.15.0 and 24.10 with the same
+  output; re-run them when a sample changes. Reviewed the same day by three agents (facts, reader, style);
+  the opening's answer (Server-Sent Events for a chat over POST) is the owner's choice. `resume.mjs` needs Node's `--experimental-eventsource` flag. A second review on 2026-12-20 (a fact-check agent and a first-time reader agent, after the owner
+  said passages "didn't click") drove these rules for this guide: every function in a listing is printed or
+  named with what it returns before it is used, every failure shows its input before the error, and
+  `readEvents` is printed in full. Owner's choices that day: the opening keeps "four formats", both the JSON
+  text sequences reader and `readEvents` stay printed, the errors section lives inside `#chat` (its
+  `#errors` anchor kept), and the title names all four formats while `seo_title` names three to fit 70
+  characters. `POST /chat` takes `?fail=2` (an `error` event) and `?cut=2` (the stream ends mid-event). IANA had neither
+  `application/jsonl` nor `application/x-ndjson` that day. Its `#arazzo` section (owner asked
+  2026-12-20 for a tie to Arazzo) says a stream reaches a workflow as an array of items if the tool follows
+  OpenAPI 3.2's wording, that Arazzo 1.1 leaves this open (OAI/Arazzo-Specification#684), and that an endless
+  stream has no defined end; it names no tool. `chat.openapi.yaml` and `chat.arazzo.yaml` (workflow `readChat`)
+  describe the sample server; the Next steps command runs them with the CLI (run 2026-12-20, 1.0.1-alpha.49:
+  four steps pass, an event's `data` stays a string, a step waits for the stream to end). Guides and tutorials accept `seo_title` since this guide.
 - **The resolving guide** (`_guides/arazzo-document-resolving.md`, drafted by AI 2026-09-22 at the
   owner's request; prose is theirs) is the parsing guide's sibling and, on the owner's instruction,
   names `@usearazzo/resolver` exactly once, as the first Next steps bullet (the parser guide's

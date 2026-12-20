@@ -7,7 +7,7 @@
   <title>{{ page.seo_title | default: page.title | escape }} | UseArazzo Blog</title>
   {% elsif page.collection == "guides" or page.collection == "tutorials" %}
   {%- seo title=false -%}
-  <title>{{ page.title | escape }} | UseArazzo Docs</title>
+  <title>{{ page.seo_title | default: page.title | escape }} | UseArazzo Docs</title>
   {% elsif page.url == "/" %}
   {%- seo title=false -%}
   <title>{{ page.title | escape }}</title>

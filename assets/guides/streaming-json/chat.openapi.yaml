@@ -1,0 +1,125 @@
+openapi: 3.2.0
+info:
+  title: Chat API
+  version: 1.0.0
+  summary: One chat answer, streamed in four formats and as a chat over POST
+  description: >-
+    Describes the chat endpoints of server.mjs. Every operation sends the
+    same three pieces of an answer. Four send it in a different streaming
+    format each, and the fifth answers a POST with named events.
+servers:
+  - url: http://localhost:3000
+paths:
+  /chat.jsonl:
+    get:
+      operationId: chatAsJSONLines
+      summary: The answer as JSON Lines
+      responses:
+        '200':
+          description: The answer, one piece at a time
+          content:
+            application/jsonl:
+              itemSchema:
+                $ref: '#/components/schemas/Piece'
+  /chat.ndjson:
+    get:
+      operationId: chatAsNDJSON
+      summary: The answer as NDJSON
+      responses:
+        '200':
+          description: The answer, one piece at a time
+          content:
+            application/x-ndjson:
+              itemSchema:
+                $ref: '#/components/schemas/Piece'
+  /chat.json-seq:
+    get:
+      operationId: chatAsJSONTextSequence
+      summary: The answer as a JSON text sequence
+      responses:
+        '200':
+          description: The answer, one piece at a time
+          content:
+            application/json-seq:
+              itemSchema:
+                $ref: '#/components/schemas/Piece'
+  /chat.sse:
+    get:
+      operationId: chatAsEvents
+      summary: The answer as Server-Sent Events
+      responses:
+        '200':
+          description: The answer, one event at a time
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [data]
+                properties:
+                  id:
+                    type: string
+                  data:
+                    type: string
+                    contentMediaType: application/json
+                    contentSchema:
+                      $ref: '#/components/schemas/Piece'
+  /chat:
+    post:
+      operationId: askChat
+      summary: Ask a question and get the answer as named events
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question:
+                  type: string
+      responses:
+        '200':
+          description: The answer as text events, closed by a done event
+          content:
+            text/event-stream:
+              itemSchema:
+                oneOf:
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event:
+                        const: text
+                      data:
+                        type: string
+                        contentMediaType: application/json
+                        contentSchema:
+                          $ref: '#/components/schemas/Piece'
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event:
+                        const: error
+                      data:
+                        type: string
+                        contentMediaType: application/json
+                        contentSchema:
+                          type: object
+                          required: [message]
+                          properties:
+                            message:
+                              type: string
+                  - type: object
+                    required: [event]
+                    properties:
+                      event:
+                        const: done
+        '400':
+          description: The request body is not JSON
+components:
+  schemas:
+    Piece:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
