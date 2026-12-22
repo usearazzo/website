@@ -1271,7 +1271,6 @@ h4:hover .heading-anchor {
 @media (max-width: 639px) { .spec-table.compare-features th, .spec-table.compare-features td { padding: 0.625rem 0.5rem; } }
 .compare-results { min-width: 720px; }
 .compare-results td:not(:last-child) { white-space: nowrap; }
-.compare-results tbody th { min-width: 8.5rem; }
 /* A card with one link (/compare/, the homepage feature cards): the whole card is the link's click
    area, and the border turns green on hover and keyboard focus */
 .card-clickable { position: relative; transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }

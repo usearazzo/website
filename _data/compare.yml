@@ -3,9 +3,6 @@
 # cases left out; never from a local rerun. When the suite publishes a new run, update everything here.
 #   v10 / v11   documents judged correctly, Arazzo 1.0.1 and 1.1.0
 #   total       documents judged correctly, both versions together
-#   accepts     valid documents accepted
-#   catches     invalid documents rejected. For a tool that declined 1.1.0, accepts and catches cover the 1.0.1
-#               documents only, with accepts_of and catches_of as the totals: a decline is not a wrong answer
 #   rank        UseArazzo's own, by total (the suite publishes no ranking); equal totals share a rank
 #   runs        workflows run correctly (no key: the tool does not run workflows)
 #   note        shown under the table on the pages that show the tool
@@ -25,16 +22,12 @@ suite:
   v10_cases: 44
   v11_cases: 83
   total_cases: 127
-  valid_cases: 40
-  invalid_cases: 87
   run_cases: 14
 tools:
   - id: usearazzo
     name: UseArazzo
     rank: 1
     total: 100
-    accepts: 32
-    catches: 68
     tested: "Validator 1.0.1-alpha.32, Runner 1.0.1-alpha.29"
     v10: 38
     v11: 62
@@ -44,8 +37,6 @@ tools:
     name: Redocly CLI
     rank: 2
     total: 74
-    accepts: 39
-    catches: 35
     tested: "lint 2.78.0, respect 2.77.0"
     v10: 28
     v11: 46
@@ -54,8 +45,6 @@ tools:
     name: Jentic
     rank: 3
     total: 66
-    accepts: 37
-    catches: 29
     tested: "Arazzo Validator 1.0.0-alpha.33, Arazzo Runner 0.9.6"
     v10: 38
     v11: 28
@@ -65,10 +54,6 @@ tools:
     name: Speakeasy openapi
     rank: 4
     total: 38
-    accepts: 13
-    accepts_of: 14
-    catches: 23
-    catches_of: 30
     tested: "build of 2 November 2026"
     v10: 36
     declined: true
@@ -77,10 +62,6 @@ tools:
     name: Spectral
     rank: 4
     total: 38
-    accepts: 13
-    accepts_of: 14
-    catches: 23
-    catches_of: 30
     tested: "6.17.1"
     v10: 36
     declined: true
@@ -88,10 +69,6 @@ tools:
     name: libopenapi
     rank: 4
     total: 38
-    accepts: 14
-    accepts_of: 14
-    catches: 22
-    catches_of: 30
     tested: "0.42.5"
     v10: 36
     declined: true
