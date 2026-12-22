@@ -6,7 +6,7 @@ lead: "Validate an Arazzo workflow, see what is wrong with it, and run it agains
 order: 1
 featured: true
 date: 2026-11-12
-last_modified_at: 2026-12-05
+last_modified_at: 2026-12-22
 image:
   path: /assets/images/guides/getting-started.png
   webp: /assets/images/guides/getting-started.webp
@@ -201,8 +201,8 @@ Summary
   Steps     4 passed, 1 failed, 5 total
   Criteria  6 passed, 2 failed, 8 total
   Time      3379 ms
-  Outputs   petName, petCategory, petId, orderId, orderQuantity
-            not set: orderStatus, orderShipDate
+  Outputs   petName, petCategory, petId, orderId, orderStatus, orderQuantity
+            not set: orderShipDate
 ```
 
 The run failed, and the command exits with `1`. But look at where it failed: at the last step, the one with the typo. By then `placeOrder` had already placed an order. On the Petstore that is harmless. On your own API, it is an order nobody wanted.

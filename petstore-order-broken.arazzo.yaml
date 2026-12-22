@@ -143,7 +143,7 @@ workflows:
       petCategory: $steps.retrieveOrderedPetDetails.outputs.petCategory
       petId: $steps.retrieveOrderedPetDetails.outputs.petId
       orderId: $steps.placeOrder.outputs.orderId
-      orderStatus: $steps.verifyOrderConfirmation.outputs.confirmedOrderStatus
+      orderStatus: $steps.placeOrder.outputs.orderStatus
       orderQuantity: $steps.placeOrder.outputs.orderQuantity
       orderShipDate: $steps.placeOrder.outputs.orderShipDate
     failureActions:
