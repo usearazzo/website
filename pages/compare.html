@@ -64,15 +64,18 @@ stylesheets:
   <section id="results" class="docs-band-tint py-12 md:py-16">
     <div class="container mx-auto px-4 max-w-6xl">
       <h2 class="text-3xl font-extrabold text-primary-dark mb-4">Independent results, {{ site.data.compare.suite.month }}</h2>
-      <p class="text-gray-600 mb-8 max-w-3xl">In {{ site.data.compare.suite.month }}, API Evangelist tested these Arazzo tools with Arazzo Conformance, a public test suite. Each tool got the same valid and invalid documents, and the suite counted how many it judged correctly. It then ran whole workflows against a mock API and checked every request.</p>
+      <p class="text-gray-600 mb-8 max-w-3xl">API Evangelist tests these Arazzo tools with Arazzo Conformance, a public test suite. Each tool gets the same valid and invalid documents, and the suite counts how many it judges correctly. It also runs whole workflows against a mock API and checks every request.</p>
       {% assign us = site.data.compare.tools | where: "id", "usearazzo" | first %}{% assign suite = site.data.compare.suite %}
       <div class="ext-card mb-8">
         <div class="ext-stats">
           <p class="text-gray-700"><strong class="ext-score">{{ us.total }} of {{ suite.total_cases }}</strong><strong class="text-primary-dark">First for validation, {{ suite.month }}:</strong> UseArazzo judged more documents correctly than any other tool in the test</p>
-          <p class="text-gray-700"><strong class="ext-score">{{ us.runs }} of {{ suite.run_cases }}</strong><strong class="text-primary-dark">Joint first for running, {{ suite.month }}:</strong> UseArazzo ran every scored workflow correctly, as did Redocly CLI</p>
+          <p class="text-gray-700"><strong class="ext-score">{{ us.runs }} of {{ suite.run_cases }}</strong><strong class="text-primary-dark">Joint first for running, {{ suite.execution_month }}:</strong> UseArazzo ran every scored workflow correctly, as did Redocly CLI</p>
         </div>
       </div>
       {% include compare-results.html %}
+      <h3 id="history" class="text-xl font-bold text-primary-dark mt-12 mb-3">Validation results over time</h3>
+      <p class="text-gray-600 mb-6 max-w-3xl">Every row is one published run of the suite, newest first, with the number of documents each tool judged correctly. Under each score is the version that was tested, so you can tell a new release from a change in the test.</p>
+      {% include compare-history.html %}
     </div>
   </section>
 

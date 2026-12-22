@@ -1,0 +1,24 @@
+{% comment %}
+  Validation scores run by run, from `runs` in _data/compare.yml: one row per run, newest first, so the
+  table grows downwards. Each date links to the suite's data file for that run.
+{% endcomment %}{% assign history = site.data.compare.runs | reverse %}{% assign suite = site.data.compare.suite %}
+<ul class="text-gray-700 mb-6 max-w-3xl space-y-2">
+  {% for run in history %}{% if run.note %}<li><strong>{{ run.date }}:</strong> {{ run.note }}</li>
+  {% endif %}{% endfor %}
+</ul>
+<div class="overflow-x-auto mb-4">
+  <table class="w-full text-sm text-left spec-table compare-results">
+    <thead>
+      <tr><th scope="col">Run</th>{% for tool in site.data.compare.tools %}<th scope="col">{{ tool.name }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody class="bg-white text-gray-700">
+      {% for run in history %}
+      <tr>
+        <th scope="row" class="whitespace-nowrap">{{ run.date }}<span class="compare-hint">{{ run.total_cases }} documents, <a href="{{ suite.repo }}/blob/main/results/{{ run.file }}" target="_blank" rel="noopener noreferrer" class="text-primary-light underline hover:no-underline">data<span class="sr-only"> of {{ run.date }}</span></a></span></th>
+        {% for tool in site.data.compare.tools %}{% assign score = run.scores[tool.id] %}<td{% if tool.id == "usearazzo" %} class="compare-us-cell"{% endif %}>{% if score %}<strong>{{ score.total }}</strong><span class="compare-hint">{{ score.version }}</span>{% else %}Not tested{% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

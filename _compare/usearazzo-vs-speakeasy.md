@@ -69,10 +69,10 @@ faq:
       Its documentation lists commands to validate, lint, upgrade, draw, generate, and explore Arazzo documents, and none to run a workflow. The [UseArazzo CLI](/cli/#run-workflow) does that with `run-workflow`.
   - question: "Does Speakeasy's openapi CLI support Arazzo 1.1?"
     answer: |
-      Yes. Its documentation lists Arazzo 1.0.x and 1.1.x. The build in API Evangelist's November 2026 test did not support 1.1 yet, so those results don't show it.
+      Yes. Its documentation lists Arazzo 1.0.x and 1.1.x. The build that API Evangelist tested, from 2 November 2026, did not support 1.1 yet, so those results don't show it.
   - question: "Can I use UseArazzo and Speakeasy's openapi CLI together?"
     answer: |
-      Yes. `openapi arazzo validate` checks the workflow against its OpenAPI descriptions, which the UseArazzo Validator does not do yet. Then run the same document with UseArazzo.
+      Yes. `openapi arazzo validate` checks each step's parameters against the OpenAPI description, which the UseArazzo Validator does not do. Then run the same document with UseArazzo.
 sources:
   - title: "Speakeasy openapi: Arazzo commands"
     url: https://github.com/speakeasy-api/openapi/blob/main/cmd/openapi/commands/arazzo/README.md

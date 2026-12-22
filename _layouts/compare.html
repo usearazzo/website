@@ -62,7 +62,7 @@ layout: base
 
     <section id="results" class="mb-16">
       <h2 class="text-2xl font-bold text-primary-dark mb-4">Independent Results, {{ site.data.compare.suite.month }}</h2>
-      <p class="text-gray-700 mb-6">API Evangelist tested both tools in {{ site.data.compare.suite.month }} with Arazzo Conformance, a public test suite. Each tool got the same valid and invalid documents, and the suite counted how many it judged correctly. For tools that run workflows, it then ran whole workflows against a mock API and checked every request.</p>
+      <p class="text-gray-700 mb-6">API Evangelist tests both tools with Arazzo Conformance, a public test suite. Each tool gets the same valid and invalid documents, and the suite counts how many it judges correctly. For tools that run workflows, it also runs whole workflows against a mock API and checks every request. See <a href="{{ '/compare/#history' | relative_url }}" class="text-primary-light underline hover:no-underline">how the scores changed over time</a>.</p>
       {% include compare-results.html tool=page.tool %}
     </section>
 

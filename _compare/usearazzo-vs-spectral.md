@@ -96,4 +96,4 @@ Spectral's Arazzo ruleset covers version 1.0. A document that says `arazzo: 1.1.
 
 ### Arazzo 1.0
 
-For 1.0.1 documents the two are close: UseArazzo judged 38 of 44 correctly in the independent test of November 2026, Spectral 36. Both report a value taken from a step that does not exist. UseArazzo also reports an `operationId` that the OpenAPI description does not have, and an expression with a typo in it, such as `$steps.placeOrder.output.orderId`. Spectral accepts both.
+For 1.0.1 documents the two are close: UseArazzo judged 38 of 44 correctly in the independent test of December 2026, Spectral 36. Both report a value taken from a step that does not exist. UseArazzo also reports an `operationId` that the OpenAPI description does not have, and an expression with a typo in it, such as `$steps.placeOrder.output.orderId`. Spectral accepts both.
