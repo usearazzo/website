@@ -2,10 +2,6 @@
   Validation scores run by run, from `runs` in _data/compare.yml: one row per run, newest first, so the
   table grows downwards. Each date links to the suite's data file for that run.
 {% endcomment %}{% assign history = site.data.compare.runs | reverse %}{% assign suite = site.data.compare.suite %}
-<ul class="text-gray-700 mb-6 max-w-3xl space-y-2">
-  {% for run in history %}{% if run.note %}<li><strong>{{ run.date }}:</strong> {{ run.note }}</li>
-  {% endif %}{% endfor %}
-</ul>
 <div class="overflow-x-auto mb-4">
   <table class="w-full text-sm text-left spec-table compare-results">
     <thead>
@@ -22,3 +18,7 @@
     </tbody>
   </table>
 </div>
+<ul class="text-sm text-gray-600 list-disc pl-5 space-y-1">
+  {% for run in history %}{% if run.note %}<li><strong>{{ run.date }}:</strong> {{ run.note }}</li>
+  {% endif %}{% endfor %}
+</ul>

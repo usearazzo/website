@@ -113,6 +113,24 @@ matrix:
   - feature: "Runs Arazzo 1.1 workflows"
     hint: "Except steps that use AsyncAPI"
     cells: ["yes", "Some features", "Not documented", "no", "no", "Some features"]
+  # Source description rows, run on 2026-12-22 with current releases: small workflows against one local API, described in
+  # each version. 3.2 was judged on what is new in it, a QUERY operation and an additionalOperations one: Redocly runs only
+  # the first, Jentic's Runner neither (it does run ordinary methods). 2.0: Redocly finds no server without --server or
+  # x-serverUrl. Jentic's Runner finds none either; its CLI cannot set one, and from Python you must add "servers" to the
+  # loaded description. Spectral lints OpenAPI itself but does not read a workflow's source descriptions.
+  - feature: "OpenAPI 3.2 source descriptions"
+    hint: "Including the `QUERY` method and `additionalOperations`"
+    cells: ["yes", "Some features", "Not the new methods", "Validation only", "no", "yes"]
+  - feature: "OpenAPI 3.0 and 3.1 source descriptions"
+    hint: "The API descriptions a workflow points to"
+    cells: ["yes", "yes", "yes", "Validation only", "no", "yes"]
+  - feature: "OpenAPI 2.0 source descriptions"
+    hint: "Also known as Swagger"
+    cells: ["yes", "Needs --server", "no", "no", "no", "no"]
+  # One lookup rule is not support: UseArazzo and Redocly each check an AsyncAPI operationId, and still say "no" (owner, 2026-12-22)
+  - feature: "AsyncAPI source descriptions"
+    hint: "Steps that send or receive messages"
+    cells: ["no", "no", "no", "Validation only", "no", "no"]
   - feature: "Runs workflows from your own code"
     hint: "As a library, not only as a command"
     cells: ["yes", "no", "yes", "no", "no", "yes"]
