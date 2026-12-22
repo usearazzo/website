@@ -101,16 +101,21 @@ runs:
 # UseArazzo's "Catches" rows were run again on 2026-12-22 (1.0.1-alpha.50).
 # Cells follow the order of `tools` above.
 matrix:
-  - feature: "Validates Arazzo 1.1 documents"
+  - id: validates-11
+    feature: "Validates Arazzo 1.1 documents"
     hint: "The current version of Arazzo"
     cells: ["yes", "yes", "no", "yes", "no", "no"]
-  - feature: "Validates Arazzo 1.0 documents"
+  - id: validates-10
+    feature: "Validates Arazzo 1.0 documents"
     hint: "Checks a document against the specification"
     cells: ["yes", "yes", "yes", "yes", "yes", "yes"]
-  - feature: "Runs workflows"
+  - id: runs
+    feature: "Runs workflows"
     hint: "Sends the requests and checks each step"
     cells: ["yes", "yes", "yes", "no", "no", "yes"]
-  - feature: "Runs Arazzo 1.1 workflows"
+  - id: runs-11
+    running: true
+    feature: "Runs Arazzo 1.1 workflows"
     hint: "Except steps that use AsyncAPI"
     cells: ["yes", "Some features", "Not documented", "no", "no", "Some features"]
   # Source description rows, run on 2026-12-22 with current releases: small workflows against one local API, described in
@@ -118,44 +123,60 @@ matrix:
   # the first, Jentic's Runner neither (it does run ordinary methods). 2.0: Redocly finds no server without --server or
   # x-serverUrl. Jentic's Runner finds none either; its CLI cannot set one, and from Python you must add "servers" to the
   # loaded description. Spectral lints OpenAPI itself but does not read a workflow's source descriptions.
-  - feature: "OpenAPI 3.2 source descriptions"
+  - id: openapi-32
+    feature: "OpenAPI 3.2 source descriptions"
     hint: "Including the `QUERY` method and `additionalOperations`"
     cells: ["yes", "Some features", "Not the new methods", "Validation only", "no", "yes"]
-  - feature: "OpenAPI 3.0 and 3.1 source descriptions"
+  - id: openapi-3
+    feature: "OpenAPI 3.0 and 3.1 source descriptions"
     hint: "The API descriptions a workflow points to"
     cells: ["yes", "yes", "yes", "Validation only", "no", "yes"]
-  - feature: "OpenAPI 2.0 source descriptions"
+  - id: openapi-2
+    feature: "OpenAPI 2.0 source descriptions"
     hint: "Also known as Swagger"
     cells: ["yes", "Needs --server", "no", "no", "no", "no"]
   # One lookup rule is not support: UseArazzo and Redocly each check an AsyncAPI operationId, and still say "no" (owner, 2026-12-22)
-  - feature: "AsyncAPI source descriptions"
+  - id: asyncapi
+    feature: "AsyncAPI source descriptions"
     hint: "Steps that send or receive messages"
     cells: ["no", "no", "no", "Validation only", "no", "no"]
-  - feature: "Runs workflows from your own code"
+  - id: own-code
+    running: true
+    feature: "Runs workflows from your own code"
     hint: "As a library, not only as a command"
     cells: ["yes", "no", "yes", "no", "no", "yes"]
-  - feature: "Command line tool"
+  - id: cli
+    feature: "Command line tool"
     hint: "Works in a terminal and in CI, without code"
     cells: ["yes", "yes", "yes", "yes", "yes", "no"]
-  - feature: "Traces runs with OpenTelemetry"
+  - id: otel
+    running: true
+    feature: "Traces runs with OpenTelemetry"
     hint: "A span for each workflow and each step"
     cells: ["yes", "no", "no", "no", "no", "no"]
-  - feature: "Catches a typo in an expression's syntax"
+  - id: typo-expression
+    feature: "Catches a typo in an expression's syntax"
     hint: "`.output.` instead of `.outputs.`"
     cells: ["yes", "no", "yes", "In 1.1 documents", "no", "no"]
-  - feature: "Catches a mistyped step name in an expression"
+  - id: typo-step
+    feature: "Catches a mistyped step name in an expression"
     hint: "`$steps.placeOrdr`, when the step is called `placeOrder`"
     cells: ["yes", "yes", "no", "yes", "yes", "no"]
-  - feature: "Catches a mistyped operationId"
+  - id: typo-operation
+    feature: "Catches a mistyped `operationId`"
     hint: "An operation that the OpenAPI description does not have"
     cells: ["yes", "yes", "no", "yes", "no", "no"]
-  - feature: "Checks responses against the OpenAPI description"
+  - id: responses
+    running: true
+    feature: "Checks responses against the OpenAPI description"
     hint: "On top of the workflow's own criteria"
     cells: ["no", "yes", "no", "no", "no", "no"]
   # UseArazzo and Jentic: a validation provider (validatorProviders) in JavaScript, run on 2026-12-15
-  - feature: "Custom rules"
+  - id: custom-rules
+    feature: "Custom rules"
     hint: "Add checks of your own"
     cells: ["yes", "yes", "yes", "no", "yes", "no"]
-  - feature: "Written in"
+  - id: language
+    feature: "Written in"
     hint: "The language of the project"
     cells: ["TypeScript", "TypeScript", "TypeScript, Python", "Go", "TypeScript", "Go"]

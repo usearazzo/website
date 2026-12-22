@@ -5,7 +5,8 @@ layout: base
   One comparison, /compare/usearazzo-vs-<tool>/. Front matter: tool (id in _data/compare.yml), name,
   summary (card text on /compare/), lead, checked (date the facts were last checked), better_fit (Markdown items:
   when to pick the other tool), rows ({feature, hint, us, them}; us and them
-  are "yes", "no", or a short text), tag (card label), bottom_line ({us, them, both}), faq, sources ({title, url}).
+  are "yes", "no", or a short text; only what `matrix` in _data/compare.yml does not have, because the table starts with
+  the matrix rows), hints (optional, matrix row id to a hint for this page), tag (card label), bottom_line ({us, them, both}), faq, sources ({title, url}).
   The Markdown body comes after the results.
 {% endcomment %}
 <script type="application/ld+json">
@@ -51,13 +52,20 @@ layout: base
         <table class="w-full text-sm text-left spec-table compare-features">
           <thead><tr><th scope="col">Feature</th><th scope="col">UseArazzo</th><th scope="col">{{ page.name }}</th></tr></thead>
           <tbody class="bg-white text-gray-700">
+            {% for tool in site.data.compare.tools %}{% if tool.id == page.tool %}{% assign them = tool %}{% assign column = forloop.index0 %}{% endif %}{% endfor %}
+            {% for row in site.data.compare.matrix %}{% if row.running and them.runs == nil %}{% continue %}{% endif %}{% assign page_hint = page.hints[row.id] %}{% assign our_cell = row.cells[0] %}{% assign their_cell = row.cells[column] %}
+            <tr><th scope="row">{% include compare-feature.html row=row hint=page_hint %}</th><td class="compare-us-cell">{% include compare-cell.html value=our_cell %}</td><td>{% include compare-cell.html value=their_cell %}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tbody class="bg-white text-gray-700">
+            <tr class="compare-group"><th scope="rowgroup" colspan="3">More about UseArazzo and {{ page.name }}</th></tr>
             {% for row in page.rows %}
             <tr><th scope="row">{% include compare-feature.html row=row %}</th><td class="compare-us-cell">{% include compare-cell.html value=row.us %}</td><td>{% include compare-cell.html value=row.them %}</td></tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
-      <p class="text-sm text-gray-600 mt-4">Checked on {{ page.checked | date: "%-d %B %Y" }} against the documentation of both projects. The "Catches" rows were tested by running the current release of each tool on one workflow with one mistake at a time.</p>
+      <p class="text-sm text-gray-600 mt-4">Checked on {{ page.checked | date: "%-d %B %Y" }} against the documentation of both projects. The "Catches" rows were tested by running the current release of each tool on one workflow with one mistake at a time. The OpenAPI rows were tested on 22 December 2026 with small workflows against a local API.</p>
     </section>
 
     <section id="results" class="mb-16">

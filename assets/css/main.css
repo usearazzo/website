@@ -1290,6 +1290,7 @@ h4:hover .heading-anchor {
 .compare-mark-yes { color: var(--color-primary-light); }
 .compare-mark-no { color: #B42318; }
 .compare-bar { min-width: 7rem; margin: 0.375rem 0 0; }
+.spec-table.compare-features tbody .compare-group th, .spec-table.compare-features tbody .compare-group:hover th { width: auto; background: #DCE8CB; font-weight: 700; }
 .compare-hint { display: block; margin-top: 0.125rem; font-size: 0.8125rem; font-weight: 400; color: #4B5563; }
 .compare-features th:first-child { width: 50%; }
 .compare-matrix tbody th { width: 30%; }
