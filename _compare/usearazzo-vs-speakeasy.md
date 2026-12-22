@@ -33,11 +33,11 @@ rows:
     them: "Go"
   - feature: "Catches a mistyped `operationId`"
     hint: "An operation that the OpenAPI description does not have"
-    us: "no"
+    us: "yes"
     them: "yes"
   - feature: "Catches a mistyped step name in an expression"
     hint: "`$steps.placeOrdr`, when the step is called `placeOrder`"
-    us: "no"
+    us: "yes"
     them: "yes"
   - feature: "Catches a typo in an expression's syntax"
     hint: "`.output.` instead of `.outputs.`"
@@ -88,7 +88,7 @@ Running is what UseArazzo adds. Its [Runner](/runner/) sends the requests to the
 
 ### Checks against the OpenAPI description
 
-By default, `openapi arazzo validate` loads the API descriptions a workflow refers to. It reports an operation that does not exist, a parameter the operation does not have, and a required one that is missing. UseArazzo's [Validator](/validator/) checks the Arazzo document alone, so these mistakes surface only when the workflow runs.
+By default, `openapi arazzo validate` loads the API descriptions a workflow refers to. It reports an operation that does not exist, a parameter the operation does not have, and a required one that is missing. UseArazzo's [Validator](/validator/) reports the missing operation too. It does not check parameters against the operation, so those two mistakes surface only when the workflow runs.
 
 ### The results are older than the tool
 

@@ -12,7 +12,7 @@ faq:
       Arazzo is the OpenAPI Initiative's specification for multi-step API workflows. OpenAPI describes each operation on its own, which is not enough once a task takes more than one call. Arazzo describes how to use the operations together: which calls to make in which order, how the output of one call feeds the next, and what counts as success.
   - question: "How do I validate an Arazzo document?"
     answer: |
-      Run `npx @usearazzo/cli validate workflow.arazzo.yaml`. It prints every problem with its location and exits with `1` on an error, so it works in CI as is. In code, `validateURI` from `@usearazzo/validator` returns the same problems as data. An `operationId` that is missing from the OpenAPI description is not reported.
+      Run `npx @usearazzo/cli validate workflow.arazzo.yaml`. It prints every problem with its location and exits with `1` on an error, so it works in CI as is. In code, `validateURI` from `@usearazzo/validator` returns the same problems as data. An `operationId` that is missing from the OpenAPI description is reported too.
   - question: "How do I run an Arazzo workflow?"
     answer: |
       Run `npx @usearazzo/cli run-workflow workflow.arazzo.yaml -w <workflowId> --inputs '<json>'`. It calls the APIs step by step, prints each step as it settles, and ends with a summary. In code, `ArazzoRunner.load(uri)` and `runner.execute(workflowId, { inputs })` from `@usearazzo/runner` return the same run as data: the final status, the outputs, and a trace of every step. See the [CLI](/cli/) and the [Runner API reference](/docs/runner/).

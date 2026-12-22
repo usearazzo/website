@@ -69,6 +69,7 @@ tools:
     note: "libopenapi is a Go library. The suite calls it through a small program of its own, which also sends the HTTP requests."
 # Feature matrix on /compare/. Values: yes, no, or a short text (partial support). Checked 2026-12-15:
 # the "Catches" rows by running each tool on one mistake at a time, the rest in each project's docs.
+# UseArazzo's "Catches" rows were run again on 2026-12-22 (1.0.1-alpha.50).
 # Cells follow the order of `tools` above.
 matrix:
   - feature: "Validates Arazzo 1.1 documents"
@@ -97,10 +98,10 @@ matrix:
     cells: ["yes", "no", "yes", "In 1.1 documents", "no", "no"]
   - feature: "Catches a mistyped step name in an expression"
     hint: "`$steps.placeOrdr`, when the step is called `placeOrder`"
-    cells: ["no", "yes", "no", "yes", "yes", "no"]
+    cells: ["yes", "yes", "no", "yes", "yes", "no"]
   - feature: "Catches a mistyped operationId"
     hint: "An operation that the OpenAPI description does not have"
-    cells: ["no", "yes", "no", "yes", "no", "no"]
+    cells: ["yes", "yes", "no", "yes", "no", "no"]
   - feature: "Checks responses against the OpenAPI description"
     hint: "On top of the workflow's own criteria"
     cells: ["no", "yes", "no", "no", "no", "no"]

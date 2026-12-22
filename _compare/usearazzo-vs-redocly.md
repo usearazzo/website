@@ -16,7 +16,6 @@ lead: "Both validate Arazzo documents and run their workflows, and both ran ever
 better_fit:
   - "You want to test an API: Respect checks every response against the OpenAPI description, not only the criteria in the workflow."
   - "You also lint, bundle, or publish OpenAPI descriptions and want one tool for all of it."
-  - "You want a mistyped `operationId` reported before the run."
   - "You need a stable release today. UseArazzo is an alpha."
 rows:
   - feature: "Validates Arazzo documents"
@@ -37,11 +36,11 @@ rows:
     them: "yes"
   - feature: "Catches a mistyped `operationId`"
     hint: "An operation that the OpenAPI description does not have"
-    us: "no"
+    us: "yes"
     them: "yes"
   - feature: "Catches a mistyped step name in an expression"
     hint: "`$steps.placeOrdr`, when the step is called `placeOrder`"
-    us: "no"
+    us: "yes"
     them: "yes"
   - feature: "Catches a typo in an expression's syntax"
     hint: "`.output.` instead of `.outputs.`"
@@ -85,7 +84,7 @@ faq:
       Usually, if it uses only standard Arazzo. Respect also supports `x-security`, an extension for describing credentials inside the document. UseArazzo does not read it: credentials are given [from outside the document](/docs/runner/connecting-to-apis/#authentication), per API.
   - question: "Is UseArazzo or Redocly CLI better at validating Arazzo documents?"
     answer: |
-      UseArazzo judged more documents correctly in API Evangelist's test of November 2026: 104 of 127, against 78 for Redocly CLI. UseArazzo also rejected more valid documents by mistake, 9 of 46 against 2. Both tools have had new releases since, so today's numbers would differ. Each one reports mistakes the other misses, so running both is reasonable.
+      UseArazzo judged more documents correctly in API Evangelist's test of November 2026: 104 of 127, against 78 for Redocly CLI. UseArazzo also rejected more valid documents by mistake, 9 of 46 against 2. Both tools have had new releases since, so today's numbers would differ. Redocly CLI also lints the OpenAPI descriptions themselves, so running both is reasonable.
   - question: "Can I use UseArazzo and Redocly CLI together?"
     answer: |
       Yes. Both read plain Arazzo documents, so nothing has to be converted. For example, lint with both in CI, and use the UseArazzo Runner in your application.
@@ -118,4 +117,4 @@ Both validate Arazzo 1.1 documents. For running them, Redocly's documentation li
 
 ### Mistakes each one catches
 
-The two validators overlap less than you might expect. Redocly CLI loads the OpenAPI description and reports an `operationId` that is not in it. It also reports a value taken from a step that does not exist. UseArazzo misses both. UseArazzo checks the syntax of runtime expressions, so it reports `$steps.placeOrder.output.orderId`, where `outputs` lost its last letter. Redocly CLI accepts that one.
+Both validators load the OpenAPI description and report an `operationId` that is not in it. Both report a value taken from a step that does not exist. UseArazzo also checks the syntax of runtime expressions, so it reports `$steps.placeOrder.output.orderId`, where `outputs` lost its last letter. Redocly CLI accepts that one.

@@ -16,7 +16,7 @@ faq:
       Run `npx @usearazzo/cli validate petstore-order.arazzo.yaml`. The [UseArazzo CLI](/cli/) wraps the Validator, prints every problem with its location, and exits with `1` when there is an error, so it works in CI too. The [CLI reference](/docs/cli/) lists every option.
   - question: "What does the UseArazzo Validator check?"
     answer: |
-      Every Arazzo object against the specification: required fields, types, unique IDs, steps and workflows that must exist in the document, and runtime expression syntax. It also checks that local `$ref` pointers in JSON Schemas resolve. JSON Schema validation is available on top, opt-in. The [API reference](/docs/validator/#rules) lists every rule.
+      Every Arazzo object against the specification: required fields, types, unique IDs, steps and workflows that must exist in the document, and runtime expression syntax. It looks up each `operationId` in the OpenAPI description of its API. It also checks that local `$ref` pointers in JSON Schemas resolve. JSON Schema validation is available on top, opt-in. The [API reference](/docs/validator/#rules) lists every rule.
   - question: "What is the difference between the UseArazzo Validator and the CLI?"
     answer: |
       The Validator is the library that does the checking. The [UseArazzo CLI](/cli/) is a command that calls it and prints the result. The rules and the diagnostics are the same. Use the library inside your own code, such as an editor plugin, a service, or a test. Use the CLI in a terminal or a CI pipeline.

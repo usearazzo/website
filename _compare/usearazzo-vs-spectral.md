@@ -37,11 +37,11 @@ rows:
     them: "yes"
   - feature: "Catches a mistyped `operationId`"
     hint: "An operation that the OpenAPI description does not have"
-    us: "no"
+    us: "yes"
     them: "no"
   - feature: "Catches a mistyped step name in an expression"
     hint: "`$steps.placeOrdr`, when the step is called `placeOrder`"
-    us: "no"
+    us: "yes"
     them: "yes"
   - feature: "Catches a typo in an expression's syntax"
     hint: "`.output.` instead of `.outputs.`"
@@ -96,4 +96,4 @@ Spectral's Arazzo ruleset covers version 1.0. A document that says `arazzo: 1.1.
 
 ### Arazzo 1.0
 
-For 1.0.1 documents the two are close: UseArazzo judged 38 of 44 correctly in the independent test of November 2026, Spectral 36. They miss different things. Spectral reports a value taken from a step that does not exist, which UseArazzo misses. UseArazzo reports an expression with a typo in it, such as `$steps.placeOrder.output.orderId`, which Spectral accepts.
+For 1.0.1 documents the two are close: UseArazzo judged 38 of 44 correctly in the independent test of November 2026, Spectral 36. Both report a value taken from a step that does not exist. UseArazzo also reports an `operationId` that the OpenAPI description does not have, and an expression with a typo in it, such as `$steps.placeOrder.output.orderId`. Spectral accepts both.

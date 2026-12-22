@@ -3,7 +3,7 @@ title: "Arazzo Validator API Reference: @usearazzo/validator"
 description: "Validate and lint Arazzo documents in JavaScript, with LSP diagnostics. Every function, option, error, and rule of @usearazzo/validator."
 lead: "Validate and lint Arazzo documents in JavaScript, and get Language Server Protocol diagnostics back. Every function, option, diagnostic, error, and rule of @usearazzo/validator."
 date: 2026-10-03
-last_modified_at: 2026-12-15
+last_modified_at: 2026-12-22
 package:
   name: "@usearazzo/validator"
   npm: https://www.npmjs.com/package/@usearazzo/validator
@@ -96,6 +96,8 @@ toc:
         title: Payload Replacement Object
       - id: selector-object
         title: Selector Object
+      - id: runtime-expressions
+        title: Runtime Expressions
       - id: schema-object
         title: Schema Object
   - id: versions
@@ -356,7 +358,9 @@ The documents listed under `sourceDescriptions` are fetched and parsed while the
 
 The default allow list matches the parser's: local `.json`, `.yaml`, and `.yml` files, dotfiles included, and nothing else. Its entries are regular expressions, tested against the file's absolute path. Glob strings are accepted too, but a glob such as `'*'` never matches a dotfile such as `.petstore.yaml`. HTTP and HTTPS source descriptions are not affected by this list.
 
-No rule reads the parsed source descriptions yet. A source description that is missing, cannot be fetched, or does not parse produces no diagnostic, and an `operationId` is not checked against the OpenAPI document it names. The rules check the shape of `$sourceDescriptions` expressions, and resolve workflows and steps within the document itself.
+Two rules read the parsed documents. A step's `operationId` must name an operation that its OpenAPI or AsyncAPI source description has (`9050310`), and the `action` of a step that targets an AsyncAPI 3 operation must be the operation's own (`9051404`).
+
+A source description that is missing, cannot be fetched, or does not parse produces no diagnostic, and those two rules skip it. With resolution turned off they check nothing. The JSON Pointer in an `operationPath` is not looked up, and neither is a `workflowId` in another Arazzo document.
 
 ### Defaults and merging {#defaults}
 
@@ -576,7 +580,11 @@ The document root.
 | **9050306**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>OPERATION_<wbr>ID_<wbr>SOURCE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | operationId references a sourceDescription that is not of type \'openapi\' | <span class="badge badge-version">1.0.x</span> |
 | **9050306**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>OPERATION_<wbr>ID_<wbr>SOURCE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | operationId references a sourceDescription that is not of type \'openapi\' or \'asyncapi\' | <span class="badge badge-version">1.1.0</span> |
 | **9050307**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>WORKFLOW_<wbr>ID_<wbr>SOURCE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | workflowId references a sourceDescription that is not of type \'arazzo\' |  |
+| **9050308**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>OPERATION_<wbr>ID_<wbr>QUALIFIED</code> | <span class="badge badge-error">Error</span> | operationId must be specified as \'$sourceDescriptions.&lt;name&gt;.&lt;operationId&gt;\' when there are multiple source descriptions with operations |  |
+| **9050309**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>OPERATION_<wbr>PATH_<wbr>SOURCE_<wbr>DESCRIPTION</code> | <span class="badge badge-error">Error</span> | operationPath must identify its source description document with a \'$sourceDescriptions\' Runtime Expression, such as \'{$sourceDescriptions.&lt;name&gt;.url}\' |  |
+| **9050310**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>OPERATION_<wbr>ID_<wbr>RESOLVED</code> | <span class="badge badge-error">Error</span> | operationId must name an existing operation of its source description |  |
 | **9050400**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>REQUEST_<wbr>BODY_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | requestBody must be a Request Body Object |  |
+| **9050401**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>REQUEST_<wbr>BODY_<wbr>NOT_<wbr>WITH_<wbr>WORKFLOW_<wbr>ID</code> | <span class="badge badge-error">Error</span> | requestBody is passed to an operation, it is not allowed in a step that targets a workflow |  |
 | **9050500**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>SUCCESS_<wbr>CRITERIA_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | successCriteria must be an array of Criterion Objects |  |
 | **9050600**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ON_<wbr>SUCCESS_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | onSuccess must be an array of Success Action or Reusable Objects |  |
 | **9050700**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ON_<wbr>FAILURE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | onFailure must be an array of Failure Action or Reusable Objects |  |
@@ -592,11 +600,16 @@ The document root.
 | **9051002**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>WORKFLOW_<wbr>ID_<wbr>MUTUALLY_<wbr>EXCLUSIVE</code> | <span class="badge badge-error">Error</span> | workflowId is mutually exclusive with operationId, operationPath and channelPath |  |
 | **9051100**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>CHANNEL_<wbr>PATH_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | channelPath must be a string | <span class="badge badge-version">1.1.0</span> |
 | **9051101**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>CHANNEL_<wbr>PATH_<wbr>MUTUALLY_<wbr>EXCLUSIVE</code> | <span class="badge badge-error">Error</span> | channelPath is mutually exclusive with operationId, operationPath and workflowId | <span class="badge badge-version">1.1.0</span> |
+| **9051102**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>CHANNEL_<wbr>PATH_<wbr>SOURCE_<wbr>DESCRIPTION</code> | <span class="badge badge-error">Error</span> | channelPath must identify its source description document with a \'$sourceDescriptions\' Runtime Expression, such as \'{$sourceDescriptions.&lt;name&gt;.url}\' | <span class="badge badge-version">1.1.0</span> |
 | **9051200**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>TIMEOUT_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | timeout must be an integer | <span class="badge badge-version">1.1.0</span> |
 | **9051300**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>CORRELATION_<wbr>ID_<wbr>ONLY_<wbr>ACTION_<wbr>RECEIVE</code> | <span class="badge badge-error">Error</span> | correlationId only applies when action is \'receive\' | <span class="badge badge-version">1.1.0</span> |
 | **9051301**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>CORRELATION_<wbr>ID_<wbr>REQUIRES_<wbr>ACTION</code> | <span class="badge badge-error">Error</span> | correlationId requires action to be present and set to \'receive\' | <span class="badge badge-version">1.1.0</span> |
 | **9051400**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ACTION_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | action must be a string | <span class="badge badge-version">1.1.0</span> |
 | **9051401**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ACTION_<wbr>EQUALS</code> | <span class="badge badge-error">Error</span> | action must be one of: \'send\', \'receive\' | <span class="badge badge-version">1.1.0</span> |
+| **9051402**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ACTION_<wbr>ONLY_<wbr>ASYNCAPI</code> | <span class="badge badge-error">Error</span> | action only applies to steps that target an AsyncAPI source description | <span class="badge badge-version">1.1.0</span> |
+| **9051403**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ACTION_<wbr>REQUIRED_<wbr>FOR_<wbr>ASYNCAPI</code> | <span class="badge badge-error">Error</span> | action is required in a step that targets an AsyncAPI operation | <span class="badge badge-version">1.1.0</span> |
+| **9051403**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ACTION_<wbr>REQUIRED_<wbr>FOR_<wbr>ASYNCAPI</code> | <span class="badge badge-error">Error</span> | action is required in a step that targets an AsyncAPI channel | <span class="badge badge-version">1.1.0</span> |
+| **9051404**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>ACTION_<wbr>MATCHES_<wbr>OPERATION</code> | <span class="badge badge-error">Error</span> | action differs from the action of the AsyncAPI operation | <span class="badge badge-version">1.1.0</span> |
 | **9051500**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>DEPENDS_<wbr>ON_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | dependsOn must be an array of strings | <span class="badge badge-version">1.1.0</span> |
 | **9051501**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>DEPENDS_<wbr>ON_<wbr>UNIQUE</code> | <span class="badge badge-error">Error</span> | \'dependsOn\' entries must be unique. | <span class="badge badge-version">1.1.0</span> |
 | **9051502**<br><code class="rule-name">ARAZZO_<wbr>STEP_<wbr>FIELD_<wbr>DEPENDS_<wbr>ON_<wbr>RESOLVED</code> | <span class="badge badge-error">Error</span> | \"dependsOn\" entries must reference an existing stepId or a valid runtime expression. | <span class="badge badge-version">1.1.0</span> |
@@ -724,6 +737,7 @@ The document root.
 | **15000**<br><code class="rule-name">NOT_<wbr>ALLOWED_<wbr>FIELDS</code> | <span class="badge badge-error">Error</span> | Object includes not allowed fields |
 | **9140100**<br><code class="rule-name">ARAZZO_<wbr>REUSABLE_<wbr>FIELD_<wbr>REFERENCE_<wbr>REQUIRED</code> | <span class="badge badge-error">Error</span> | should always have a \'reference\' |
 | **9140101**<br><code class="rule-name">ARAZZO_<wbr>REUSABLE_<wbr>FIELD_<wbr>REFERENCE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | reference must be a string (Runtime Expression) |
+| **9140102**<br><code class="rule-name">ARAZZO_<wbr>REUSABLE_<wbr>FIELD_<wbr>REFERENCE_<wbr>RESOLVED</code> | <span class="badge badge-error">Error</span> | reference must resolve to an existing entry of \'components\', of the kind that the list takes |
 {: .rules-table}
 
 </div>
@@ -738,6 +752,7 @@ The document root.
 | **9100100**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>CONDITION_<wbr>REQUIRED</code> | <span class="badge badge-error">Error</span> | should always have a \'condition\' |
 | **9100101**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>CONDITION_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | condition must be a string |
 | **9100102**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>CONDITION_<wbr>REGEX_<wbr>VALID</code> | <span class="badge badge-error">Error</span> | Criterion \"condition\" must be a valid regular expression when type is \"regex\". |
+| **9100103**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>CONDITION_<wbr>JSONPATH_<wbr>VALID</code> | <span class="badge badge-error">Error</span> | Criterion \"condition\" must be a valid JSONPath expression (RFC 9535) when type is \"jsonpath\". |
 | **9100200**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>CONTEXT_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | context must be a string (Runtime Expression) |
 | **9100201**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>CONTEXT_<wbr>RUNTIME_<wbr>EXPRESSION</code> | <span class="badge badge-error">Error</span> | Criterion \"context\" must be a valid Arazzo Runtime Expression. |
 | **9100301**<br><code class="rule-name">ARAZZO_<wbr>CRITERION_<wbr>FIELD_<wbr>TYPE_<wbr>EQUALS</code> | <span class="badge badge-warning">Warning</span> | type must be one of: \'simple\', \'regex\', \'jsonpath\', \'xpath\', or an Expression Type Object |
@@ -809,6 +824,21 @@ Arazzo 1.1.0 only.
 | **9150201**<br><code class="rule-name">ARAZZO_<wbr>SELECTOR_<wbr>FIELD_<wbr>SELECTOR_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | selector must be a string | <span class="badge badge-version">1.1.0</span> |
 | **9150301**<br><code class="rule-name">ARAZZO_<wbr>SELECTOR_<wbr>FIELD_<wbr>TYPE_<wbr>TYPE</code> | <span class="badge badge-error">Error</span> | type must be a string or an Expression Type Object | <span class="badge badge-version">1.1.0</span> |
 | **9150302**<br><code class="rule-name">ARAZZO_<wbr>SELECTOR_<wbr>FIELD_<wbr>TYPE_<wbr>EQUALS</code> | <span class="badge badge-error">Error</span> | type must be one of: \'jsonpointer\', \'jsonpath\', \'xpath\', or an Expression Type Object | <span class="badge badge-version">1.1.0</span> |
+{: .rules-table}
+
+</div>
+
+<div class="rules-card" markdown="1">
+
+### Runtime Expressions {#runtime-expressions}
+
+Applies to every runtime expression, wherever it stands: a whole value, one embedded in a string as `{$...}`, or an operand of a `simple` condition. A `$steps` expression inside `components` is not checked, because no workflow says which steps it can name.
+
+| Rule | Severity | Message |
+|---|---|---|
+| **9160100**<br><code class="rule-name">ARAZZO_<wbr>RUNTIME_<wbr>EXPRESSION_<wbr>STEP_<wbr>RESOLVED</code> | <span class="badge badge-error">Error</span> | \'$steps\' expression must refer to the outputs of an existing step of the same workflow |
+| **9160200**<br><code class="rule-name">ARAZZO_<wbr>RUNTIME_<wbr>EXPRESSION_<wbr>SOURCE_<wbr>DESCRIPTION_<wbr>RESOLVED</code> | <span class="badge badge-error">Error</span> | \'$sourceDescriptions\' expression must name a declared source description |
+| **9160300**<br><code class="rule-name">ARAZZO_<wbr>RUNTIME_<wbr>EXPRESSION_<wbr>MESSAGE_<wbr>NOT_<wbr>OPENAPI</code> | <span class="badge badge-error">Error</span> | \'$message\' expression is not defined in a step that targets an OpenAPI operation |
 {: .rules-table}
 
 </div>
