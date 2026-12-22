@@ -2,6 +2,8 @@
 title: "Can Your Arazzo Workflows Run Against OpenAPI 3.2?"
 description: "Reading an OpenAPI 3.2 document is not the same as calling the API it describes. See what each 3.2 change means for a workflow step, with a real run."
 date: 2026-12-15
+last_modified_at: 2026-12-22
+update_summary: "The Validator now looks up each `operationId` in the OpenAPI description, 3.2 included, since 1.0.1-alpha.50. The note under [A word on the rest of 3.2](#a-word-on-the-rest-of-32) has the details."
 image:
   path: /assets/images/blog/can-your-arazzo-workflows-run-against-openapi-3-2.png
   webp: /assets/images/blog/can-your-arazzo-workflows-run-against-openapi-3-2.webp
@@ -253,6 +255,8 @@ The same goes for JSON Lines, NDJSON, and JSON text sequences: one array item fo
 Two more changes in 3.2 touch a run, and the sample has neither. A security requirement can name its scheme by URI, and you give the credential under that URI, written exactly as the document writes it. And a description with `$self` resolves its relative references against that address. The Runner handles both. The [Runner reference]({{ '/docs/runner/connecting-to-apis/#securities' | relative_url }}) has the details.
 
 And the Validator? It needed no change. Its rules check the Arazzo document. That's also why it said `No problems found` before the failed run at the top. It was right. The workflow document was fine.
+
+*Update, 22 December 2026: since 1.0.1-alpha.50 the Validator also reads the API description. It reports an `operationId` that the description does not have, in OpenAPI 3.2 documents too. For the workflow in this post it still prints `No problems found`.*
 
 ## What does not work yet?
 

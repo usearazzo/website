@@ -2,6 +2,8 @@
 title: "Run Arazzo Workflows From the Command Line"
 description: "A valid Arazzo workflow is not yet a working one. Now one command runs it against the real API and shows what happened at each step."
 date: 2026-12-10
+last_modified_at: 2026-12-22
+update_summary: "The broken sample changed by one line, so its failed run now sets one more output. The note under [What does a failed run look like?](#what-does-a-failed-run-look-like) has the details."
 image:
   path: /assets/images/blog/run-arazzo-workflows-from-the-command-line.png
   webp: /assets/images/blog/run-arazzo-workflows-from-the-command-line.webp
@@ -118,6 +120,8 @@ Summary
   Outputs   petName, petCategory, petId, orderId, orderQuantity
             not set: orderStatus, orderShipDate
 ```
+
+*Update, 22 December 2026: `orderStatus` is now listed as set. The sample reads it from `placeOrder`, because the Validator started to report the old reference to a step that does not exist. Everything else in this run is the same.*
 
 Four steps pass, and the last one fails. A failed criterion shows the value it got: the workflow expected `200`, and the Petstore said `400`.
 

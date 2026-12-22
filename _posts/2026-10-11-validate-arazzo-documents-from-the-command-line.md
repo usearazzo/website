@@ -2,6 +2,8 @@
 title: "Validate Arazzo Documents From the Command Line"
 description: "An Arazzo workflow can be valid YAML, pass its JSON Schema, and still be broken. The Arazzo Validator now catches that with one command, locally and in CI."
 date: 2026-10-11
+last_modified_at: 2026-12-22
+update_summary: "The Validator now looks up each `operationId` in the OpenAPI description, since 1.0.1-alpha.50. The note under [What can't it catch yet?](#what-cant-it-catch-yet) has the details."
 image:
   path: /assets/images/blog/validate-arazzo-documents-from-the-command-line.png
   webp: /assets/images/blog/validate-arazzo-documents-from-the-command-line.webp
@@ -151,6 +153,8 @@ Warnings, such as a step without a description, don't fail the run by default. I
 It's important to be honest about the edges. Today the Validator checks a document against itself: its own steps, its own workflows, its own expressions. It doesn't yet check a workflow against the OpenAPI documents it points at. So if `updatePet` doesn't exist in your OpenAPI description, nothing will tell you before a run.
 
 That's next. The goal is to catch as much as possible without running a workflow against a real API: runtime expressions in the positions where they make sense, criteria, and every `operationId` checked against the OpenAPI document it names ([toolkit #197](https://github.com/usearazzo/arazzo-toolkit/issues/197)). If you have a rule idea, add it there.
+
+*Update, 22 December 2026: since 1.0.1-alpha.50 the Validator reports an `operationId` that its OpenAPI description does not have.*
 
 ## Closing words
 

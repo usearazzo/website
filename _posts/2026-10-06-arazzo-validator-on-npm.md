@@ -2,6 +2,8 @@
 title: "@usearazzo/validator Is on npm. Here Is What It Took"
 description: "The third UseArazzo package is published, as an alpha. Why an empty list of diagnostics has to mean something, and what it took to get there."
 date: 2026-10-06
+last_modified_at: 2026-12-22
+update_summary: "The validator now looks up each `operationId` in the API description it names, since 1.0.1-alpha.50. The note under [What are the future plans?](#what-are-the-future-plans) has the details."
 image:
   path: /assets/images/blog/arazzo-validator-on-npm.png
   webp: /assets/images/blog/arazzo-validator-on-npm.webp
@@ -161,6 +163,8 @@ The first is more rules. My goal is to uncover as much as possible without runni
 - **Runtime expressions,** fully. Not only that each one parses, but that it sits in a position where it makes sense. The [runtime expressions tutorial]({{ '/docs/tutorials/parse-arazzo-runtime-expressions/' | relative_url }}#where-parsing-ends) ends exactly here: `$response.body#/id` as a parameter value parses fine and is still wrong.
 - **Criterion objects,** with their conditions, JSONPath queries, and JSON Pointers.
 - **Source descriptions.** The validator already fetches and parses them. The next rules read them. Does a step's `operationId` really exist in the OpenAPI document it names? Does a `workflowId` exist in the Arazzo document it names?
+
+  *Update, 22 December 2026: the first of these shipped in 1.0.1-alpha.50. The validator reports an `operationId` that its source description does not have. The same release checks that the steps and source descriptions an expression names exist, and that a `jsonpath` condition is valid JSONPath. A `workflowId` in another Arazzo document is still not looked up. The [reference]({{ '/docs/validator/#rules' | relative_url }}) has every rule.*
 
 That list lives in [toolkit #197](https://github.com/usearazzo/arazzo-toolkit/issues/197). If you have a rule idea, add it there.
 
