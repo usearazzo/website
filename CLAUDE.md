@@ -592,6 +592,25 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   already worked there. Run against a local test server the same day, all holding: a JSON `querystring` percent-encoded as one value, `operationPath` to `/paths/{path}/additionalOperations/{method}`, JSON Lines / NDJSON / JSON text sequences read as arrays, a credential keyed by a security requirement's URI (given in `.usearazzo.yaml`, masked in output), and an OpenAPI `$self` as the base of a relative `$ref`. A clarity review-mode pass was applied (the echo service returns no pets, so the post must not speak of a list; the `QUERY` section was folded into the run section). Also run: `validate` fetches the source description (seen in a local server's log) but no rule reads it, so the post must not say the Validator "never opens" it (toolkit#463's description says so and is wrong); `openapi: 3.2.1` passes the same; a step naming its querystring
   parameter differently sends the same request. The stream limit in the post links OAI/Arazzo-Specification#684 (filed 2026-12-15 for the post: Arazzo 1.1.0 does not say what `$response.body` is for a sequential media type or when a step on an open-ended stream completes; the step `timeout` only fails a step) and toolkit#464. Owner's cuts that day: no AsyncAPI mention, no "none of its rules look inside it yet" about the Validator (softens the position). Hero (owner's brief, after a first hero of four glyph tiles was rejected as bad): the Fork mark, a play
   button, and a document sheet reading "OpenAPI 3.2", on the getting started hero's shape.
+- The Node.js versions post, `_posts/2026-12-25-can-you-run-arazzo-workflows-on-an-older-node-js.md`, DRAFTED by AI
+  on 2026-12-25 at the owner's request, reviewed with the clarity skill (a subagent in review mode), published the same day. Angle (owner): libraries often support only the newest Node.js, following its end-of-life calendar,
+  while enterprises stay on old versions for whatever reason; UseArazzo runs on versions far past end of
+  life. A first title, "Why Does npx Say No Matching Version Found?", was rejected as not problem first:
+  the npm error is a symptom and sits inside the post as the toolkit's own example. End-of-life dates are
+  from the `nodejs/Release` schedule (18: 2025-04-30, 20: 2026-04-30). It describes toolkit#495 (closes #494), which was OPEN and unreleased that day, so the first captures came from a scratch registry. #495 was released as 1.0.1-alpha.51 that evening, and the
+  post's commands were rerun against the real npm copy on Node.js 16.16, 18.17.1, 20.19.1, and 26.13.1 before the push:
+  same outputs.
+  They were captured from the PR branch (`be60bfd`) built locally and published as a fake next alpha to a
+  throwaway Verdaccio registry that proxies npm, so `npx @usearazzo/cli` ran for real on Node.js 16.16,
+  18.0.0, 18.17.1, 20.19.1, 22.14.0, 23.11.0, 24.22.3, and 26.13.1. The "before" outputs are the published alpha.50
+  on real npm (`ETARGET` on 20.19.1 and 22.14.0; with `@latest`: the `ora` SyntaxError on 18, `File is not
+  defined` loading the Runner on 18, `allowedTypes.intersection` and `registerHooks` on 20.19.1). The
+  cause table was run with `npm-pick-manifest` on the published metadata; asking for `latest` by name
+  gets past the error. Not run, taken from the PR: the progress line below 20.10, imports of a JavaScript
+  configuration resolving from the project, and the `Blob` patch itself (only its effect was run). npm 8
+  and 9 (Node.js 16 and 18) only warned on alpha.50 instead of `ETARGET`; the post does not go into that.
+  Hero: the OpenAPI 3.2 hero's sibling (Fork mark, play button, a panel reading Node.js with tiles 18, 20,
+  22, 24, 26; a first version stopped at 24 and read as if 26 were unsupported).
 - `pages/blog.html` shows an empty-state card when `site.posts` is empty — keep that branch working when adding the first post (it's an `{% if latest %}...{% else %}...{% endif %}` guard).
 
 ## Docs and guides
