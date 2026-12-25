@@ -55,7 +55,7 @@ faq:
       Usually, if it uses only standard Arazzo. Respect also supports `x-security`, an extension for describing credentials inside the document. UseArazzo does not read it: credentials are given [from outside the document](/docs/runner/connecting-to-apis/#authentication), per API.
   - question: "Is UseArazzo or Redocly CLI better at validating Arazzo documents?"
     answer: |
-      They are close. In API Evangelist's test of December 2026, UseArazzo judged 126 of 127 documents correctly and Redocly CLI 124. Neither rejected a valid document: every mistake was an invalid document that the tool accepted. Redocly CLI also lints the OpenAPI descriptions themselves, so running both is reasonable.
+      They are close. In API Evangelist's test of December 2026, UseArazzo judged all 126 scored documents correctly and Redocly CLI 124. The two it got wrong were invalid documents that it accepted. Redocly CLI also lints the OpenAPI descriptions themselves, so running both is reasonable.
   - question: "Can I use UseArazzo and Redocly CLI together?"
     answer: |
       Yes. Both read plain Arazzo documents, so nothing has to be converted. For example, lint with both in CI, and use the UseArazzo Runner in your application.

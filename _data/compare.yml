@@ -14,14 +14,14 @@ suite:
   month: December 2026
   url: https://arazzo-conformance.apievangelist.com/
   repo: https://github.com/api-evangelist/arazzo-conformance
-  validation_date: 24 December 2026
+  validation_date: 25 December 2026
   execution_month: December 2026
   execution_date: 24 December 2026
-  validation_file: 2026-12-24.json
+  validation_file: 2026-12-25.json
   execution_file: exec-2026-12-24.json
-  v10_cases: 44
+  v10_cases: 43
   v11_cases: 83
-  total_cases: 127
+  total_cases: 126
   run_cases: 14
 tools:
   - id: usearazzo
@@ -100,6 +100,17 @@ runs:
     file: 2026-12-24.json
     total_cases: 127
     note: "Jentic's score fell mainly because the suite now counts Arazzo 1.1 documents as declined for its Validator, which supports 1.0.x only."
+    scores:
+      usearazzo: { total: 126, version: "1.0.1-alpha.50" }
+      redocly: { total: 124, version: "2.99.0" }
+      jentic: { total: 39, version: "1.0.0-alpha.37" }
+      speakeasy: { total: 121, version: "build of 27 November" }
+      spectral: { total: 38, version: "6.17.1" }
+      libopenapi: { total: 38, version: "0.46.0" }
+  - date: 25 December 2026
+    file: 2026-12-25.json
+    total_cases: 126
+    note: "The tools were the same versions as on 24 December, and no score changed. The suite no longer scores one document that every tool got wrong, because the specification contradicts itself there. UseArazzo proposed that change."
     scores:
       usearazzo: { total: 126, version: "1.0.1-alpha.50" }
       redocly: { total: 124, version: "2.99.0" }

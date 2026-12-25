@@ -66,4 +66,4 @@ By default, `openapi arazzo validate` loads the API descriptions a workflow refe
 
 ### How well each one validates
 
-The two are close. In the independent test of December 2026, UseArazzo judged 126 of 127 documents correctly and Speakeasy openapi 121. Of the six it got wrong, four were invalid documents it accepted, and two were valid documents it rejected. UseArazzo accepted one invalid document and rejected no valid one.
+The two are close. In the independent test of December 2026, UseArazzo judged all 126 scored documents correctly and Speakeasy openapi 121. Of the five it got wrong, three were invalid documents it accepted, and two were valid documents it rejected.
