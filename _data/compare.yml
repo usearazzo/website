@@ -7,18 +7,18 @@
 #   runs        workflows run correctly (no key: the tool does not run workflows)
 #   note        shown under the table on the pages that show the tool
 # suite.month and validation_date are those of the newest validation run; execution_* of the newest execution run.
-# `runs` is the history table on /compare/: one entry per published validation run, the last run of a month when
-# there are several, oldest first (the page shows the newest first). `file` is its name in the suite's results/
+# `runs` is the history table on /compare/: one entry per published validation run,
+# oldest first (the page shows the newest first). `file` is its name in the suite's results/
 # folder. Append a run, never rewrite one.
 suite:
   month: December 2026
   url: https://arazzo-conformance.apievangelist.com/
   repo: https://github.com/api-evangelist/arazzo-conformance
-  validation_date: 21 December 2026
-  execution_month: November 2026
-  execution_date: 11 November 2026
-  validation_file: 2026-12-21.json
-  execution_file: exec-2026-11-11.json
+  validation_date: 24 December 2026
+  execution_month: December 2026
+  execution_date: 24 December 2026
+  validation_file: 2026-12-24.json
+  execution_file: exec-2026-12-24.json
   v10_cases: 44
   v11_cases: 83
   total_cases: 127
@@ -27,52 +27,52 @@ tools:
   - id: usearazzo
     name: UseArazzo
     rank: 1
-    total: 100
-    tested: "Validator 1.0.1-alpha.32, Runner 1.0.1-alpha.29"
-    v10: 38
-    v11: 62
+    total: 126
+    tested: "Validator and Runner 1.0.1-alpha.50"
+    v10: 43
+    v11: 83
     runs: 14
     note: "UseArazzo was tested with JSON Schema validation switched on (`--json-schema-validation`). It is off by default."
   - id: redocly
     name: Redocly CLI
     rank: 2
-    total: 74
-    tested: "lint 2.78.0, respect 2.77.0"
-    v10: 28
-    v11: 46
+    total: 124
+    tested: "lint and respect 2.99.0"
+    v10: 43
+    v11: 81
     runs: 14
+  # The order here is the column order of the matrix; the results table sorts by rank
   - id: jentic
     name: Jentic
-    rank: 3
-    total: 66
-    tested: "Arazzo Validator 1.0.0-alpha.33, Arazzo Runner 0.9.6"
-    v10: 38
-    v11: 28
+    rank: 4
+    total: 39
+    tested: "Arazzo Validator 1.0.0-alpha.37, Arazzo Runner 0.9.6"
+    v10: 37
+    declined: true
     runs: 12
     note: "Jentic's Validator and Runner are separate projects. The Validator lists support for Arazzo 1.0.x only."
   - id: speakeasy
     name: Speakeasy openapi
-    rank: 4
-    total: 38
-    tested: "build of 2 November 2026"
-    v10: 36
-    declined: true
-    note: "The Speakeasy build in the test declined Arazzo 1.1 documents. Releases since then support them, so its 1.1.0 result is out of date."
+    rank: 3
+    total: 121
+    tested: "build of 27 November 2026"
+    v10: 42
+    v11: 79
   - id: spectral
     name: Spectral
-    rank: 4
+    rank: 5
     total: 38
     tested: "6.17.1"
     v10: 36
     declined: true
   - id: libopenapi
     name: libopenapi
-    rank: 4
+    rank: 5
     total: 38
-    tested: "0.42.5"
+    tested: "0.46.0"
     v10: 36
     declined: true
-    runs: 12
+    runs: 13
     note: "libopenapi is a Go library. The suite calls it through a small program of its own, which also sends the HTTP requests."
 runs:
   - date: 15 November 2026
@@ -96,6 +96,17 @@ runs:
       speakeasy: { total: 38, version: "build of 2 November" }
       spectral: { total: 38, version: "6.17.1" }
       libopenapi: { total: 38, version: "0.42.5" }
+  - date: 24 December 2026
+    file: 2026-12-24.json
+    total_cases: 127
+    note: "Jentic's score fell mainly because the suite now counts Arazzo 1.1 documents as declined for its Validator, which supports 1.0.x only."
+    scores:
+      usearazzo: { total: 126, version: "1.0.1-alpha.50" }
+      redocly: { total: 124, version: "2.99.0" }
+      jentic: { total: 39, version: "1.0.0-alpha.37" }
+      speakeasy: { total: 121, version: "build of 27 November" }
+      spectral: { total: 38, version: "6.17.1" }
+      libopenapi: { total: 38, version: "0.46.0" }
 # Feature matrix on /compare/. Values: yes, no, or a short text (partial support). Checked 2026-12-15:
 # the "Catches" rows by running each tool on one mistake at a time, the rest in each project's docs.
 # UseArazzo's "Catches" rows were run again on 2026-12-22 (1.0.1-alpha.50).

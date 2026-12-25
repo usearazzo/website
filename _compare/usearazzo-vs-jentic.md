@@ -60,7 +60,7 @@ faq:
       Jentic's Validator lists Arazzo 1.0.0 and 1.0.1. It reports an error for a 1.1.0 document and checks it against the 1.0.1 rules. The documentation of its Runner does not name the versions it supports.
   - question: "Is UseArazzo or Jentic better at running Arazzo workflows?"
     answer: |
-      UseArazzo ran all 14 scored workflows correctly in API Evangelist's test of November 2026, and Jentic's Arazzo Runner 12. The two it missed both involve retrying a failed step.
+      UseArazzo ran all 14 scored workflows correctly in API Evangelist's test of December 2026, and Jentic's Arazzo Runner 12. The two it missed both involve retrying a failed step.
 sources:
   - title: "Jentic Arazzo Validator"
     url: https://github.com/jentic/jentic-arazzo-tools/blob/main/packages/jentic-arazzo-validator/README.md

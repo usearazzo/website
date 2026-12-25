@@ -43,7 +43,7 @@ faq:
       Its documentation lists commands to validate, lint, upgrade, draw, generate, and explore Arazzo documents, and none to run a workflow. The [UseArazzo CLI](/cli/#run-workflow) does that with `run-workflow`.
   - question: "Does Speakeasy's openapi CLI support Arazzo 1.1?"
     answer: |
-      Yes. Its documentation lists Arazzo 1.0.x and 1.1.x. The build that API Evangelist tested, from 2 November 2026, did not support 1.1 yet, so those results don't show it.
+      Yes. Its documentation lists Arazzo 1.0.x and 1.1.x. In API Evangelist's test of December 2026 it judged 79 of 83 Arazzo 1.1.0 documents correctly, and UseArazzo all 83.
   - question: "Can I use UseArazzo and Speakeasy's openapi CLI together?"
     answer: |
       Yes. `openapi arazzo validate` checks each step's parameters against the OpenAPI description, which the UseArazzo Validator does not do. Then run the same document with UseArazzo.
@@ -64,6 +64,6 @@ Running is what UseArazzo adds. Its [Runner](/runner/) sends the requests to the
 
 By default, `openapi arazzo validate` loads the API descriptions a workflow refers to. It reports an operation that does not exist, a parameter the operation does not have, and a required one that is missing. UseArazzo's [Validator](/validator/) reports the missing operation too. It does not check parameters against the operation, so those two mistakes surface only when the workflow runs.
 
-### The results are older than the tool
+### How well each one validates
 
-The independent test used a build from 2 November 2026, which declined Arazzo 1.1 documents. Later releases accept them. On 1.0.1 documents that build judged 36 of 44 correctly, and UseArazzo 38.
+The two are close. In the independent test of December 2026, UseArazzo judged 126 of 127 documents correctly and Speakeasy openapi 121. Of the six it got wrong, four were invalid documents it accepted, and two were valid documents it rejected. UseArazzo accepted one invalid document and rejected no valid one.

@@ -37,7 +37,7 @@ faq:
       Partly. It reads 1.1 documents, but its own validation accepts 1.0.x only, and its engine refuses several 1.1 features. The same author's libopenapi-validator validates both 1.0 and 1.1.
   - question: "Is UseArazzo or libopenapi better at running Arazzo workflows?"
     answer: |
-      UseArazzo ran all 14 scored workflows correctly in API Evangelist's test of November 2026, and libopenapi 12. One of its two misses, a header parameter that was not sent, came from a gap in what the library passed on. A later release has added that information.
+      UseArazzo ran all 14 scored workflows correctly in API Evangelist's test of December 2026, and libopenapi 13. The one it missed has a step that runs another workflow and then uses its output.
 sources:
   - title: "libopenapi: Arazzo"
     url: https://pb33f.io/libopenapi/arazzo/
