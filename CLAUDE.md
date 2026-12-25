@@ -1071,6 +1071,8 @@ This is real, currently-shipping (or currently-not-shipping) software. When upda
 
 The three product pages share a shape. Keep them parallel when editing one.
 
+- **The Node.js requirement is stated where a reader installs** (owner, 2026-12-25), the one exception to "Package metadata does not belong on product pages". On an unsupported version npm fails with `ETARGET`, `No matching version found for @usearazzo/<package>@*`, and never mentions Node.js, so it looks as if the package does not exist (run on Node 20.19, 22.12, and 23.11; found through API Evangelist's conformance rerun). `/cli/` (FAQ), the CLI reference, the getting started guide, `llms.txt`, and the toolkit READMEs quote that error. The likely cause is that every release is a prerelease, so re-test when a stable version ships.
+
 - **Minimum Node.js is 22.15.0, except 23, on the entire site** (owner, 2026-12-05; toolkit #420 sets engines `>=22.15.0 <23 || >=24.0.0` because the @hyperjump packages refuse Node 23; the site says "22.15.0 or newer, except 23" from the same day, ahead of that release). The packages' `engines` still said `>=20.10.0` that day while `run-workflow`'s input check needs 22 (`Set.prototype.intersection`); the site states 22.15.0 everywhere, with no caveats. CI snippets keep `node-version: 22`.
 - **Status badge ladder**: `Published` / `In development` / `Idea`. Since every package is published
   (2026-10-25), the owner removed the `Published` badges from the homepage cards, the product page H1s,

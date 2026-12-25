@@ -3,7 +3,7 @@ title: "Arazzo CLI Reference: @usearazzo/cli"
 description: "Validate Arazzo documents and run their workflows from the terminal and CI. Every command, option, output, exit code, and setting of @usearazzo/cli."
 lead: "Validate Arazzo documents and run their workflows against live APIs, from your terminal or CI pipeline. Every command, option, output format, exit code, and configuration setting of @usearazzo/cli."
 date: 2026-10-10
-last_modified_at: 2026-12-09
+last_modified_at: 2026-12-25
 package:
   name: "@usearazzo/cli"
   npm: https://www.npmjs.com/package/@usearazzo/cli
@@ -82,6 +82,8 @@ toc:
 
 ## Installation {#install}
 
+The CLI requires Node.js 22.15.0 or newer, except 23.
+
 ```sh
 npm install --global @usearazzo/cli
 ```
@@ -92,7 +94,16 @@ Or run it without installing:
 npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml
 ```
 
-The package requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
+On an unsupported Node.js version, npm finds no release it can install. Its error does not mention Node.js:
+
+```text
+npm error code ETARGET
+npm error notarget No matching version found for @usearazzo/cli@*.
+```
+
+Check your version with `node -v`, upgrade Node.js, and run the command again.
+
+The package is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
 
 ## Usage {#usage}
 

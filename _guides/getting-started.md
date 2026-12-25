@@ -6,7 +6,7 @@ lead: "Validate an Arazzo workflow, see what is wrong with it, and run it agains
 order: 1
 featured: true
 date: 2026-11-12
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-25
 image:
   path: /assets/images/guides/getting-started.png
   webp: /assets/images/guides/getting-started.webp
@@ -51,6 +51,15 @@ Summary
 ```
 
 You need [Node.js](https://nodejs.org/) 22.15.0 or newer, except 23, and nothing else. `npx` fetches the CLI on first use, and the workflows live on this site, so every command below runs as you paste it.
+
+Check your version with `node -v` first. On an unsupported one, npm stops with an error that does not mention Node.js:
+
+```text
+npm error code ETARGET
+npm error notarget No matching version found for @usearazzo/cli@*.
+```
+
+If you see it, upgrade Node.js and run the command again.
 
 By the end you will have:
 
