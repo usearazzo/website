@@ -5,7 +5,7 @@ permalink: /docs/runner/workflows/
 nav_title: Running workflows
 order: 2
 date: 2026-10-25
-last_modified_at: 2026-12-09
+last_modified_at: 2026-12-25
 package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -171,6 +171,8 @@ const runner = await ArazzoRunner.load(uri, {
 ```
 
 Both libraries are ES modules. A CommonJS module loads them with `await import(...)`.
+
+The validator works on every supported Node.js version. Saying that a value has the wrong type needs Node.js 22 or newer. On an older version, inputs with a wrong type are still rejected, with a general message in place of the reasons.
 
 **Inputs that fail.** The run throws `InvalidInputsError` before the workflow's first request. `workflowId` names the workflow whose inputs failed, which may be one the run entered, and `violations` lists every way they fail:
 

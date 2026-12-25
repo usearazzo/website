@@ -3,6 +3,7 @@ title: "Arazzo Resolver API Reference: @usearazzo/resolver"
 description: "Dereference, bundle, and resolve references in Arazzo and OpenAPI documents in JavaScript. Every function, option, and error of @usearazzo/resolver."
 lead: "Dereference, bundle, and resolve the references in Arazzo and OpenAPI documents in JavaScript. Every function, option, result shape, and error of @usearazzo/resolver."
 date: 2026-09-18
+last_modified_at: 2026-12-25
 package:
   name: "@usearazzo/resolver"
   npm: https://www.npmjs.com/package/@usearazzo/resolver
@@ -85,7 +86,7 @@ All three work on [SpecLynx ApiDOM](https://github.com/speclynx/apidom) trees. D
 npm install @usearazzo/resolver
 ```
 
-The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
+The package ships ESM and CommonJS builds with TypeScript declarations. It requires Node.js 18 or newer, and 22.15 or newer is recommended. The package is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
 ## Exports {#exports}
 

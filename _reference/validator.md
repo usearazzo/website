@@ -3,7 +3,7 @@ title: "Arazzo Validator API Reference: @usearazzo/validator"
 description: "Validate and lint Arazzo documents in JavaScript, with LSP diagnostics. Every function, option, error, and rule of @usearazzo/validator."
 lead: "Validate and lint Arazzo documents in JavaScript, and get Language Server Protocol diagnostics back. Every function, option, diagnostic, error, and rule of @usearazzo/validator."
 date: 2026-10-03
-last_modified_at: 2026-12-22
+last_modified_at: 2026-12-25
 package:
   name: "@usearazzo/validator"
   npm: https://www.npmjs.com/package/@usearazzo/validator
@@ -116,7 +116,7 @@ The checks come from the [SpecLynx ApiDOM Language Service](https://www.npmjs.co
 npm install @usearazzo/validator
 ```
 
-The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
+The package ships ESM and CommonJS builds with TypeScript declarations. It requires Node.js 18 or newer, and 22.15 or newer is recommended. The package is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
 ## Exports {#exports}
 

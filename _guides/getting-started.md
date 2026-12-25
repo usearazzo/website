@@ -16,7 +16,7 @@ image:
   caption: "Start here: one workflow, the whole toolkit."
 answer:
   query: "How do I validate and run an Arazzo workflow?"
-  text: "Run `npx @usearazzo/cli validate <document>` to check an Arazzo document, then `npx @usearazzo/cli run-workflow <document> -w <workflowId> --inputs '<json>'` to run one of its workflows against the live APIs it describes. The guide does both with a sample order workflow against the public Swagger Petstore, shows what validation reports for a broken copy, stops a bad document before the run with `validate ... && run-workflow ...`, and gates CI with the two commands as separate job steps. It needs Node.js 22.15.0 or newer, except 23."
+  text: "Run `npx @usearazzo/cli validate <document>` to check an Arazzo document, then `npx @usearazzo/cli run-workflow <document> -w <workflowId> --inputs '<json>'` to run one of its workflows against the live APIs it describes. The guide does both with a sample order workflow against the public Swagger Petstore, shows what validation reports for a broken copy, stops a bad document before the run with `validate ... && run-workflow ...`, and gates CI with the two commands as separate job steps. It needs Node.js 18 or newer."
   related:
     - /cli/
     - /docs/cli/
@@ -50,16 +50,9 @@ Summary
   Criteria  8 passed, 8 total
 ```
 
-You need [Node.js](https://nodejs.org/) 22.15.0 or newer, except 23, and nothing else. `npx` fetches the CLI on first use, and the workflows live on this site, so every command below runs as you paste it.
+You need [Node.js](https://nodejs.org/) 18 or newer, and nothing else. `npx` fetches the CLI on first use, and the workflows live on this site, so every command below runs as you paste it.
 
-Check your version with `node -v` first. On an unsupported one, npm stops with an error that does not mention Node.js:
-
-```text
-npm error code ETARGET
-npm error notarget No matching version found for @usearazzo/cli@*.
-```
-
-If you see it, upgrade Node.js and run the command again.
+Node.js 22.15 or newer is recommended. On an older one, npm may print `EBADENGINE` warnings before the first run. They are about packages the CLI depends on, and the command runs after them.
 
 By the end you will have:
 

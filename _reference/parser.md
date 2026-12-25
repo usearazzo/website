@@ -3,7 +3,7 @@ title: "Arazzo Parser API Reference: @usearazzo/parser"
 description: "Parse Arazzo and OpenAPI documents, runtime expressions, and criterion conditions in JavaScript. Every function, option, and error of @usearazzo/parser."
 lead: "Parse Arazzo and OpenAPI documents, runtime expressions, and criterion conditions in JavaScript. Every function, option, result shape, and error of @usearazzo/parser."
 date: 2026-09-08
-last_modified_at: 2026-09-21
+last_modified_at: 2026-12-25
 package:
   name: "@usearazzo/parser"
   npm: https://www.npmjs.com/package/@usearazzo/parser
@@ -76,7 +76,7 @@ toc:
 npm install @usearazzo/parser
 ```
 
-The package ships ESM and CommonJS builds with TypeScript declarations, and requires Node.js 22.15.0 or newer, except 23. It is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
+The package ships ESM and CommonJS builds with TypeScript declarations. It requires Node.js 18 or newer, and 22.15 or newer is recommended. The package is pre-1.0: the version documented here is an alpha, and the API may still change before the stable release.
 
 ## Exports {#exports}
 

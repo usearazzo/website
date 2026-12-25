@@ -7,17 +7,10 @@ permalink: /cli/
 faq:
   - question: "How do I install the UseArazzo CLI?"
     answer: |
-      Run `npm install --global @usearazzo/cli`, or use `npx @usearazzo/cli` without installing. It needs Node.js 22.15.0 or newer, except 23. It is published as an alpha, so options and output may still change before the stable release.
-  - question: "Why does npm say \"No matching version found for @usearazzo/cli\"?"
+      Run `npm install --global @usearazzo/cli`, or use `npx @usearazzo/cli` without installing. It needs Node.js 18 or newer, and 22.15 or newer is recommended. It is published as an alpha, so options and output may still change before the stable release.
+  - question: "Which Node.js version does the UseArazzo CLI need?"
     answer: |
-      Your Node.js version is not supported. The UseArazzo CLI needs Node.js 22.15.0 or newer, except 23. On any other version npm finds no release it can install, and its error does not mention Node.js:
-
-      ```text
-      npm error code ETARGET
-      npm error notarget No matching version found for @usearazzo/cli@*.
-      ```
-
-      Check your version with `node -v`, upgrade Node.js, and run the command again.
+      It needs Node.js 18 or newer, and 22.15 or newer is recommended. Both commands work on every one of them, and a newer Node.js [adds two details](/docs/cli/#install). On an older version than the recommended one, npm may print `EBADENGINE` warnings about packages the CLI depends on. The command runs after them.
   - question: "How do I validate an Arazzo document from the command line?"
     answer: |
       Run `npx @usearazzo/cli validate petstore-order.arazzo.yaml`. It prints every problem with its location, severity, and rule code, and exits with `1` when there is an error. The argument can also be an HTTP(S) URL.
@@ -130,7 +123,7 @@ faq:
     <!-- Installation -->
     <section id="installation" class="mb-16">
       <h2 class="text-2xl font-bold text-primary-dark mb-4">Installation</h2>
-      <p class="text-gray-700 mb-3">The CLI needs Node.js 22.15.0 or newer, except 23. On other versions, npm stops with <a href="#faq" class="text-primary-light underline hover:no-underline">&ldquo;No matching version found&rdquo;</a>.</p>
+      <p class="text-gray-700 mb-3">The CLI needs Node.js 18 or newer, and 22.15 or newer is recommended.</p>
       <pre class="code-block mb-6"><code class="language-bash">npm install --global @usearazzo/cli</code></pre>
       <p class="text-gray-700 mb-3">Or run it without installing:</p>
       <pre class="code-block mb-6"><code class="language-bash">npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml</code></pre>

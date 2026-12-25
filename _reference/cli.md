@@ -82,7 +82,7 @@ toc:
 
 ## Installation {#install}
 
-The CLI requires Node.js 22.15.0 or newer, except 23.
+The CLI requires Node.js 18 or newer, and 22.15 or newer is recommended.
 
 ```sh
 npm install --global @usearazzo/cli
@@ -94,14 +94,18 @@ Or run it without installing:
 npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml
 ```
 
-On an unsupported Node.js version, npm finds no release it can install. Its error does not mention Node.js:
+Both commands work on every supported version. A newer Node.js adds two details:
+
+| From Node.js | You also get |
+|---|---|
+| 20.10 | The [live line](#run-progress) that shows the current step while a workflow runs. |
+| 22.15 (on the 23 line, 23.5) | [A JavaScript configuration](#config-javascript) can import `@usearazzo/*`, `@hyperjump/json-schema`, and `@hyperjump/json-schema-errors` without your project installing them. |
+
+On an older version than the recommended one, npm may print `EBADENGINE` warnings about packages the CLI depends on. The command runs after them, unless npm is set to `engine-strict`. On a Node.js older than 18, the CLI says so and exits with `2`:
 
 ```text
-npm error code ETARGET
-npm error notarget No matching version found for @usearazzo/cli@*.
+Error: usearazzo needs Node.js 18 or newer (this is 16.20.2); upgrade Node.js
 ```
-
-Check your version with `node -v`, upgrade Node.js, and run the command again.
 
 The package is pre-1.0: the version documented here is an alpha, and options and output may still change before the stable release.
 
@@ -543,6 +547,7 @@ It names the document that loads, or the step with its request and the seconds i
 The line is for a person at a terminal, never part of the report:
 
 - It is written to stderr only, so `> run.log` and `--json | jq` get the report and nothing else. It shows with `--json` too.
+- It needs Node.js 20.10 or newer. On an older version the run goes on without it.
 - It is not drawn when stderr is not a terminal, in CI (the `CI` environment variable is set), or with `TERM=dumb`.
 - `--no-progress` or `USEARAZZO_PROGRESS=false` turn it off. `--no-color` and `NO_COLOR` leave it uncoloured.
 - [Secrets](#run-secrets) are masked in it as in the rest of the output.
@@ -672,8 +677,9 @@ The default export may also be a promise of the object; the CLI waits for it. In
 
 ### JavaScript configuration {#config-javascript}
 
-A JavaScript configuration may import the toolkit's own packages, `@usearazzo/*`. While it loads, those imports resolve to the copies the CLI runs with, whether or not your project has installed its own. So they work under `npx` with nothing installed, and they give the same module instances the CLI uses. The same holds for imports made by your project's own modules that the configuration loads. Two limits:
+A JavaScript configuration may import the toolkit's own packages, `@usearazzo/*`. While it loads, those imports resolve to the copies the CLI runs with, whether or not your project has installed its own. So they work under `npx` with nothing installed, and they give the same module instances the CLI uses. The same holds for imports made by your project's own modules that the configuration loads. Three limits:
 
+- It needs Node.js 22.15 or newer, or 23.5 or newer on the 23 line. On an older version the imports resolve from your project, so install the packages there. A configuration that imports none of them loads on every supported version.
 - Use `import`: a static `import` in an ES module, `await import()` in CommonJS. `require()` of a toolkit package is not redirected.
 - Imports made from inside `node_modules` are not redirected, so an installed package resolves its own dependencies as usual. A toolkit package the CLI does not have resolves from your project as usual too.
 

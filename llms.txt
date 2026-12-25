@@ -15,8 +15,9 @@ The entire toolkit (CLI, Validator, Runner, plus the lower-level parser and reso
 
 ## Requirements
 
-- Every package needs Node.js 22.15.0 or newer, except 23 (`>=22.15.0 <23 || >=24.0.0`)
-- On an unsupported Node.js version, `npm install @usearazzo/cli` and `npx @usearazzo/cli` fail with `ETARGET` and `No matching version found for @usearazzo/cli@*`; the other packages fail the same way. The package exists: check `node -v` and upgrade Node.js
+- Every package needs Node.js 18 or newer, and 22.15 or newer is recommended
+- Both CLI commands work on Node.js 18. From 20.10, `run-workflow` also shows a live line for the current step. From 22.15 (on the 23 line, 23.5), a JavaScript configuration can import `@usearazzo/*` packages the project has not installed
+- On Node.js older than 18, the CLI names the version it needs and exits with `2`
 
 ## Compatibility
 
