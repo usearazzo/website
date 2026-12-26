@@ -1250,6 +1250,11 @@ h4:hover .heading-anchor {
 .en-figure .en-tickmark { stroke: #17210D; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .en-figure .en-num { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 12.5px; font-weight: 700; fill: #3A6B1F; }
 .en-figure .en-lbl { font-family: inherit; font-weight: 700; font-size: 16px; fill: #17210D; }
+.en-slim { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1rem 1.5rem; }
+.en-slim > div { flex: 1 1 22rem; min-width: 0; }
+.en-nodelogo img { display: block; height: 2rem; width: auto; }
+.en-vers { display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0; }
+.en-ver { font-family: 'Fira Code', 'Monaco', 'Consolas', monospace; font-size: 0.8125rem; font-weight: 700; color: #3A6B1F; background: #F0F5E7; border: 1px solid #C9DDB0; border-radius: 0.375rem; padding: 0.25rem 0.625rem; }
 
 /* Security page: the facts row under the title, and the release pipeline figure, which scrolls
    sideways inside itself on a phone instead of shrinking to unreadable */

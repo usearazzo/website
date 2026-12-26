@@ -22,6 +22,9 @@ faq:
   - question: "Can I install UseArazzo today?"
     answer: |
       Yes. Five packages are on npm: `@usearazzo/cli`, `@usearazzo/validator`, `@usearazzo/runner`, `@usearazzo/parser`, and `@usearazzo/resolver`. They are for JavaScript and TypeScript and need Node.js 18 or newer.
+  - question: "Which Node.js versions does UseArazzo run on?"
+    answer: |
+      Node.js 18 and newer. Both CLI commands were run on Node.js 18, 20, 22, 24, and 26 with the same output, so an older runtime needs no upgrade first. Node.js 22.15 or newer is recommended. The [post on older Node.js versions](/blog/can-you-run-arazzo-workflows-on-an-older-node-js/) shows the runs.
   - question: "Is UseArazzo production ready?"
     answer: |
       Yes. The packages are alphas because the API may still change before the stable release, not because of quality. Tests run on every pull request and every night, and each pull request also runs workflows end to end against a real API server. Pin an exact version.
@@ -448,6 +451,16 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
         <p class="text-gray-600">
           Workflows are plain Arazzo documents, an OpenAPI Initiative standard, kept in your own repository. They stay portable, vendor-neutral files you can read, validate, and run anywhere, even if you leave UseArazzo.
         </p>
+      </div>
+      <div class="en-card en-slim md:col-span-2">
+        <a href="https://nodejs.org/" target="_blank" rel="noopener noreferrer" class="en-nodelogo"><img src="{{ '/assets/images/logos/nodejs-logo.svg' | relative_url }}" alt="Node.js" width="107" height="32" loading="lazy"></a>
+        <div>
+          <h3 class="font-bold text-primary-dark mb-1">Runs on the Node.js you already have</h3>
+          <p class="text-gray-600 text-sm">
+            Every package runs on Node.js 18 and newer, so adopting UseArazzo never forces a runtime upgrade. <a href="{{ '/blog/can-you-run-arazzo-workflows-on-an-older-node-js/' | relative_url }}" class="text-primary-light underline hover:no-underline">See the runs on each version</a>.
+          </p>
+        </div>
+        <ul class="en-vers" aria-label="Node.js versions the CLI was run on"><li class="en-ver">18</li><li class="en-ver">20</li><li class="en-ver">22</li><li class="en-ver">24</li><li class="en-ver">26</li></ul>
       </div>
     </div>
     <p class="mt-10">
