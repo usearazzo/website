@@ -231,7 +231,12 @@ if (Number.parseInt(process.versions.node, 10) < 18) {
   );
   process.exitCode = 2;
 } else {
-  import('../src/cli.mjs').then(({ program }) => program.parse());
+  import('../src/cli.mjs')
+    .then(({ program }) => program.parse())
+    .catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
 }
 ```
 
@@ -246,7 +251,7 @@ There was no single trick. Each of the four errors got its own small fix:
 - **The reasons for invalid inputs** needed one missing method. `run-workflow` adds it where Node.js doesn't have it.
 - **A JavaScript configuration file** loads without `module.registerHooks` too. Its imports are then resolved from your project.
 
-The four fixes have one thing in common. Each of them asks whether a **feature** exists, right before using it. None of them asks for a version number at the door.
+The four fixes have one thing in common. None of them stops you at the door. Three of them ask whether a **feature** exists, right where it is needed. The progress line has to ask for the version number, because code can't ask whether a piece of syntax will parse. But it asks only when a workflow runs, and the run goes on either way.
 
 And the door itself? The CLI no longer declares `engines` at all. It checks the version itself, as you saw in the previous section. It's important to realize why. `engines` is the field that produced "No matching version found". As long as every release is a prerelease, any version in that field can produce it again.
 
