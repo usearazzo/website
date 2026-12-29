@@ -2,6 +2,8 @@
 title: "@usearazzo/cli Is on npm. Here Is What It Took"
 description: "The UseArazzo CLI is published, as an alpha, with one command: validate. Why a command line is a contract, and what it took to keep it."
 date: 2026-10-10
+last_modified_at: 2026-12-29
+update_summary: "Reports now go to a file with `--format json=<file>` instead of `-o`, and `validate` exits with `2` when it cannot finish, since 1.0.1-alpha.52. The notes under [Can it overwrite my files?](#can-it-overwrite-my-files) and [What does alpha mean here?](#what-does-alpha-mean-here) have the details."
 image:
   path: /assets/images/blog/arazzo-cli-on-npm.png
   webp: /assets/images/blog/arazzo-cli-on-npm.webp
@@ -111,6 +113,8 @@ Error: --output path must differ from the input file
 
 It's important to realize that comparing path strings isn't enough for that. A symlink, a hard link, or a case-insensitive file system can give the same file a different name. So the CLI also compares what the paths point at on disk.
 
+*Update, 29 December 2026: since 1.0.1-alpha.52, `--format json=<file>` replaces `-o`, and the terminal still shows its own report. The CLI refuses to write over your configuration file as well. The [reference]({{ '/docs/cli/#report-files' | relative_url }}) has the rules.*
+
 ### A word on the configuration file
 
 The configuration file follows the same thinking. It holds your validation settings, and the CLI finds it in the working directory: `.usearazzo.yaml`, `usearazzo.json`, and a few spellings in between. It's YAML or JSON only, and that's deliberate.
@@ -121,7 +125,7 @@ Alpha means options and output can still move before 1.0. Concretely:
 
 - One command, `validate`. It accepts the same versions as the rest of the toolkit: Arazzo 1.0.0, 1.0.1, and 1.1.0, in JSON and YAML.
 - Two output formats. `stylish` is for people. `--json` prints Language Server Protocol diagnostics, exactly what the library returns, for other tools.
-- Exit code `1` when a problem at or above `--fail-severity` is found, or when the run can't finish. `0` otherwise.
+- Exit code `1` when a problem at or above `--fail-severity` is found, or when the run can't finish. `0` otherwise. *Update, 29 December 2026: since 1.0.1-alpha.52, a run that can't finish exits with `2`.*
 - Settings come from the validator's defaults, then the configuration file, then the flags. The last one wins.
 - `--help` and `--version` answer in about a tenth of a second. The validator is loaded only when a command needs it.
 

@@ -12,7 +12,8 @@ Three products (the toolkit is pre-1.0; APIs may change before the stable releas
 - **CLI** — `@usearazzo/cli`, one command-line interface across the toolchain, binary `usearazzo`.
   **Published as an alpha (2026-10-10) with `validate`** (wraps the Validator's `validateURI`);
   **`run-workflow` shipped in 1.0.1-alpha.42 (2026-12-05, toolkit#414)** and wraps the Runner
-  (`-w`, `--inputs` JSON or file, `--server [source=]url`, `--verbose`, `--json`, `-r name=file`,
+  (`-w`, `--inputs` JSON or file, `--server [source=]url`, `--verbose`, `--json`, `-f format[=file]`
+  (toolkit#501, 1.0.1-alpha.52, 2026-12-29: replaced `-r` here and `-o` in `validate`, whose "could not finish" code became 2),
   `--timeout`, `--max-steps`, secrets masked; exits 0 completed or ended, 1 failed, 2 could not
   run, 130 Ctrl-C; config key `runner.load` / `runner.execute`). Both take `<document>`, never
   `<uri>`. **The site shows only commands that exist** (owner, 2026-12-05): `run-operation` and the

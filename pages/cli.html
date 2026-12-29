@@ -25,10 +25,10 @@ faq:
       Pass `--fail-severity warning`. By default only errors fail a run. `--fail-severity hint` fails it on any problem at all.
   - question: "What do the UseArazzo CLI exit codes mean?"
     answer: |
-      For `validate`, `0` means no problem at or above the failing severity, and `1` means there is at least one, or the run could not finish, for example because the file does not exist. The exit code counts every problem, so `--max-problems` shortens the report without hiding a failure. For `run-workflow`, `0` means the workflow completed or an `end` action ended it, `1` that it failed, `2` that it could not run, and `130` that you stopped it with Ctrl-C.
+      For `validate`, `0` means no problem at or above the failing severity, `1` means there is at least one, and `2` means the command could not do its work, for example because the file does not exist. The exit code counts every problem, so `--max-problems` shortens the report without hiding a failure. For `run-workflow`, `0` means the workflow completed or an `end` action ended it, `1` that it failed, `2` that it could not run, and `130` that you stopped it with Ctrl-C.
   - question: "Can the UseArazzo CLI print its results as JSON?"
     answer: |
-      Yes. `--json` prints the diagnostics as a JSON array, and `-o report.json` writes them to a file instead of the terminal. They are the same Language Server Protocol diagnostics the [Validator](/validator/) returns, so another tool can read them as they are.
+      Yes. `--json` prints the diagnostics as a JSON array, and `--format json=report.json` writes them to a file while the terminal still shows the readable report. They are the same Language Server Protocol diagnostics the [Validator](/validator/) returns, so another tool can read them as they are.
   - question: "Can I validate an Arazzo document from a URL?"
     answer: |
       Yes. `validate` takes a path or a URL: `npx @usearazzo/cli validate https://usearazzo.com/petstore-order.arazzo.yaml`.
@@ -159,7 +159,7 @@ faq:
       <p class="text-gray-600 text-sm">Lines and columns count from 1, so you can jump straight to them in your editor. The number in the third column is the rule's code; the <a href="{{ '/docs/validator/#rules' | relative_url }}" class="text-primary-light underline hover:no-underline">Validator reference lists every rule</a>.</p>
       <ul class="text-gray-700 space-y-2 mt-6 ml-6 list-disc">
         <li><strong><code class="bg-gray-100 px-1 rounded">--fail-severity warning</code></strong> makes warnings fail the run too, so a document whose only problem is the step ID would exit with <code class="bg-gray-100 px-1 rounded">1</code>.</li>
-        <li><strong><code class="bg-gray-100 px-1 rounded">--json</code></strong> prints the problems as Language Server Protocol diagnostics, and <code class="bg-gray-100 px-1 rounded">-o</code> writes them to a file, for another tool to read.</li>
+        <li><strong><code class="bg-gray-100 px-1 rounded">--json</code></strong> prints the problems as Language Server Protocol diagnostics, and <code class="bg-gray-100 px-1 rounded">--format json=report.json</code> writes them to a file, for another tool to read.</li>
         <li><strong><code class="bg-gray-100 px-1 rounded">--max-problems 10</code></strong> prints the first ten. The exit code still counts all of them, so a cap never hides a failure.</li>
       </ul>
       <p class="text-gray-700 mt-6">All options, both output formats, and the errors are in the <a href="{{ '/docs/cli/#validate' | relative_url }}" class="text-primary-light underline hover:no-underline">CLI reference</a>.</p>
@@ -218,7 +218,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
         <li><strong>Inputs</strong> come as inline JSON or as a JSON or YAML file. They are checked against the workflow's <code class="bg-gray-100 px-1 rounded">inputs</code> schema before the first request. A <code class="bg-gray-100 px-1 rounded">usearazzo.config.mjs</code> can also supply them, reading secrets from the environment (<code class="bg-gray-100 px-1 rounded">password: process.env.PETSTORE_PASSWORD</code>), so they stay off the command line.</li>
         <li><strong><code class="bg-gray-100 px-1 rounded">--server</code></strong> points a source description at another server, such as a local or staging one.</li>
         <li><strong><code class="bg-gray-100 px-1 rounded">--verbose</code></strong> adds the request and the response of each step. <code class="bg-gray-100 px-1 rounded">--json</code> prints the run's result as one JSON document instead, for a script or an agent.</li>
-        <li><strong><code class="bg-gray-100 px-1 rounded">--reporter json=result.json</code></strong> also writes the result to a file while the progress prints, for example to keep as a build artifact.</li>
+        <li><strong><code class="bg-gray-100 px-1 rounded">--format json=result.json</code></strong> also writes the result to a file while the progress prints, for example to keep as a build artifact.</li>
         <li><strong>Secrets stay hidden.</strong> Credentials, passwords, and fields that look secret print as <code class="bg-gray-100 px-1 rounded">REDACTED</code> in every output.</li>
         <li><strong>The exit code</strong> is <code class="bg-gray-100 px-1 rounded">0</code> when the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> when it failed, and <code class="bg-gray-100 px-1 rounded">2</code> when it could not run.</li>
       </ul>
@@ -228,7 +228,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
     <!-- In CI -->
     <section id="ci" class="mb-16">
       <h2 class="text-2xl font-bold text-primary-dark mb-4">In CI</h2>
-      <p class="text-gray-700 mb-6">The exit code is the contract. <code class="bg-gray-100 px-1 rounded">validate</code> exits with <code class="bg-gray-100 px-1 rounded">1</code> on an error and <code class="bg-gray-100 px-1 rounded">0</code> otherwise, so warnings alone pass unless you lower <code class="bg-gray-100 px-1 rounded">--fail-severity</code>. <code class="bg-gray-100 px-1 rounded">run-workflow</code> exits with <code class="bg-gray-100 px-1 rounded">0</code> unless the workflow failed. A pipeline needs only the two commands, and a document that does not validate never reaches the run. Here they are as a complete GitHub Actions workflow, saved as <code class="bg-gray-100 px-1 rounded">.github/workflows/arazzo.yml</code>:</p>
+      <p class="text-gray-700 mb-6">The exit code is the contract. <code class="bg-gray-100 px-1 rounded">validate</code> exits with <code class="bg-gray-100 px-1 rounded">1</code> on an error, <code class="bg-gray-100 px-1 rounded">2</code> when it could not do its work, and <code class="bg-gray-100 px-1 rounded">0</code> otherwise, so warnings alone pass unless you lower <code class="bg-gray-100 px-1 rounded">--fail-severity</code>. <code class="bg-gray-100 px-1 rounded">run-workflow</code> exits with <code class="bg-gray-100 px-1 rounded">0</code> when the workflow completed or an <code class="bg-gray-100 px-1 rounded">end</code> action ended it, <code class="bg-gray-100 px-1 rounded">1</code> when it failed, and <code class="bg-gray-100 px-1 rounded">2</code> when it could not run. A pipeline needs only the two commands, and a document that does not validate never reaches the run. Here they are as a complete GitHub Actions workflow, saved as <code class="bg-gray-100 px-1 rounded">.github/workflows/arazzo.yml</code>:</p>
       <pre class="code-block mb-6"><code class="language-yaml"># .github/workflows/arazzo.yml
 name: Arazzo
 on: [push, pull_request]

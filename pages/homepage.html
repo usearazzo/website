@@ -18,7 +18,7 @@ faq:
       Run `npx @usearazzo/cli run-workflow workflow.arazzo.yaml -w <workflowId> --inputs '<json>'`. It calls the APIs step by step, prints each step as it settles, and ends with a summary. In code, `ArazzoRunner.load(uri)` and `runner.execute(workflowId, { inputs })` from `@usearazzo/runner` return the same run as data: the final status, the outputs, and a trace of every step. See the [CLI](/cli/) and the [Runner API reference](/docs/runner/).
   - question: "How do I run an Arazzo workflow in CI?"
     answer: |
-      Make `npx @usearazzo/cli run-workflow` a step of the job. It exits with `0` when the workflow completed or an `end` action ended it, `1` when it failed, and `2` when it could not run, so a failed workflow fails the job. `--reporter json=result.json` also writes the result to a file you can keep as a build artifact.
+      Make `npx @usearazzo/cli run-workflow` a step of the job. It exits with `0` when the workflow completed or an `end` action ended it, `1` when it failed, and `2` when it could not run, so a failed workflow fails the job. `--format json=result.json` also writes the result to a file you can keep as a build artifact.
   - question: "Can I install UseArazzo today?"
     answer: |
       Yes. Five packages are on npm: `@usearazzo/cli`, `@usearazzo/validator`, `@usearazzo/runner`, `@usearazzo/parser`, and `@usearazzo/resolver`. They are for JavaScript and TypeScript and need Node.js 18 or newer.

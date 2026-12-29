@@ -3,7 +3,7 @@ title: "Arazzo CLI Reference: @usearazzo/cli"
 description: "Validate Arazzo documents and run their workflows from the terminal and CI. Every command, option, output, exit code, and setting of @usearazzo/cli."
 lead: "Validate Arazzo documents and run their workflows against live APIs, from your terminal or CI pipeline. Every command, option, output format, exit code, and configuration setting of @usearazzo/cli."
 date: 2026-10-10
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-29
 package:
   name: "@usearazzo/cli"
   npm: https://www.npmjs.com/package/@usearazzo/cli
@@ -33,6 +33,8 @@ toc:
         title: Stylish output
       - id: json
         title: JSON output
+      - id: report-files
+        title: Report files
       - id: exit-codes
         title: Exit codes
       - id: fail-severity
@@ -128,7 +130,7 @@ usearazzo [options] [command]
 | `run-workflow [options] <document>` | Run a workflow of an Arazzo document against its APIs. |
 | `help [command]` | Print help for a command. |
 
-Running `usearazzo` with no command prints the help and exits with `1`.
+Running `usearazzo` with no command prints the help and exits with `2`.
 
 ## validate {#validate}
 
@@ -178,9 +180,8 @@ The source descriptions the document names are fetched and parsed too, unless th
 
 | Option | Default | Description |
 |---|---|---|
-| `-f, --format <format>` | `stylish` | Output format: [`stylish`](#stylish) or [`json`](#json). |
-| `--json` | | Shorthand for `--format json`. Wins when both are given. |
-| `-o, --output <file>` | stdout | Write the report to a file instead. The path may not be the input document. |
+| `-f, --format <format[=file]>` | `stylish` | Output format: [`stylish`](#stylish) or [`json`](#json). Alone, it is what stdout shows. With `=file`, it is written to that [file](#report-files) as well. Repeatable. |
+| `--json` | | Shorthand for `--format json`. |
 | `-c, --config <file>` | see [below](#config-discovery) | The [configuration file](#config) to use, relative to the current working directory. Its extension decides how it is loaded: `.js`, `.mjs`, and `.cjs` as JavaScript, anything else as YAML or JSON. |
 | `--no-js-config` | | Do not load a [JavaScript configuration file](#config-js-off). `USEARAZZO_JS_CONFIG=false` does the same. |
 | `--json-schema-validation` | off | Also check the document against the Arazzo JSON Schema for its version. |
@@ -271,14 +272,38 @@ $ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml --json
 []
 ```
 
+### Report files {#report-files}
+
+`--format <format>=<file>` writes a report to a file, and stdout still shows its own. Give it once per file. It works the same in `validate` and `run-workflow`:
+
+| Options | stdout | Files |
+|---|---|---|
+| none | `stylish` | |
+| `--json` | `json` | |
+| `-f json=out.json` | `stylish` | `out.json` |
+| `--json -f stylish=run.log` | `json` | `run.log` |
+| `-f json=out.json -f stylish=run.log` | `stylish` | `out.json`, `run.log` |
+
+stdout shows one format, so asking for two is an error:
+
+```text
+$ usearazzo validate petstore-order.arazzo.yaml --format stylish --json
+Error: stdout shows one format, but got stylish and json: write the others to a file with --format <format>=<file>
+```
+
+The files are checked before anything runs, so `run-workflow` sends no request when a report cannot be written. Each file must be writable, and hold one report only. It may not be the document, the inputs file, a configuration file, or a name [`usearazzo` looks for](#config-discovery) as one. A link to any of these is refused too. The source descriptions are not checked, so take care not to name one of them.
+
+A write can still fail later, such as on a full disk. The command then finishes, writes the other reports, and names the failed one on stderr. It exits with `2`, or with `1` if the document or the workflow failed.
+
 ### Exit codes {#exit-codes}
 
 | Code | When |
 |---|---|
 | `0` | No problem at or above `--fail-severity`. |
-| `1` | At least one problem at or above `--fail-severity`, or the command could not finish, such as a document that cannot be read or a wrong option value. |
+| `1` | At least one problem at or above `--fail-severity`. |
+| `2` | The command could not do its work: a document that cannot be read, a wrong configuration or option, or a report that cannot be written. |
 
-The exit code is computed from every problem, before `--max-problems` cuts the list, so a cap never hides a failure. `validate` has no separate code for a command that could not finish: that is `1` too, with the reason on stderr.
+The exit code is computed from every problem, before `--max-problems` cuts the list, so a cap never hides a failure. When a report cannot be written and the document has problems, the code is `1`.
 
 ### Choosing what fails {#fail-severity}
 
@@ -310,7 +335,7 @@ $ echo $?
 
 ### Errors {#errors}
 
-When `validate` cannot finish, it prints the reason to stderr, starting with `Error:`, prints nothing to stdout, and exits with `1`. The reason names every cause, down to the file system or HTTP error:
+When `validate` cannot finish, it prints the reason to stderr, starting with `Error:`, prints nothing to stdout, and exits with `2`. The reason names every cause, down to the file system or HTTP error:
 
 ```text
 $ usearazzo validate https://example.com/nope.arazzo.yaml
@@ -344,10 +369,12 @@ These are the reasons, grouped by what went wrong.
 
 | Cause | Message starts with |
 |---|---|
-| `--output` points at the input document | `--output path must differ from the input file` |
-| The report cannot be written | `failed to write <path>` |
+| It is a file the command reads, stdout, or the file of another report | `a --format file must differ from` |
+| It cannot be written | `failed to write <path>` |
 
-A wrong option value is caught before anything runs, and exits with `1` too:
+A file that turns out not to be writable only while the report is written, such as on a full disk, does not stop the [other reports](#report-files).
+
+A wrong option value is caught before anything runs, and exits with `2` too:
 
 ```text
 $ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml --max-problems 0
@@ -476,8 +503,8 @@ Servers, server variables, and credentials can also be set per source descriptio
 | `--verbose` | | Show the request and response of each step, the actions not taken, and the output values. In the JSON result, add the requests and responses. |
 | `--no-progress` | | Do not show the [line of the step in flight](#run-progress) on a terminal. `USEARAZZO_PROGRESS=false` does the same. |
 | `--no-mask-secrets` | | Print credentials and other [secrets](#run-secrets) as they are, for debugging on your own machine. |
-| `--json` | | Print the Runner's result as one JSON document at the end, instead of the progress. |
-| `-r, --reporter <name=file>` | | Also write a report to a file: `stylish` or `json`. Repeatable. |
+| `-f, --format <format[=file]>` | `stylish` | [Output](#run-output) format: `stylish`, the progress, or `json`, the Runner's result. Alone, it is what stdout shows. With `=file`, it is written to that [file](#report-files) as well. Repeatable. |
+| `--json` | | Shorthand for `--format json`: one JSON document at the end, instead of the progress. |
 | `-c, --config <file>` | see [below](#config-discovery) | The [configuration file](#config) to use. |
 | `--no-js-config` | | Do not load a [JavaScript configuration file](#config-js-off). `USEARAZZO_JS_CONFIG=false` does the same. |
 
@@ -528,7 +555,7 @@ $ usearazzo run-workflow https://usearazzo.com/petstore-order.arazzo.yaml \
   │   ...
 ```
 
-`-r, --reporter <name=file>` writes a report to a file as well, while stdout keeps its own output. `stylish` writes the progress, `json` the result. Give it once per file, for example `-r json=result.json` to keep the result as a build artifact. A report file may not be the document, the inputs file, or a configuration file, and two reporters may not share one. A report that cannot be written gets one warning on stderr, `Warning: failed to write <path>: ...`, and is skipped: the run, the other reports, and the exit code are unaffected. A run that does not finish, stopped by Ctrl-C, `--timeout`, or an error, leaves no JSON report.
+`--format <format>=<file>` writes a [report to a file](#report-files) as well: `stylish` the progress, `json` the result. For example, `--format json=result.json` keeps the result as a build artifact while the progress prints. A run that does not finish, stopped by Ctrl-C, `--timeout`, or an error, leaves no JSON report.
 
 ### The step in flight {#run-progress}
 
@@ -569,10 +596,10 @@ Secrets print as `REDACTED` in every output: stdout, stderr, and report files. T
 |---|---|
 | `0` | The workflow completed, or an `end` action ended it. |
 | `1` | The workflow failed. |
-| `2` | The workflow could not run: a usage error, the configuration, the inputs, the document, an error the Runner throws, `--timeout`, or `--max-steps`. |
+| `2` | The workflow could not run: a usage error, the configuration, the inputs, the document, a report file, an error the Runner throws, `--timeout`, or `--max-steps`. Also a completed workflow whose output could not be written in full, such as on a full disk. |
 | `130` | The run was interrupted with Ctrl-C. |
 
-A failed workflow and one that could not run are different codes, so a CI job can tell a broken API from a broken setup.
+A failed workflow and one that could not run are different codes, so a CI job can tell a broken API from a broken setup. Read stderr before you retry on `2`: the workflow may have completed, and its requests were sent.
 
 When the workflow cannot run, the reason goes to stderr, prefixed with `Error:`, as the examples above show. The configuration errors listed under `validate`'s [Errors](#errors) stop a run the same way, with `2`.
 
@@ -737,11 +764,11 @@ This workflow also runs on pull requests from forks. If your repository has a Ja
       USEARAZZO_JS_CONFIG: false
 ```
 
-To keep the report as a build artifact, write it as JSON and upload it. The validate step still fails on errors, so the upload step needs `if: always()` to run after a failure:
+To keep the report as a build artifact, write it to a file as JSON and upload it. The log still shows the problems. The validate step still fails on errors, so the upload step needs `if: always()` to run after a failure:
 
 ```yaml
       - name: Validate Arazzo workflows
-        run: npx @usearazzo/cli validate workflows/petstore-order.arazzo.yaml --json -o arazzo-report.json
+        run: npx @usearazzo/cli validate workflows/petstore-order.arazzo.yaml --format json=arazzo-report.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -749,7 +776,7 @@ To keep the report as a build artifact, write it as JSON and upload it. The vali
           path: arazzo-report.json
 ```
 
-For a run, `-r json=result.json` writes the [result](#run-output) to a file while the progress still prints, ready to upload the same way.
+For a run, `--format json=result.json` writes the [result](#run-output) to a file while the progress still prints, ready to upload the same way.
 
 ## Supported versions {#versions}
 
