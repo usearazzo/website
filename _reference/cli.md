@@ -633,17 +633,18 @@ Warning: using configuration file usearazzo.config.mjs, ignoring .usearazzo.yaml
 
 ### What it holds {#config-shape}
 
-A YAML or JSON file holds the configuration as data. It has two keys, `languageService` for `validate` and [`runner`](#config-runner) for `run-workflow`. `languageService` takes the same options as the Validator's [second argument](/docs/validator/#options), and they are merged over the Validator's defaults:
+A YAML or JSON file holds the configuration as data. It has two keys, `validator` for `validate` and [`runner`](#config-runner) for `run-workflow`. `validator` holds one mapping, `languageService`, which takes the same options as the Validator's [second argument](/docs/validator/#options); they are merged over the Validator's defaults:
 
 ```yaml
-languageService:
-  validationContext:
-    jsonSchemaValidation: true # default: false
-    semanticValidation: true # default: true
-    referenceValidation: true # default: true
-  parseContext:
-    arazzo:
-      sourceDescriptionsResolution: true # fetch and parse source descriptions (default: true)
+validator:
+  languageService:
+    validationContext:
+      jsonSchemaValidation: true # default: false
+      semanticValidation: true # default: true
+      referenceValidation: true # default: true
+    parseContext:
+      arazzo:
+        sourceDescriptionsResolution: true # fetch and parse source descriptions (default: true)
 ```
 
 Setting `semanticValidation: false` turns every rule off. With JSON Schema validation off as well, `validate` then reports only YAML and JSON syntax errors. The [Validator reference](/docs/validator/#validation-context) explains what each option does.
@@ -651,11 +652,12 @@ Setting `semanticValidation: false` turns every rule off. With JSON Schema valid
 For a document you did not write, turn off everything beyond the document itself:
 
 ```yaml
-languageService:
-  parseContext:
-    fileAllowList: []
-    arazzo:
-      sourceDescriptionsResolution: false
+validator:
+  languageService:
+    parseContext:
+      fileAllowList: []
+      arazzo:
+        sourceDescriptionsResolution: false
 ```
 
 An empty file means no configuration.
@@ -676,11 +678,11 @@ runner:
 
 `executeOptions` takes servers, server variables, and credentials per source description, as the Runner reference describes under [Options per API](/docs/runner/connecting-to-apis/#source-options). Credentials in it are [masked](#run-secrets) in every output.
 
-`languageService` and `runner` are the only keys, and `runner` holds only `load` and `execute`. Any other key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
+`validator` and `runner` are the only keys. `validator` holds only `languageService`, and `runner` only `load` and `execute`. Any other key is an error that names the file and the key, in every format, so a typo cannot be ignored silently:
 
 ```text
 $ usearazzo validate https://usearazzo.com/petstore-order.arazzo.yaml
-Error: invalid configuration file /home/you/project/.usearazzo.yaml: unknown key 'languageServices'
+Error: invalid configuration file /home/you/project/.usearazzo.yaml: unknown key 'validators'
 ```
 
 A JavaScript configuration holds the same object as the module's default export. It can also hold what plain data cannot, such as class instances and functions. A type comment gives your editor the checks of the `Config` type that `@usearazzo/cli` publishes:
@@ -689,7 +691,9 @@ A JavaScript configuration holds the same object as the module's default export.
 // usearazzo.config.mjs
 /** @type {import('@usearazzo/cli').Config} */
 export default {
-  languageService: { validationContext: { jsonSchemaValidation: true } },
+  validator: {
+    languageService: { validationContext: { jsonSchemaValidation: true } },
+  },
   runner: {
     execute: {
       inputs: { username: 'theUser', password: process.env.PETSTORE_PASSWORD },

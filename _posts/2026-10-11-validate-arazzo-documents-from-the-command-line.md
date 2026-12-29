@@ -2,8 +2,8 @@
 title: "Validate Arazzo Documents From the Command Line"
 description: "An Arazzo workflow can be valid YAML, pass its JSON Schema, and still be broken. The Arazzo Validator now catches that with one command, locally and in CI."
 date: 2026-10-11
-last_modified_at: 2026-12-22
-update_summary: "The Validator now looks up each `operationId` in the OpenAPI description, since 1.0.1-alpha.50. The note under [What can't it catch yet?](#what-cant-it-catch-yet) has the details."
+last_modified_at: 2026-12-29
+update_summary: "The Validator now looks up each `operationId` in the OpenAPI description, since 1.0.1-alpha.50. The note under [What can't it catch yet?](#what-cant-it-catch-yet) has the details. Since 1.0.1-alpha.56, `languageService` in a configuration file goes under `validator`, as the note under [Why isn't schema validation enough?](#why-isnt-schema-validation-enough) shows."
 image:
   path: /assets/images/blog/validate-arazzo-documents-from-the-command-line.png
   webp: /assets/images/blog/validate-arazzo-documents-from-the-command-line.webp
@@ -86,6 +86,8 @@ languageService:
     semanticValidation: false
     jsonSchemaValidation: true
 ```
+
+*Update, 29 December 2026: since 1.0.1-alpha.56 these settings go under a top-level `validator:` key. Add `validator:` as the first line, and indent `languageService` and everything in it under it.*
 
 ```text
 $ npx @usearazzo/cli validate adopt-a-pet.arazzo.yaml -c schema-only.yaml
