@@ -5,7 +5,7 @@ permalink: /docs/runner/connecting-to-apis/
 nav_title: Connecting to APIs
 order: 3
 date: 2026-10-25
-last_modified_at: 2026-12-05
+last_modified_at: 2026-12-29
 package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -184,6 +184,27 @@ A client you write has four rules to follow:
 The response is read on the executor's side of the client, so `$response.body` means the same thing whichever client you plug in. A client that only adds behaviour around the request can call `httpClientFetch` instead of reimplementing it.
 
 The client is also where credentials of the connection go: a client certificate or an authenticating proxy. They never appear in a request, so `securities` and interceptors cannot carry them. See [Authentication](#authentication). [Mutual TLS](/docs/runner/#mutual-tls) shows a client that presents a certificate.
+
+#### Redirects {#redirects}
+
+The default client follows redirects as `fetch` does. When a redirect leads to another origin (another scheme, host, or port), `fetch` drops `Authorization` and `Cookie`, but other headers are sent there, including an API key in a header such as `X-Api-Key`. Older Node.js releases, such as 18.17, send `Cookie` as well. The body is sent too, unless the redirect turns the request into a `GET`: a `303` does, and so does a `301` or `302` that answers a `POST`.
+
+To keep a request from being redirected, set `redirect` in a [request interceptor](#request-interceptor):
+
+```js
+const executor = new OpenAPIOperationExecutor({
+  requestInterceptor: (request) => {
+    request.redirect = 'manual';
+    return request;
+  },
+});
+```
+
+With `'manual'`, the step gets the `3xx` response itself, so its `successCriteria` can check `$statusCode`, and its `outputs` can take the new address from `$response.header.Location`. With `'error'`, a redirect throws a `ClientError`, which stops the run.
+
+In a browser, `'manual'` hides the status and the address of the redirect. Use `'error'` there.
+
+With the CLI, set the interceptor under `runner.execute.executeOptions` in a JavaScript [configuration file](/docs/cli/#config-shape), in the entry of the API.
 
 ### Authentication {#authentication}
 
