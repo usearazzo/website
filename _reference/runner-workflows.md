@@ -5,7 +5,7 @@ permalink: /docs/runner/workflows/
 nav_title: Running workflows
 order: 2
 date: 2026-10-25
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-31
 package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -426,13 +426,13 @@ Pass `workflowId`, the id of the workflow the step belongs to, and every error t
 
 A `jsonpath` criterion is an RFC 9535 query, and its `match()` and `search()` functions take I-Regexp patterns, as the RFC requires. `^` and `$` match themselves, and `match()` already matches the whole string, so `match(@, 'ab.*')` does what `search(@, '^ab')` meant. A pattern outside I-Regexp, such as `\d` or `(?:a)`, matches nothing; write `[0-9]` and plain groups instead.
 
-Parameter and payload values may be literals, since the specification types them `Any`.
+Parameter and payload values may be literals, since the specification types them `Any`. A parameter's `value` that starts with `$` and a letter must be a valid runtime expression, though. A typo such as `$steps.placeOrder.output.orderId` (it should be `outputs`) throws `ResolverError` with `reason: 'invalid-expression'` instead of being sent as text. A value such as `$100` is a literal. The same goes for the parameters of a step that calls a workflow and of an [action](#action-parameters).
 
 A step that calls a workflow is not an operation step, and `execute` throws on it. `WorkflowExecutor` runs those itself, through `evaluateCriteria`, `selectActions` and `actionContext`, which are public for that reason. `evaluateCriteria` resolves to the `successCriteria` records; `selectActions` resolves to `{ matchedActions, actionCriteria }`; `actionContext(context, stepId, outputs)` returns the context with `$steps.<stepId>.outputs` replaced by `outputs`, which is what [action parameters](#action-parameters) resolve against. Both take the same optional `workflowId` as `execute`. `forDocument(document)` returns a sibling executor bound to another Arazzo document.
 
 ### Request body payloads {#request-body}
 
-A parameter `value` or an `outputs` entry is either a literal or one whole runtime expression. A `requestBody` payload is different: the specification says it can *contain* expressions, so the runner walks it. Every string inside it follows one rule:
+A parameter `value` is either a literal or one whole runtime expression, and an `outputs` entry is always one whole runtime expression. A `requestBody` payload is different: the specification says it can *contain* expressions, so the runner walks it. Every string inside it follows one rule:
 
 - a whole expression (`$inputs.petId`) becomes its value, with its type;
 - any other string has its `{expression}` parts filled in, as a string (`"Order for {$inputs.name}"`). Braces that are not an expression stay as written, so a JSON or XML template works as is.
@@ -446,7 +446,7 @@ requestBody:
     note: 'Order for {$inputs.name}' # a string
 ```
 
-Object keys are never evaluated, and neither are values read from inputs. Filled-in values go in as they are, with `null` as an empty string and objects as JSON text. Escaping them for the content type is up to you. A `replacements` entry's `value` is not walked: like a parameter value, it is a literal or one whole expression, so `'{$inputs.petId}'` there stays as written.
+Object keys are never evaluated, and neither are values read from inputs. Filled-in values go in as they are, with `null` as an empty string and objects as JSON text. Escaping them for the content type is up to you. A `replacements` entry's `value` is not walked: like a parameter value, it is a literal or one whole expression, so `'{$inputs.petId}'` there stays as written. Unlike in a parameter, a mistyped expression there goes out as text.
 
 An expression that does not resolve counts as not provided. An object member is left out, and so is a `replacements` entry. Where leaving it out is impossible (a whole-expression payload, an array element, a `{...}` inside a string), the step throws `ResolverError` with `reason: 'unresolved-expression'` and the location as `target`. A `{$` that does not parse, like `{$inputs.}`, throws with `reason: 'invalid-expression'` rather than going out as text. A value that resolves to `null` is provided and kept.
 

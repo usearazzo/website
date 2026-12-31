@@ -5,7 +5,7 @@ permalink: /docs/runner/errors/
 nav_title: Errors
 order: 5
 date: 2026-10-25
-last_modified_at: 2026-12-05
+last_modified_at: 2026-12-31
 package:
   name: '@usearazzo/runner'
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -108,7 +108,7 @@ try {
 | `unsupported-target` | `UnsupportedTarget` | A `replacements` target is not a JSON Pointer. |
 | `unresolved-target` | `UnresolvedTarget` | A `replacements` target does not resolve in the payload. |
 | `unresolved-expression` | `UnresolvedExpression` | An expression in the request body did not resolve where it cannot be left out. |
-| `invalid-expression` | `InvalidExpression` | An `outputs` value or a `{$...}` in the request body is not a valid runtime expression. |
+| `invalid-expression` | `InvalidExpression` | An `outputs` value, a parameter's `value` that starts with `$` and a letter, or a `{$...}` in the request body is not a valid runtime expression. |
 | `malformed-outputs` | `MalformedOutputs` | A step's or workflow's `outputs` is present but is not a map. |
 | `malformed-criteria` | `MalformedCriteria` | A step's `successCriteria` or an action's `criteria` is present but is not a list. |
 | `malformed-criterion` | `MalformedCriterion` | A criteria list has an entry that is not a Criterion Object. |
