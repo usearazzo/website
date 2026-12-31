@@ -155,4 +155,5 @@ UseArazzo is built end to end on [SpecLynx](https://github.com/speclynx): the se
 
 - [Sitemap]({{ site.url }}{{ site.baseurl }}/sitemap.xml): every public URL on the site
 - [Full LLM context]({{ site.url }}{{ site.baseurl }}/llms-full.txt): one entry per guide, tutorial, and reference page, with the question it answers, a short answer, and related pages
+- [Agent setup]({{ site.url }}{{ site.baseurl }}/install.md): steps for a coding agent to install the CLI and validate the Arazzo documents of a project
 - [Atom feed]({{ site.url }}{{ site.baseurl }}/feed.xml): blog posts, newest first

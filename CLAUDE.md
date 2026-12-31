@@ -446,6 +446,23 @@ Answers go through kramdown, so prose apostrophes come out curly; code spans kee
 ### robots.txt / llms.txt
 Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
 
+### install.md (2026-12-31)
+- `/install.md` is a set of steps a coding agent executes to set up the CLI and validate a project's
+  Arazzo documents. The format is Mintlify's proposal (https://github.com/mintlify/install-md), not a
+  standard; never call it one in site copy. `/setup.md` serves the same bytes for those who guess that
+  name. Link only to `/install.md`.
+- **Single source: `_includes/install.md`.** The stubs `install.txt` and `setup.txt` at the root render
+  it through `permalink`. They are `.txt` on purpose: a root `.md` file without front matter also
+  becomes an HTML page at `/install/` and a sitemap entry, and one with front matter is served as HTML.
+  Keep the stubs free of a trailing newline. The include passes through Liquid, so wrap any `{{ }}` or
+  `{% %}` in `raw` tags.
+- **Everything in it is safe to run without asking.** It never runs the user's workflows, edits their
+  files, or adds CI; those are offered in the final report. The one workflow it runs is the sample,
+  from an empty temporary directory, because the CLI reads the project's configuration file from the
+  current directory (a `runner` key made for the project stopped the sample with exit code 2).
+- Check it whenever CLI commands, exit codes, output, or Node.js requirements change: run every
+  command in it, then give it to a fresh agent in a throwaway project.
+
 ### Answer-engine polish (2026-12-06, usearazzo/usearazzo#2 item 13, modelled on vaultaire.app)
 - **`robots.txt` mirrors Vaultaire's**: `User-agent: *` plus the same fifteen named crawlers in the
   same order (Vaultaire's fourteen plus `Applebot-Extended`), each `Allow: /` with

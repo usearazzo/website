@@ -6,7 +6,7 @@ lead: "Validate an Arazzo workflow, see what is wrong with it, and run it agains
 order: 1
 featured: true
 date: 2026-11-12
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-31
 image:
   path: /assets/images/guides/getting-started.png
   webp: /assets/images/guides/getting-started.webp
@@ -60,6 +60,14 @@ By the end you will have:
 - run a workflow against a live API from the terminal,
 - seen why a workflow should be validated before it runs,
 - a CI job that validates and runs the workflow on every push.
+
+Do you use a coding agent? It can set up the CLI and validate the Arazzo documents your project already has. Paste this prompt:
+
+```text
+Read https://usearazzo.com/install.md and follow it in this project.
+```
+
+The agent changes none of your files and runs none of your workflows. It only runs the sample from this guide.
 
 ## Step 1: Validate a workflow {#validate}
 
