@@ -67,7 +67,7 @@ Do you use a coding agent? It can set up the CLI and validate the Arazzo documen
 Read https://usearazzo.com/install.md and follow it in this project.
 ```
 
-The agent changes none of your files and runs none of your workflows. It only runs the sample from this guide.
+The agent changes none of your files and runs none of your workflows. It only runs the sample from this guide. Validating a document also downloads the API descriptions it names.
 
 ## Step 1: Validate a workflow {#validate}
 

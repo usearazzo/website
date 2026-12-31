@@ -460,6 +460,9 @@ Both use Jekyll front matter (`layout: none`) so Liquid variables resolve.
   files, or adds CI; those are offered in the final report. The one workflow it runs is the sample,
   from an empty temporary directory, because the CLI reads the project's configuration file from the
   current directory (a `runner` key made for the project stopped the sample with exit code 2).
+- **Keep `@latest` and `--no-js-config` in its commands.** Without `@latest`, `npx` uses a copy in the
+  project's `node_modules`, and an old one printed `No problems found` for a document with an error.
+  Without `--no-js-config`, `validate` runs the code of the project's `usearazzo.config.mjs`.
 - Check it whenever CLI commands, exit codes, output, or Node.js requirements change: run every
   command in it, then give it to a fresh agent in a throwaway project.
 
