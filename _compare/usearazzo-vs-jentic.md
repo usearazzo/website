@@ -47,10 +47,10 @@ rows:
 tag: "Python runner"
 bottom_line:
   them: "To run Arazzo 1.0 workflows from Python, or to generate a first workflow from an OpenAPI description."
-  us: "To work in JavaScript or TypeScript, to use Arazzo 1.1, or to validate and run with one tool in CI."
+  us: "To work in JavaScript or TypeScript, to validate Arazzo 1.1 documents, or to validate and run with one tool in CI."
   both: "Generate a first workflow with Jentic's Arazzo Generator, then validate and run it with UseArazzo."
-summary: "Jentic runs workflows from Python and can generate them from OpenAPI. UseArazzo validates and runs them with one tool, Arazzo 1.1 included."
-lead: "Jentic offers separate Arazzo tools: a validator for Node.js, and a runner and a generator for Python. UseArazzo is one toolkit in TypeScript that validates and runs workflows, Arazzo 1.1 included."
+summary: "Jentic runs workflows from Python and can generate them from OpenAPI. UseArazzo validates and runs them with one tool."
+lead: "Jentic offers separate Arazzo tools: a validator for Node.js, and a runner and a generator for Python. UseArazzo is one toolkit in TypeScript that validates and runs workflows."
 faq:
   - question: "Is there a Python library for running Arazzo workflows?"
     answer: |
@@ -80,7 +80,7 @@ Jentic's Validator is installed from npm and its Runner from PyPI, so a project 
 
 ### Arazzo 1.1
 
-Jentic's Validator supports Arazzo 1.0.0 and 1.0.1, and reports an error for a 1.1.0 document. UseArazzo validates and runs both versions, except for steps that use AsyncAPI.
+Jentic's Validator supports Arazzo 1.0.0 and 1.0.1, and reports an error for a 1.1.0 document. UseArazzo validates both versions. It runs 1.1 workflows too, but [some 1.1 features do not run yet](/docs/runner/#arazzo-1-1), such as Selector Objects, step timeouts, and `dependsOn` on a step.
 
 ### Running in CI
 

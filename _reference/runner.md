@@ -3,7 +3,7 @@ title: "Arazzo Runner API Reference: @usearazzo/runner"
 description: "Run Arazzo workflows against live APIs from JavaScript. Every building block, option, result field, and error of @usearazzo/runner."
 lead: "Run Arazzo workflows step by step against the live APIs behind their OpenAPI source descriptions, from JavaScript. Every building block, option, result field, and error of @usearazzo/runner."
 date: 2026-10-25
-last_modified_at: 2026-12-25
+last_modified_at: 2027-01-01
 package:
   name: "@usearazzo/runner"
   npm: https://www.npmjs.com/package/@usearazzo/runner
@@ -538,6 +538,23 @@ OpenAPI documents, as source descriptions:
 - [OpenAPI 2.0](https://spec.openapis.org/oas/v2.0)
 
 Arazzo documents are also accepted as source descriptions, for [workflows in other documents](/docs/runner/workflows/#cross-document). AsyncAPI source descriptions are not supported yet.
+
+### Arazzo 1.1.0 features that do not run yet {#arazzo-1-1}
+
+These pass validation, but the Runner does not support them. Some are ignored without an error, so the run can report `completed`. Check a workflow for them before you run it:
+
+| Feature | What happens today |
+|---|---|
+| Selector Object in a parameter `value`, a `payload`, or a replacement `value` | No error. The object itself is sent instead of the value it selects |
+| Selector Object in step or workflow `outputs` | The run stops with an error, after the requests before it were sent |
+| `timeout` on a step | No error. The step waits for the response |
+| `dependsOn` on a step | No error. Steps run in the order they are listed |
+| A step that uses an output of a later step | No error. The step runs without the value |
+| JSONPath or XPath `target` in `replacements` | The run stops with an error. Only a JSON Pointer works |
+| `$self` as a runtime expression | The run stops with an error |
+| `$self` as the document's base URI | No error. Relative URLs resolve against the place the document was loaded from |
+
+`dependsOn` on a workflow works, and so do parameters on success and failure actions.
 
 <!-- Old links into the single-page reference: send an anchor that moved to its new page -->
 <script>

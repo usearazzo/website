@@ -9,7 +9,7 @@ checked: 2026-12-15
 tag: "API testing"
 bottom_line:
   them: "To test an API against its OpenAPI description, or to lint and publish that description with the same tool."
-  us: "To run workflows from a terminal or your own code, with Arazzo 1.1."
+  us: "To run workflows from a terminal or your own code."
   both: "Lint the OpenAPI description and test the API with Redocly CLI, then run the workflow from your own code with UseArazzo."
 summary: "Both validate and run Arazzo workflows. Redocly tests an API against its OpenAPI description; UseArazzo runs workflows from a terminal or your own code."
 lead: "Both validate Arazzo documents and run their workflows, and both ran every scored workflow correctly in an independent test in December 2026. Redocly CLI is built for testing APIs. UseArazzo is built for running workflows, from a terminal or inside your own application."
@@ -84,7 +84,7 @@ Both have a command line tool. With Redocly, that is the only way in: its packag
 
 ### Arazzo 1.1
 
-Both validate Arazzo 1.1 documents. For running them, Redocly's documentation lists the few 1.1 features that `respect` supports, such as `querystring` parameters and parameters on actions. UseArazzo runs 1.1 workflows, except for steps that use AsyncAPI.
+Both validate Arazzo 1.1 documents. For running them, Redocly's documentation lists the few 1.1 features that `respect` supports, such as `querystring` parameters and parameters on actions. UseArazzo also runs only part of 1.1: parameters on actions and `querystring` parameters work, but [some 1.1 features do not run yet](/docs/runner/#arazzo-1-1), such as Selector Objects, step timeouts, and `dependsOn` on a step.
 
 ### Mistakes each one catches
 

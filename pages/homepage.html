@@ -30,7 +30,7 @@ faq:
       Yes. The packages are alphas because the API may still change before the stable release, not because of quality. Tests run on every pull request and every night, and each pull request also runs workflows end to end against a real API server. Pin an exact version.
   - question: "Which Arazzo and OpenAPI versions are supported?"
     answer: |
-      Arazzo 1.1.0, 1.0.1, and 1.0.0 workflow documents validate and run, in JSON and YAML. Source descriptions can be OpenAPI 3.2.x, 3.1.x, 3.0.x, or 2.0 documents, or other Arazzo documents. AsyncAPI source descriptions are not supported. The [compatibility table](/#compatibility) has every row.
+      Arazzo 1.1.0, 1.0.1, and 1.0.0 workflow documents validate and run, in JSON and YAML. With 1.1.0, [some 1.1 features do not run yet](/docs/runner/#arazzo-1-1), such as Selector Objects and step timeouts. Source descriptions can be OpenAPI 3.2.x, 3.1.x, 3.0.x, or 2.0 documents, or other Arazzo documents. AsyncAPI source descriptions are not supported. The [compatibility table](/#compatibility) has every row.
   - question: "How does UseArazzo authenticate against the APIs a workflow calls?"
     answer: |
       With credentials you supply per API in `executeOptions`: `{ petstoreAPI: { securities: { authorized: { api_key: 'KEY' } } } }`. API keys, bearer tokens, basic auth, and OAuth tokens are covered, and a `requestInterceptor` handles computed ones. The Runner runs no OAuth flow. See [Authentication](/docs/runner/connecting-to-apis/#authentication) in the Runner API reference.
@@ -362,6 +362,7 @@ Running workflow <span class="t-file">authenticateAndOrderPet</span>
         </tbody>
       </table>
     </div>
+    <p class="text-sm text-gray-600 mt-4 max-w-2xl">Some Arazzo 1.1.0 features do not run yet. <a href="{{ '/docs/runner/#arazzo-1-1' | relative_url }}" class="text-primary-light underline hover:no-underline">See which ones</a>.</p>
   </div>
 </section>
 

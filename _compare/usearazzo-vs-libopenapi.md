@@ -9,9 +9,9 @@ checked: 2026-12-15
 tag: "Go library"
 bottom_line:
   them: "To run Arazzo 1.0 workflows inside a Go program, with your own code sending the requests."
-  us: "To work in JavaScript or TypeScript, to use Arazzo 1.1, or to run a workflow with one command and no code."
+  us: "To work in JavaScript or TypeScript, to validate Arazzo 1.1 documents, or to run a workflow with one command and no code."
 summary: "libopenapi brings Arazzo to Go programs and leaves the HTTP requests to you. UseArazzo is a ready-to-run tool and a TypeScript library."
-lead: "libopenapi is a Go library for OpenAPI that also parses, validates, and runs Arazzo 1.0 workflows. UseArazzo does the same for JavaScript and TypeScript, adds Arazzo 1.1, and comes with a command line tool."
+lead: "libopenapi is a Go library for OpenAPI that also parses, validates, and runs Arazzo 1.0 workflows. UseArazzo does the same for JavaScript and TypeScript, also validates Arazzo 1.1, and comes with a command line tool."
 better_fit:
   - "You write Go and want workflows inside your own program."
   - "You want full control of the HTTP requests: you supply the code that sends them."
@@ -59,4 +59,4 @@ UseArazzo builds the request from the OpenAPI description and sends it. You can 
 
 ### Arazzo 1.1
 
-libopenapi's validation accepts Arazzo 1.0.x. Its source code points to a separate project, libopenapi-validator, for 1.1. Its engine stops before the first request when a workflow uses a 1.1 feature it does not support. UseArazzo validates and runs both versions, except for steps that use AsyncAPI.
+libopenapi's validation accepts Arazzo 1.0.x. Its source code points to a separate project, libopenapi-validator, for 1.1. Its engine stops before the first request when a workflow uses a 1.1 feature it does not support. UseArazzo validates both versions. It runs 1.1 workflows too, but [some 1.1 features do not run yet](/docs/runner/#arazzo-1-1). Selector Objects, step timeouts, and `dependsOn` on a step are the main ones, and the Runner does not stop for all of them.

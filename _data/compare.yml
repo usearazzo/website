@@ -135,11 +135,12 @@ matrix:
     feature: "Runs workflows"
     hint: "Sends the requests and checks each step"
     cells: ["yes", "yes", "yes", "no", "no", "yes"]
+  # UseArazzo's cell was run on 2027-01-01 (toolkit main after 1.0.1-alpha.56). The gaps are listed in _reference/runner.md#arazzo-1-1.
   - id: runs-11
     running: true
     feature: "Runs Arazzo 1.1 workflows"
-    hint: "Except steps that use AsyncAPI"
-    cells: ["yes", "Some features", "Not documented", "no", "no", "Some features"]
+    hint: "With UseArazzo, Selector Objects, step timeouts, and step `dependsOn` do not work yet"
+    cells: ["Some features", "Some features", "Not documented", "no", "no", "Some features"]
   # Source description rows, run on 2026-12-22 with current releases: small workflows against one local API, described in
   # each version. 3.2 was judged on what is new in it, a QUERY operation and an additionalOperations one: Redocly runs only
   # the first, Jentic's Runner neither (it does run ordinary methods). 2.0: Redocly finds no server without --server or

@@ -788,4 +788,4 @@ For a run, `--format json=result.json` writes the [result](#run-output) to a fil
 - [Arazzo 1.0.1](https://spec.openapis.org/arazzo/v1.0.1)
 - [Arazzo 1.0.0](https://spec.openapis.org/arazzo/v1.0.0)
 
-Both JSON and YAML are accepted for every version.
+Both JSON and YAML are accepted for every version. With `run-workflow`, [some 1.1 features do not run yet](/docs/runner/#arazzo-1-1).

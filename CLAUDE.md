@@ -1062,7 +1062,9 @@ This is real, currently-shipping (or currently-not-shipping) software. When upda
 - **The compatibility table lives in three places and must stay identical**: the homepage
   `#compatibility` section, `llms.txt`, and the org profile README
   (`usearazzo/.github/profile/README.md`). Current facts (2026-09-03): Arazzo 1.1.0, 1.0.1, and
-  1.0.0 workflow documents validate and run. Arazzo documents as source descriptions validate and
+  1.0.0 workflow documents validate and run, except the 1.1.0 features listed in
+  `_reference/runner.md` under `#arazzo-1-1` (2027-01-01; every claim about running 1.1 links there,
+  so update that list when the Runner gains one). Arazzo documents as source descriptions validate and
   run (the Runner has supported `$sourceDescriptions.<name>.<workflowId>` cross-document
   references since arazzo-toolkit#73). OpenAPI 3.2.x, 3.1.x, 3.0.x, and 2.0 source descriptions
   validate and run (3.2.x since arazzo-toolkit#463, 2026-12-13; the compatibility tables list
